@@ -1,0 +1,43 @@
+{
+  "representation": "stable-flight-state-v2",
+  "base": "artifacts/datasets/clm-joint-action-stable-results-r71/fit-all",
+  "incremental_source": "artifacts/datasets/jev-visible-calendar-joint-r73",
+  "policy": "Append only decisions executed in independently verified successful training trajectories. Normalize them with the same stable state transform as the base. The fixed held-out test file is copied byte-for-byte. All live candidate actions remain in each row, so semantically close alternatives act as observed hard negatives under InfoNCE.",
+  "base_train_rows": 1277,
+  "incremental_source_rows": 242,
+  "incremental_rows_after_training_augmentation": 282,
+  "train_rows": 1559,
+  "test_rows": 103,
+  "incremental_tasks": [
+    "flights-boston-montreal-2026-11-18",
+    "flights-chicago-new-york-2026-11-27",
+    "flights-dallas-denver-2026-10-27",
+    "flights-madrid-barcelona-2026-11-29",
+    "flights-miami-atlanta-2026-11-03",
+    "flights-paris-amsterdam-2026-11-21",
+    "flights-san-diego-phoenix-2026-10-20",
+    "flights-seattle-vancouver-2026-11-09",
+    "flights-toronto-boston-2026-11-12"
+  ],
+  "incremental_operations": {
+    "CLICK": 125,
+    "DONE": 20,
+    "TYPE_TEXT": 80,
+    "WAIT": 57
+  },
+  "train_operations": {
+    "CLICK": 768,
+    "DONE": 179,
+    "TYPE_TEXT": 288,
+    "WAIT": 324
+  },
+  "test_operations": {
+    "CLICK": 70,
+    "DONE": 6,
+    "TYPE_TEXT": 18,
+    "WAIT": 9
+  },
+  "train_sha256": "9647f366155ad04e8a90aa0e98d022938c66ab28a65d8e165f130864786c2834",
+  "test_sha256": "20fcbbb6ba4943645c84b097cfbf7f02f119b0e1dc7d9b1e3c624b48ca7f67a3",
+  "test_unchanged_from_base": true
+}

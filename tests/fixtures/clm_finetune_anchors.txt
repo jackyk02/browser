@@ -1,0 +1,30 @@
+def train_choice(args):
+    if ck:
+        sh.load_state_dict(ck["state_head"]); ah.load_state_dict(ck["action_head"])
+        with torch.no_grad():
+            logit_scale.copy_(torch.as_tensor(ck["logit_scale"]).float().to(device))
+        print(f"[choice] warm start {args.init_ckpt} {cfg}", flush=True)
+
+    params = list(sh.parameters()) + list(ah.parameters()) + [logit_scale]
+
+    for bi in batches:
+        if cached:
+            pass
+            else:
+                q, c, tgt, lab, _, _ = data["train"][bi]
+                loss = loss_of(
+                    logits(q[idx], c[idx]),
+                    tgt[idx].to(device),
+                    lab[idx].to(device),
+                )
+
+    cfg = {
+                        "init_ckpt": os.path.basename(args.init_ckpt) if args.init_ckpt else None},
+    }
+
+
+def arguments(ap, ch):
+    ch.add_argument("--targets", choices=["soft", "hard"], default="soft",
+)
+    if args.epochs < 1 or args.patience < 1:
+        ap.error("--epochs and --patience must be positive")

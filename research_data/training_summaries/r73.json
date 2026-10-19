@@ -1,0 +1,80 @@
+{
+ "best_epoch": 4,
+ "selection_split": "val",
+ "selection_metric": "acc",
+ "selection_score": 0.9743589743589743,
+ "val": {
+  "acc": 0.9743589743589743,
+  "soft_ce": 0.19088249577907845,
+  "row_exact": 0.9743589743589743,
+  "task_exact": 0.9183673469387755,
+  "per_question": {
+   "action": 0.9744
+  }
+ },
+ "test": {
+  "acc": 0.9320388349514563,
+  "soft_ce": 0.3857167433388983,
+  "row_exact": 0.9320388349514563,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.932
+  }
+ },
+ "init_test": {
+  "acc": 0.9223300970873787,
+  "soft_ce": 0.5083261318459601,
+  "row_exact": 0.9223300970873787,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.9223
+  }
+ },
+ "majority_val": 0.21794871794871795,
+ "majority_test": 0.11650485436893204,
+ "train_questions": 1403,
+ "minutes": 0.64,
+ "args": {
+  "task": "choice",
+  "out_dir": "${CLM_RUNTIME}/runs/browser-joint-action-stable-incremental-r73-infonce-lr1e-4",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "${CLM_RUNTIME}/data/browser/clm-joint-action-stable-incremental-r73-parquet/fit-all",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "${CLM_RUNTIME}/runs/browser-joint-action-stable-r69-infonce-lr2e-4/embeddings",
+  "init_ckpt": "${CLM_RUNTIME}/runs/browser-joint-action-stable-results-r71-infonce-lr1e-4/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 8,
+  "batch": 16,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 4,
+  "seed": 1234,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "preserve_questions": "",
+  "preserve_weight": 0.0,
+  "targets": "hard",
+  "loss": "infonce",
+  "choice_select_split": "val",
+  "choice_select_metric": "acc"
+ }
+}

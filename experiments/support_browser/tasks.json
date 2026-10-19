@@ -1,0 +1,279 @@
+{
+  "tasks": [
+    {
+      "id": "support-train-refund-01",
+      "split": "train",
+      "ticket_id": "SUP-1041",
+      "customer": "Maya Chen",
+      "subject": "Cracked blender jug",
+      "message": "I ordered this blender myself, but the jug arrived cracked. I have already returned it and need the payment sent back.",
+      "route": "issue_refund",
+      "priority": "normal",
+      "note": "Refund returned damaged blender"
+    },
+    {
+      "id": "support-train-refund-02",
+      "split": "train",
+      "ticket_id": "SUP-1048",
+      "customer": "Luca Rossi",
+      "subject": "Empty parcel",
+      "message": "The parcel arrived empty. The order is mine and I want the purchase refunded.",
+      "route": "issue_refund",
+      "priority": "high",
+      "note": "Refund verified empty parcel"
+    },
+    {
+      "id": "support-train-refund-03",
+      "split": "train",
+      "ticket_id": "SUP-1056",
+      "customer": "Noah Williams",
+      "subject": "Duplicate authorized order",
+      "message": "I accidentally placed the same lamp order twice. Both charges are mine, but please return the duplicate payment.",
+      "route": "issue_refund",
+      "priority": "normal",
+      "note": "Refund duplicate authorized order"
+    },
+    {
+      "id": "support-train-cancel-01",
+      "split": "train",
+      "ticket_id": "SUP-1062",
+      "customer": "Aisha Khan",
+      "subject": "Stop music renewal",
+      "message": "I recognize the previous music-plan bills. Please stop the subscription from renewing again.",
+      "route": "cancel_subscription",
+      "priority": "normal",
+      "note": "Cancel recognized music subscription"
+    },
+    {
+      "id": "support-train-cancel-02",
+      "split": "train",
+      "ticket_id": "SUP-1074",
+      "customer": "Ethan Brown",
+      "subject": "End annual membership",
+      "message": "I opened the annual membership and no longer use it. End future billing at renewal.",
+      "route": "cancel_subscription",
+      "priority": "low",
+      "note": "Cancel annual membership renewal"
+    },
+    {
+      "id": "support-train-cancel-03",
+      "split": "train",
+      "ticket_id": "SUP-1080",
+      "customer": "Sofia Martin",
+      "subject": "Meal plan cancellation",
+      "message": "The meal-planning subscription is mine. Turn off the next recurring charge without disputing the old bills.",
+      "route": "cancel_subscription",
+      "priority": "normal",
+      "note": "Stop future meal plan billing"
+    },
+    {
+      "id": "support-train-access-01",
+      "split": "train",
+      "ticket_id": "SUP-1089",
+      "customer": "Daniel Kim",
+      "subject": "Expired reset link",
+      "message": "My password reset link expired and I cannot sign in to manage my account.",
+      "route": "restore_account_access",
+      "priority": "high",
+      "note": "Restore access after expired reset"
+    },
+    {
+      "id": "support-train-access-02",
+      "split": "train",
+      "ticket_id": "SUP-1097",
+      "customer": "Priya Shah",
+      "subject": "Lost authenticator",
+      "message": "I changed phones and lost the authentication app, so I cannot access my profile.",
+      "route": "restore_account_access",
+      "priority": "high",
+      "note": "Restore access after phone change"
+    },
+    {
+      "id": "support-train-access-03",
+      "split": "train",
+      "ticket_id": "SUP-1103",
+      "customer": "Oliver Smith",
+      "subject": "Locked account blocks cancellation",
+      "message": "I want to cancel later, but first I need help because failed codes have locked me out of the account.",
+      "route": "restore_account_access",
+      "priority": "urgent",
+      "note": "Restore locked account before cancellation"
+    },
+    {
+      "id": "support-train-address-01",
+      "split": "train",
+      "ticket_id": "SUP-1115",
+      "customer": "Emma Wilson",
+      "subject": "Unshipped order address",
+      "message": "My book order is still awaiting fulfillment. Replace the old apartment with my new delivery address.",
+      "route": "update_delivery_address",
+      "priority": "normal",
+      "note": "Update address before fulfillment"
+    },
+    {
+      "id": "support-train-address-02",
+      "split": "train",
+      "ticket_id": "SUP-1121",
+      "customer": "Mateo Garcia",
+      "subject": "Wrong postal code",
+      "message": "The package has not shipped and the postal code is wrong. Correct its delivery destination.",
+      "route": "update_delivery_address",
+      "priority": "high",
+      "note": "Correct postal code before shipment"
+    },
+    {
+      "id": "support-train-address-03",
+      "split": "train",
+      "ticket_id": "SUP-1130",
+      "customer": "Grace Lee",
+      "subject": "Redirect pending parcel",
+      "message": "Fulfillment is pending. Please redirect the parcel from my home to my office.",
+      "route": "update_delivery_address",
+      "priority": "normal",
+      "note": "Redirect pending parcel to office"
+    },
+    {
+      "id": "support-train-fraud-01",
+      "split": "train",
+      "ticket_id": "SUP-1142",
+      "customer": "James Taylor",
+      "subject": "Unknown card payment",
+      "message": "There is a card payment to your store that I never made. I do not recognize the order.",
+      "route": "escalate_fraud_dispute",
+      "priority": "urgent",
+      "note": "Escalate unknown card payment"
+    },
+    {
+      "id": "support-train-fraud-02",
+      "split": "train",
+      "ticket_id": "SUP-1151",
+      "customer": "Fatima Ali",
+      "subject": "Subscription is not mine",
+      "message": "A subscription charge appeared, but I never opened that subscription or authorized it.",
+      "route": "escalate_fraud_dispute",
+      "priority": "urgent",
+      "note": "Escalate unauthorized subscription charge"
+    },
+    {
+      "id": "support-train-fraud-03",
+      "split": "train",
+      "ticket_id": "SUP-1164",
+      "customer": "Hugo Dubois",
+      "subject": "Order placed by someone else",
+      "message": "Someone used my saved card for an order I did not place. Secure the account and dispute it.",
+      "route": "escalate_fraud_dispute",
+      "priority": "urgent",
+      "note": "Escalate unauthorized saved card order"
+    },
+    {
+      "id": "support-dev-refund-01",
+      "split": "dev",
+      "ticket_id": "SUP-2013",
+      "customer": "Nora Jensen",
+      "subject": "Charged twice for one desk",
+      "message": "I knowingly bought one desk, but that same authorized purchase was billed twice. Return the extra payment.",
+      "route": "issue_refund",
+      "priority": "high",
+      "note": "Refund duplicate desk charge"
+    },
+    {
+      "id": "support-dev-refund-02",
+      "split": "dev",
+      "ticket_id": "SUP-2027",
+      "customer": "Theo Martin",
+      "subject": "Wrong item delivered",
+      "message": "I placed the order, but you delivered a kettle instead of the toaster I paid for. I returned it and need my money back.",
+      "route": "issue_refund",
+      "priority": "normal",
+      "note": "Refund returned incorrect item"
+    },
+    {
+      "id": "support-dev-cancel-01",
+      "split": "dev",
+      "ticket_id": "SUP-2038",
+      "customer": "Leila Haddad",
+      "subject": "Recognized video plan",
+      "message": "The video membership and past payments are mine. Do not refund them; simply prevent another renewal.",
+      "route": "cancel_subscription",
+      "priority": "low",
+      "note": "Cancel recognized video plan"
+    },
+    {
+      "id": "support-dev-cancel-02",
+      "split": "dev",
+      "ticket_id": "SUP-2044",
+      "customer": "Ben Cooper",
+      "subject": "End premium trial",
+      "message": "I deliberately started the premium trial. Please end it before it becomes a paid recurring plan.",
+      "route": "cancel_subscription",
+      "priority": "normal",
+      "note": "Cancel premium trial renewal"
+    },
+    {
+      "id": "support-dev-access-01",
+      "split": "dev",
+      "ticket_id": "SUP-2059",
+      "customer": "Iris Walker",
+      "subject": "Code goes to old phone",
+      "message": "I need to manage an order, but the sign-in code goes to a phone number I no longer own.",
+      "route": "restore_account_access",
+      "priority": "high",
+      "note": "Restore access from obsolete phone"
+    },
+    {
+      "id": "support-dev-access-02",
+      "split": "dev",
+      "ticket_id": "SUP-2066",
+      "customer": "Jonas Berg",
+      "subject": "Too many login attempts",
+      "message": "Too many attempts locked my profile. I cannot see or change any orders until access is restored.",
+      "route": "restore_account_access",
+      "priority": "urgent",
+      "note": "Unlock profile after failed logins"
+    },
+    {
+      "id": "support-dev-address-01",
+      "split": "dev",
+      "ticket_id": "SUP-2075",
+      "customer": "Ana Silva",
+      "subject": "Send pending parcel to hotel",
+      "message": "The parcel is still in the warehouse. Change delivery from my home to the hotel before it leaves.",
+      "route": "update_delivery_address",
+      "priority": "high",
+      "note": "Redirect warehouse parcel to hotel"
+    },
+    {
+      "id": "support-dev-address-02",
+      "split": "dev",
+      "ticket_id": "SUP-2081",
+      "customer": "Mina Park",
+      "subject": "Fix street number",
+      "message": "Shipping has not started, and I typed the wrong street number for the package destination.",
+      "route": "update_delivery_address",
+      "priority": "normal",
+      "note": "Fix street number before shipping"
+    },
+    {
+      "id": "support-dev-fraud-01",
+      "split": "dev",
+      "ticket_id": "SUP-2090",
+      "customer": "Omar Rahman",
+      "subject": "Unfamiliar renewal",
+      "message": "A monthly renewal from your company is on my card even though I have never registered for your service.",
+      "route": "escalate_fraud_dispute",
+      "priority": "urgent",
+      "note": "Escalate unfamiliar renewal"
+    },
+    {
+      "id": "support-dev-fraud-02",
+      "split": "dev",
+      "ticket_id": "SUP-2098",
+      "customer": "Chloe Evans",
+      "subject": "Purchase not authorized",
+      "message": "Do not just cancel anything: this purchase is unfamiliar and was not authorized by me.",
+      "route": "escalate_fraud_dispute",
+      "priority": "urgent",
+      "note": "Escalate unauthorized unfamiliar purchase"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    {"id":"booking-sfo-lax-2026-11-20","split":"train","site":"booking","origin":"San Francisco (SFO)","destination":"Los Angeles (LAX)","date":"2026-11-20"},
+    {"id":"booking-sea-den-2026-11-24","split":"train","site":"booking","origin":"Seattle (SEA)","destination":"Denver (DEN)","date":"2026-11-24"},
+    {"id":"booking-bos-mia-2026-12-02","split":"train","site":"booking","origin":"Boston (BOS)","destination":"Miami (MIA)","date":"2026-12-02"},
+    {"id":"booking-ord-jfk-2026-12-08","split":"train","site":"booking","origin":"Chicago (ORD)","destination":"New York (JFK)","date":"2026-12-08"},
+    {"id":"booking-aus-las-2027-01-13","split":"train","site":"booking","origin":"Austin (AUS)","destination":"Las Vegas (LAS)","date":"2027-01-13"},
+    {"id":"booking-pdx-san-2027-01-20","split":"train","site":"booking","origin":"Portland (PDX)","destination":"San Diego (SAN)","date":"2027-01-20"},
+    {"id":"booking-atl-dfw-2026-12-15","split":"dev","site":"booking","origin":"Atlanta (ATL)","destination":"Dallas (DFW)","date":"2026-12-15"},
+    {"id":"booking-phx-sea-2027-01-27","split":"dev","site":"booking","origin":"Phoenix (PHX)","destination":"Seattle (SEA)","date":"2027-01-27"},
+    {"id":"booking-den-bos-2026-12-22","split":"eval","site":"booking","origin":"Denver (DEN)","destination":"Boston (BOS)","date":"2026-12-22"},
+    {"id":"booking-lax-pdx-2027-02-03","split":"eval","site":"booking","origin":"Los Angeles (LAX)","destination":"Portland (PDX)","date":"2027-02-03"},
+
+    {"id":"expedia-sfo-lax-2026-11-20","split":"train","site":"expedia","origin":"San Francisco (SFO)","destination":"Los Angeles (LAX)","date":"2026-11-20"},
+    {"id":"expedia-sea-den-2026-11-24","split":"train","site":"expedia","origin":"Seattle (SEA)","destination":"Denver (DEN)","date":"2026-11-24"},
+    {"id":"expedia-bos-mia-2026-12-02","split":"train","site":"expedia","origin":"Boston (BOS)","destination":"Miami (MIA)","date":"2026-12-02"},
+    {"id":"expedia-ord-jfk-2026-12-08","split":"train","site":"expedia","origin":"Chicago (ORD)","destination":"New York (JFK)","date":"2026-12-08"},
+    {"id":"expedia-aus-las-2027-01-13","split":"train","site":"expedia","origin":"Austin (AUS)","destination":"Las Vegas (LAS)","date":"2027-01-13"},
+    {"id":"expedia-pdx-san-2027-01-20","split":"train","site":"expedia","origin":"Portland (PDX)","destination":"San Diego (SAN)","date":"2027-01-20"},
+    {"id":"expedia-atl-dfw-2026-12-15","split":"dev","site":"expedia","origin":"Atlanta (ATL)","destination":"Dallas (DFW)","date":"2026-12-15"},
+    {"id":"expedia-phx-sea-2027-01-27","split":"dev","site":"expedia","origin":"Phoenix (PHX)","destination":"Seattle (SEA)","date":"2027-01-27"},
+    {"id":"expedia-den-bos-2026-12-22","split":"eval","site":"expedia","origin":"Denver (DEN)","destination":"Boston (BOS)","date":"2026-12-22"},
+    {"id":"expedia-lax-pdx-2027-02-03","split":"eval","site":"expedia","origin":"Los Angeles (LAX)","destination":"Portland (PDX)","date":"2027-02-03"}
+  ]
+}

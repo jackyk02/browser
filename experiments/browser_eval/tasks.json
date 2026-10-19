@@ -1,0 +1,646 @@
+{
+  "schema_version": 1,
+  "frozen_eval_notice": "Do not run eval tasks until prompt/model selection is complete.",
+  "tasks": [
+    {
+      "id": "flights-geneva-paris-2027-03-10",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Geneva",
+      "destination": "Paris",
+      "date": "2027-03-10"
+    },
+    {
+      "id": "flights-vienna-amsterdam-2027-03-17",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Vienna",
+      "destination": "Amsterdam",
+      "date": "2027-03-17"
+    },
+    {
+      "id": "flights-prague-rome-2027-03-24",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Prague",
+      "destination": "Rome",
+      "date": "2027-03-24"
+    },
+    {
+      "id": "flights-brussels-madrid-2027-03-31",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Brussels",
+      "destination": "Madrid",
+      "date": "2027-03-31"
+    },
+    {
+      "id": "flights-oslo-paris-2027-02-03",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Oslo",
+      "destination": "Paris",
+      "date": "2027-02-03"
+    },
+    {
+      "id": "flights-hamburg-rome-2027-02-10",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Hamburg",
+      "destination": "Rome",
+      "date": "2027-02-10"
+    },
+    {
+      "id": "flights-lyon-amsterdam-2027-02-17",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Lyon",
+      "destination": "Amsterdam",
+      "date": "2027-02-17"
+    },
+    {
+      "id": "flights-porto-berlin-2027-02-24",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Porto",
+      "destination": "Berlin",
+      "date": "2027-02-24"
+    },
+    {
+      "id": "flights-krakow-madrid-2027-03-03",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Krakow",
+      "destination": "Madrid",
+      "date": "2027-03-03"
+    },
+    {
+      "id": "flights-nice-dublin-2027-03-08",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Nice",
+      "destination": "Dublin",
+      "date": "2027-03-08"
+    },
+    {
+      "id": "flights-warsaw-brussels-2027-03-15",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Warsaw",
+      "destination": "Brussels",
+      "date": "2027-03-15"
+    },
+    {
+      "id": "flights-helsinki-vienna-2027-03-22",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Helsinki",
+      "destination": "Vienna",
+      "date": "2027-03-22"
+    },
+    {
+      "id": "flights-budapest-copenhagen-2027-03-29",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Budapest",
+      "destination": "Copenhagen",
+      "date": "2027-03-29"
+    },
+    {
+      "id": "flights-athens-prague-2027-04-02",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Athens",
+      "destination": "Prague",
+      "date": "2027-04-02"
+    },
+    {
+      "id": "flights-birmingham-boston-2027-04-19",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Birmingham (BHX)",
+      "destination": "Boston (BOS)",
+      "date": "2027-04-19"
+    },
+    {
+      "id": "flights-manchester-rome-2027-04-23",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Manchester (MAN)",
+      "destination": "Rome (FCO)",
+      "date": "2027-04-23"
+    },
+    {
+      "id": "flights-portland-london-2027-04-26",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Portland (PDX)",
+      "destination": "London (LHR)",
+      "date": "2027-04-26"
+    },
+    {
+      "id": "flights-san-jose-seattle-2027-04-30",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "San Jose (SJC)",
+      "destination": "Seattle (SEA)",
+      "date": "2027-04-30"
+    },
+    {
+      "id": "flights-rochester-paris-2027-05-03",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Rochester (ROC)",
+      "destination": "Paris (CDG)",
+      "date": "2027-05-03"
+    },
+    {
+      "id": "flights-columbus-dublin-2027-05-07",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Columbus (CMH)",
+      "destination": "Dublin (DUB)",
+      "date": "2027-05-07"
+    },
+    {
+      "id": "flights-london-vienna-2027-05-10",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "London (LHR)",
+      "destination": "Vienna (VIE)",
+      "date": "2027-05-10"
+    },
+    {
+      "id": "flights-paris-lisbon-2027-05-14",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Paris (CDG)",
+      "destination": "Lisbon (LIS)",
+      "date": "2027-05-14"
+    },
+    {
+      "id": "flights-frankfurt-birmingham-2027-05-17",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Frankfurt (FRA)",
+      "destination": "Birmingham (BHX)",
+      "date": "2027-05-17"
+    },
+    {
+      "id": "flights-santiago-madrid-2027-05-21",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Santiago (SCL)",
+      "destination": "Madrid (MAD)",
+      "date": "2027-05-21"
+    },
+    {
+      "id": "flights-melbourne-sydney-2027-05-24",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Melbourne (MEL)",
+      "destination": "Sydney (SYD)",
+      "date": "2027-05-24"
+    },
+    {
+      "id": "flights-valencia-berlin-2027-05-28",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Valencia (VLC)",
+      "destination": "Berlin (BER)",
+      "date": "2027-05-28"
+    },
+    {
+      "id": "flights-birmingham-amsterdam-2027-05-31",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Birmingham",
+      "origin_code": "BHX",
+      "origin_choice": "Birmingham, United Kingdom",
+      "destination": "Amsterdam",
+      "destination_code": "AMS",
+      "destination_choice": "Amsterdam, Netherlands",
+      "date": "2027-05-31"
+    },
+    {
+      "id": "flights-portland-tokyo-2027-06-03",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Portland",
+      "origin_code": "PDX",
+      "origin_choice": "Portland, Oregon",
+      "destination": "Tokyo",
+      "destination_code": "HND",
+      "destination_choice": "Tokyo, Japan",
+      "date": "2027-06-03"
+    },
+    {
+      "id": "flights-san-jose-denver-2027-06-05",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "San Jose",
+      "origin_code": "SJC",
+      "origin_choice": "San Jose, California",
+      "destination": "Denver",
+      "destination_code": "DEN",
+      "destination_choice": "Denver, Colorado",
+      "date": "2027-06-05"
+    },
+    {
+      "id": "flights-rochester-lisbon-2027-06-07",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Rochester",
+      "origin_code": "ROC",
+      "origin_choice": "Rochester, New York",
+      "destination": "Lisbon",
+      "destination_code": "LIS",
+      "destination_choice": "Lisbon, Portugal",
+      "date": "2027-06-07"
+    },
+    {
+      "id": "flights-valencia-athens-2027-06-11",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Valencia",
+      "origin_code": "VLC",
+      "origin_choice": "València, Spain",
+      "destination": "Athens",
+      "destination_code": "ATH",
+      "destination_choice": "Athens, Greece",
+      "date": "2027-06-11"
+    },
+    {
+      "id": "flights-santiago-lima-2027-06-13",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Santiago",
+      "origin_code": "SCL",
+      "origin_choice": "Santiago, Chile",
+      "destination": "Lima",
+      "destination_code": "LIM",
+      "destination_choice": "Lima, Peru",
+      "date": "2027-06-13"
+    },
+    {
+      "id": "flights-melbourne-brisbane-2027-06-15",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Melbourne",
+      "origin_code": "MEL",
+      "origin_choice": "Melbourne, Australia",
+      "destination": "Brisbane",
+      "destination_code": "BNE",
+      "destination_choice": "Brisbane, Australia",
+      "date": "2027-06-15"
+    },
+    {
+      "id": "flights-paris-dublin-2027-06-17",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Paris",
+      "origin_code": "CDG",
+      "origin_choice": "Paris, France",
+      "destination": "Dublin",
+      "destination_code": "DUB",
+      "destination_choice": "Dublin, Ireland",
+      "date": "2027-06-17"
+    },
+    {
+      "id": "flights-seattle-vancouver-2026-11-09",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Seattle",
+      "destination": "Vancouver",
+      "date": "2026-11-09"
+    },
+    {
+      "id": "flights-boston-montreal-2026-11-18",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Boston",
+      "destination": "Montreal",
+      "date": "2026-11-18"
+    },
+    {
+      "id": "flights-chicago-new-york-2026-11-27",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Chicago",
+      "destination": "New York",
+      "date": "2026-11-27"
+    },
+    {
+      "id": "flights-los-angeles-las-vegas-2026-12-04",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Los Angeles",
+      "destination": "Las Vegas",
+      "date": "2026-12-04"
+    },
+    {
+      "id": "flights-dublin-paris-2026-12-12",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Dublin",
+      "destination": "Paris",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "flights-rome-vienna-2026-12-19",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Rome",
+      "destination": "Vienna",
+      "date": "2026-12-19"
+    },
+    {
+      "id": "flights-tokyo-osaka-2026-12-27",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Tokyo",
+      "destination": "Osaka",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "flights-lisbon-madrid-2026-12-31",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Lisbon",
+      "destination": "Madrid",
+      "date": "2026-12-31"
+    },
+    {
+      "id": "flights-san-diego-phoenix-2026-10-20",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "San Diego",
+      "destination": "Phoenix",
+      "date": "2026-10-20"
+    },
+    {
+      "id": "flights-dallas-denver-2026-10-27",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Dallas",
+      "destination": "Denver",
+      "date": "2026-10-27"
+    },
+    {
+      "id": "flights-miami-atlanta-2026-11-03",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Miami",
+      "destination": "Atlanta",
+      "date": "2026-11-03"
+    },
+    {
+      "id": "flights-toronto-boston-2026-11-12",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Toronto",
+      "destination": "Boston",
+      "date": "2026-11-12"
+    },
+    {
+      "id": "flights-paris-amsterdam-2026-11-21",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Paris",
+      "destination": "Amsterdam",
+      "date": "2026-11-21"
+    },
+    {
+      "id": "flights-madrid-barcelona-2026-11-29",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Madrid",
+      "destination": "Barcelona",
+      "date": "2026-11-29"
+    },
+    {
+      "id": "flights-vienna-prague-2026-12-02",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Vienna",
+      "destination": "Prague",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "flights-copenhagen-oslo-2026-12-06",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Copenhagen",
+      "destination": "Oslo",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "flights-milan-zurich-2026-12-10",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Milan",
+      "destination": "Zurich",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "flights-lisbon-paris-2026-12-14",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Lisbon",
+      "destination": "Paris",
+      "date": "2026-12-14"
+    },
+    {
+      "id": "flights-munich-rome-2026-12-17",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Munich",
+      "destination": "Rome",
+      "date": "2026-12-17"
+    },
+    {
+      "id": "flights-stockholm-helsinki-2026-12-21",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Stockholm",
+      "destination": "Helsinki",
+      "date": "2026-12-21"
+    },
+    {
+      "id": "flights-sydney-melbourne-2026-12-24",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Sydney",
+      "destination": "Melbourne",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "flights-singapore-bangkok-2026-12-28",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "Singapore",
+      "destination": "Bangkok",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "flights-london-edinburgh-2026-12-30",
+      "split": "train",
+      "kind": "google_flights",
+      "origin": "London",
+      "destination": "Edinburgh",
+      "date": "2026-12-30"
+    },
+    {
+      "id": "flights-zurich-london-2026-11-14",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Zurich",
+      "destination": "London",
+      "date": "2026-11-14"
+    },
+    {
+      "id": "flights-berlin-prague-2026-12-08",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Berlin",
+      "destination": "Prague",
+      "date": "2026-12-08"
+    },
+    {
+      "id": "flights-amsterdam-copenhagen-2026-12-23",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Amsterdam",
+      "destination": "Copenhagen",
+      "date": "2026-12-23"
+    },
+    {
+      "id": "flights-copenhagen-dublin-2027-04-07",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Copenhagen",
+      "destination": "Dublin",
+      "date": "2027-04-07"
+    },
+    {
+      "id": "flights-stockholm-berlin-2027-04-14",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Stockholm",
+      "destination": "Berlin",
+      "date": "2027-04-14"
+    },
+    {
+      "id": "flights-riga-munich-2027-04-09",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Riga",
+      "destination": "Munich",
+      "date": "2027-04-09"
+    },
+    {
+      "id": "flights-naples-stockholm-2027-04-16",
+      "split": "dev",
+      "kind": "google_flights",
+      "origin": "Naples",
+      "destination": "Stockholm",
+      "date": "2027-04-16"
+    },
+    {
+      "id": "flights-basel-edinburgh-2027-04-21",
+      "split": "eval",
+      "kind": "google_flights",
+      "origin": "Basel",
+      "destination": "Edinburgh",
+      "date": "2027-04-21"
+    },
+    {
+      "id": "flights-florence-vienna-2027-04-28",
+      "split": "eval",
+      "kind": "google_flights",
+      "origin": "Florence",
+      "destination": "Vienna",
+      "date": "2027-04-28"
+    },
+    {
+      "id": "flights-bilbao-brussels-2027-05-05",
+      "split": "eval",
+      "kind": "google_flights",
+      "origin": "Bilbao",
+      "destination": "Brussels",
+      "date": "2027-05-05"
+    },
+    {
+      "id": "flights-salzburg-copenhagen-2027-05-12",
+      "split": "eval",
+      "kind": "google_flights",
+      "origin": "Salzburg",
+      "destination": "Copenhagen",
+      "date": "2027-05-12"
+    },
+    {
+      "id": "flights-turin-prague-2027-05-19",
+      "split": "eval",
+      "kind": "google_flights",
+      "origin": "Turin",
+      "destination": "Prague",
+      "date": "2027-05-19"
+    },
+    {
+      "id": "flights-luxembourg-milan-2027-05-26",
+      "split": "eval",
+      "kind": "google_flights",
+      "origin": "Luxembourg",
+      "destination": "Milan",
+      "date": "2027-05-26"
+    },
+    {
+      "id": "flights-bergen-barcelona-2027-06-02",
+      "split": "final_eval",
+      "kind": "google_flights",
+      "origin": "Bergen",
+      "destination": "Barcelona",
+      "date": "2027-06-02"
+    },
+    {
+      "id": "flights-marseille-warsaw-2027-06-09",
+      "split": "final_eval",
+      "kind": "google_flights",
+      "origin": "Marseille",
+      "destination": "Warsaw",
+      "date": "2027-06-09"
+    },
+    {
+      "id": "flights-bologna-oslo-2027-06-16",
+      "split": "final_eval",
+      "kind": "google_flights",
+      "origin": "Bologna",
+      "destination": "Oslo",
+      "date": "2027-06-16"
+    },
+    {
+      "id": "flights-zagreb-amsterdam-2027-06-23",
+      "split": "final_eval",
+      "kind": "google_flights",
+      "origin": "Zagreb",
+      "destination": "Amsterdam",
+      "date": "2027-06-23"
+    },
+    {
+      "id": "flights-tallinn-paris-2027-06-30",
+      "split": "final_eval",
+      "kind": "google_flights",
+      "origin": "Tallinn",
+      "destination": "Paris",
+      "date": "2027-06-30"
+    },
+    {
+      "id": "flights-sofia-copenhagen-2027-07-07",
+      "split": "final_eval",
+      "kind": "google_flights",
+      "origin": "Sofia",
+      "destination": "Copenhagen",
+      "date": "2027-07-07"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+ "best_epoch": 5,
+ "selection_split": "val",
+ "selection_metric": "acc",
+ "selection_score": 0.9565217391304348,
+ "val": {
+  "acc": 0.9565217391304348,
+  "soft_ce": 0.19724775238390305,
+  "row_exact": 0.9565217391304348,
+  "task_exact": 0.8813559322033898,
+  "per_question": {
+   "action": 0.9565
+  }
+ },
+ "test": {
+  "acc": 0.9243697478991597,
+  "soft_ce": 0.37556576177951323,
+  "row_exact": 0.9243697478991597,
+  "task_exact": 0.3,
+  "per_question": {
+   "action": 0.9244
+  }
+ },
+ "init_test": {
+  "acc": 0.8571428571428571,
+  "soft_ce": 1.426594322796778,
+  "row_exact": 0.8571428571428571,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.8571
+  }
+ },
+ "majority_val": 0.22826086956521738,
+ "majority_test": 0.11764705882352941,
+ "train_questions": 1659,
+ "minutes": 0.4,
+ "args": {
+  "task": "choice",
+  "out_dir": "${CLM_RUNTIME}/runs/browser-multisite-candidate-status-r125-infonce-lr5e-5",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "${CLM_RUNTIME}/data/browser/multisite-cotrain-r8-status-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "${CLM_RUNTIME}/runs/browser-joint-action-stable-r69-infonce-lr2e-4/embeddings",
+  "init_ckpt": "${CLM_RUNTIME}/runs/browser-multisite-expedia-date-r120-infonce-lr1e-4/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 8,
+  "batch": 16,
+  "lr": 5e-05,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 4,
+  "seed": 1234,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "targets": "hard",
+  "loss": "infonce",
+  "choice_select_split": "val",
+  "choice_select_metric": "acc"
+ }
+}

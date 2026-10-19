@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.runtime/
+.DS_Store
+artifacts/
+*.egg-info/
+*.log
+*.pt
+*.ckpt
+*.safetensors
+
+dist/

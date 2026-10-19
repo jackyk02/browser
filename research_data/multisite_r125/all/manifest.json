@@ -1,0 +1,71 @@
+{
+  "format": "official-clm-typed-choice",
+  "policy": "Initialize from r73; rehearse the complete r73 Google Flights set; add only independently verified Booking/Expedia query-submission prefixes. Dense calendar rows are excluded because deployment retains a separate learned calendar head.",
+  "representations": {
+    "google_flights": "stable-flight-state-v2",
+    "booking_expedia": "site-neutral-travel-v3-candidate-status"
+  },
+  "expedia_collapsed_date": "goal-relative requested/other label; literal daily default removed",
+  "multisite_copies": 4,
+  "expedia_form_copies": 4,
+  "expedia_form_unique_rows": 20,
+  "expedia_recovery_copies": 0,
+  "expedia_recovery_unique_rows": 5,
+  "real_recovery_copies": 4,
+  "real_recovery_unique_rows": 4,
+  "real_recovery_source": "artifacts/multisite-flights/datasets/jev-expedia-direct-recovery-r2",
+  "excluded_multisite_dense_calendar": {
+    "train": 23,
+    "test": 10
+  },
+  "train": {
+    "rows": 1843,
+    "tasks": 62,
+    "site_rows": {
+      "booking": 52,
+      "expedia": 232,
+      "google_flights": 1559
+    },
+    "site_tasks": {
+      "booking": 6,
+      "expedia": 5,
+      "google_flights": 51
+    },
+    "sha256": "cdd8a97fcb17544ef1f203e1a42d0eb2dcfc28329ef9354045b19723e555b2ea"
+  },
+  "test": {
+    "rows": 119,
+    "tasks": 10,
+    "site_rows": {
+      "booking": 4,
+      "expedia": 12,
+      "google_flights": 103
+    },
+    "site_tasks": {
+      "booking": 2,
+      "expedia": 2,
+      "google_flights": 6
+    },
+    "sha256": "65a2c9823af19a628ffbe771ef03ab506a280389413af9b9dafdb1711f3223d6"
+  },
+  "multisite_train_tasks": [
+    "booking-aus-las-2027-01-13",
+    "booking-bos-mia-2026-12-02",
+    "booking-ord-jfk-2026-12-08",
+    "booking-pdx-san-2027-01-20",
+    "booking-sea-den-2026-11-24",
+    "booking-sfo-lax-2026-11-20",
+    "expedia-aus-las-2027-01-13",
+    "expedia-bos-mia-2026-12-02",
+    "expedia-pdx-san-2027-01-20",
+    "expedia-sea-den-2026-11-24",
+    "expedia-sfo-lax-2026-11-20"
+  ],
+  "multisite_dev_tasks": [
+    "booking-atl-dfw-2026-12-15",
+    "booking-phx-sea-2027-01-27",
+    "expedia-atl-dfw-2026-12-15",
+    "expedia-phx-sea-2027-01-27"
+  ],
+  "sealed_multisite_eval": "experiments/multisite_flights/tasks.json tasks with split=eval; not read here"
+}

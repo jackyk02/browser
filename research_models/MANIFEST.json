@@ -1,0 +1,42 @@
+{
+  "encoder": "Qwen/Qwen3-8B",
+  "weights_in_source_archive": false,
+  "checkpoints": [
+    {
+      "alias": "clm-browser-stable-incremental-r73",
+      "role": "Google Flights general policy",
+      "local_backup": "artifacts/checkpoints/r73/best_head.pt",
+      "bytes": 75557790,
+      "sha256": "09ffe10a624d81788341a23ce5087aea21a4ee3daa0e8fa8156af47945d13f88",
+      "external_run": "browser-joint-action-stable-incremental-r73-infonce-lr1e-4",
+      "dataset": "research_data/google_r73"
+    },
+    {
+      "alias": "clm-calendar-multitask-v1",
+      "role": "Google Flights learned calendar policy",
+      "local_backup": "artifacts/checkpoints/calendar-multitask-v1/best_head.pt",
+      "bytes": 75557790,
+      "sha256": "e2595ebfdf574fe57f4437e62c27ff6841b110bdb8d437586c16e2484bcc38da",
+      "external_run": "browser-choice-calendar-multitask-v1-exactinit",
+      "dataset": "research_data/google_calendar_multitask_v1"
+    },
+    {
+      "alias": "clm-browser-multisite-candidate-status-r125",
+      "role": "Google/Booking/Expedia general policy",
+      "local_backup": "artifacts/checkpoints/r125/best_head.pt",
+      "bytes": 75557726,
+      "sha256": "4139f0da08825006719bcfac134a7f45ece9a86bbe309a60f6f95349bd1f080d",
+      "external_run": "browser-multisite-candidate-status-r125-infonce-lr5e-5",
+      "dataset": "research_data/multisite_r125"
+    },
+    {
+      "alias": "clm-calendar-multisite-r115",
+      "role": "Booking/Expedia learned calendar policy",
+      "local_backup": "artifacts/checkpoints/r115/best_head.pt",
+      "bytes": 75557854,
+      "sha256": "7fc27d5f4f39c50636874282a26cc0d5636a22ee3a0782de642e4345e942dac5",
+      "external_run": "browser-calendar-multisite-r115-preserve",
+      "dataset": "research_data/multisite_calendar_r115"
+    }
+  ]
+}

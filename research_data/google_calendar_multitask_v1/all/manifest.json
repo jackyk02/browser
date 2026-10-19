@@ -1,0 +1,16 @@
+{
+  "representation": "one calendar CLM checkpoint trained on factorized stage and exact-date choice questions",
+  "policy": "One calendar model answers calendar_stage and, when relevant, click_target in one request. Stage rows retain task-disjoint successful browser states; exact rows use requested-date-disjoint finite dates.",
+  "sources": [
+    "artifacts/datasets/clm-choice-calendar-stage-v3/all",
+    "artifacts/datasets/clm-calendar-exact-finite-v2/all"
+  ],
+  "train_stage_rows": 6542,
+  "train_exact_rows": 4383,
+  "train_rows": 10925,
+  "train_sha256": "3d10a8314e9e122c4ebf2035c73522254f66d7088a0081152ccfef9539f2769a",
+  "test_stage_rows": 34,
+  "test_exact_rows": 730,
+  "test_rows": 764,
+  "test_sha256": "b4bbaece1d666af2b78be6b730a08b3ac8580523eb404662fd5ec17d8c976364"
+}

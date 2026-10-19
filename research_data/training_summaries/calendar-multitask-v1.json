@@ -1,0 +1,83 @@
+{
+ "best_epoch": 5,
+ "selection_split": "val",
+ "selection_metric": "acc",
+ "selection_score": 1.0,
+ "val": {
+  "acc": 1.0,
+  "soft_ce": 0.04897586526622102,
+  "row_exact": 1.0,
+  "task_exact": 1.0,
+  "per_question": {
+   "calendar_stage": 1.0,
+   "click_target": 1.0
+  }
+ },
+ "test": {
+  "acc": 0.9397905759162304,
+  "soft_ce": 0.16490019945956824,
+  "row_exact": 0.9397905759162304,
+  "task_exact": 0.9353099730458221,
+  "per_question": {
+   "calendar_stage": 1.0,
+   "click_target": 0.937
+  }
+ },
+ "init_test": {
+  "acc": 0.8913612565445026,
+  "soft_ce": 0.5962158553887412,
+  "row_exact": 0.8913612565445026,
+  "task_exact": 0.9164420485175202,
+  "per_question": {
+   "calendar_stage": 0.0,
+   "click_target": 0.9329
+  }
+ },
+ "majority_val": 0.3131868131868132,
+ "majority_test": 0.056282722513089,
+ "train_questions": 9833,
+ "minutes": 0.7,
+ "args": {
+  "task": "choice",
+  "out_dir": "${CLM_RUNTIME}/runs/browser-choice-calendar-multitask-v1-exactinit",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "${CLM_RUNTIME}/data/browser/clm-choice-calendar-multitask-v1-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": null,
+  "init_ckpt": "${CLM_RUNTIME}/runs/browser-choice-calendar-exact-finite-v2-softce/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 20,
+  "batch": 64,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 5,
+  "seed": 1234,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "preserve_questions": "",
+  "preserve_weight": 0.0,
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "val",
+  "choice_select_metric": "acc"
+ }
+}

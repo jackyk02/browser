@@ -1,0 +1,45 @@
+{
+  "format": "official-clm-typed-choice",
+  "policy": "Initialize from calendar-multitask-v1; retain its full Google rehearsal set; add factorized calendar stages from verified Booking/Expedia submission prefixes.",
+  "copies": 4,
+  "base_train_rows": 10925,
+  "multisite_train_rows_once": 294,
+  "train_rows": 12101,
+  "base_test_rows": 764,
+  "multisite_test_rows": 10,
+  "test_rows": 774,
+  "multisite_train_tasks": [
+    "booking-aus-las-2027-01-13",
+    "booking-bos-mia-2026-12-02",
+    "booking-ord-jfk-2026-12-08",
+    "booking-pdx-san-2027-01-20",
+    "booking-sea-den-2026-11-24",
+    "booking-sfo-lax-2026-11-20",
+    "expedia-aus-las-2027-01-13",
+    "expedia-bos-mia-2026-12-02",
+    "expedia-pdx-san-2027-01-20",
+    "expedia-sea-den-2026-11-24",
+    "expedia-sfo-lax-2026-11-20"
+  ],
+  "multisite_dev_tasks": [
+    "booking-atl-dfw-2026-12-15",
+    "booking-phx-sea-2027-01-27",
+    "expedia-atl-dfw-2026-12-15",
+    "expedia-phx-sea-2027-01-27"
+  ],
+  "multisite_train_stage_counts": {
+    "confirm": 21,
+    "next_month": 53,
+    "previous_month": 32,
+    "select_date": 149,
+    "wait": 39
+  },
+  "multisite_test_stage_counts": {
+    "confirm": 2,
+    "next_month": 4,
+    "select_date": 4
+  },
+  "train_sha256": "cc67e9d712d204652925369ff53b6897f2d237b1157e3a47b0cd7a153f3bfc8b",
+  "test_sha256": "2a9d2bd63106c3b890fbc5eebc36cd0f59ebe447894c0457c31d261b6ce0ce9b",
+  "sealed_eval": "experiments/multisite_flights/tasks.json split=eval remains unopened"
+}
