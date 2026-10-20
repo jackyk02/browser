@@ -1,0 +1,205 @@
+diff --git a/src/clm/engine.py b/src/clm/engine.py
+index c21c399..5590fdb 100644
+--- a/src/clm/engine.py
++++ b/src/clm/engine.py
+@@ -125,10 +125,40 @@ class Engine:
+             za = self._cached("raw/action", HIDDEN, cands, tokens)
+             scale = RAW_SCALE
+         else:
+-            ns, dim = head.namespace, head.proj_dim
+-            zq = self._cached(f"{ns}/state", dim, states, tokens, head.project_states)
+-            za = self._cached(f"{ns}/action", dim, cands, tokens, head.project_actions)
+-            scale = head.scale
++            modes = [head.mode_for_question(qid) for qid in pairs]
++            if len(set(modes)) == 1:
++                mode = modes[0]
++                ns, dim = head.namespace_for_mode(mode), head.proj_dim
++                zq = self._cached(
++                    f"{ns}/state", dim, states, tokens,
++                    lambda values: head.project_states(values, mode),
++                )
++                za = self._cached(
++                    f"{ns}/action", dim, cands, tokens,
++                    lambda values: head.project_actions(values, mode),
++                )
++                scale = head.scale_for_mode(mode)
++            else:
++                # Mixed-mode requests are uncommon, but keeping the vectors
++                # separate prevents a projection from one mode entering another
++                # mode's cache or logits.
++                answers = {}
++                for qid, (state_text, keys, texts) in pairs.items():
++                    mode = head.mode_for_question(qid)
++                    ns, dim = head.namespace_for_mode(mode), head.proj_dim
++                    zq = self._cached(
++                        f"{ns}/state", dim, [state_text], tokens,
++                        lambda values, active=mode: head.project_states(values, active),
++                    )
++                    za = self._cached(
++                        f"{ns}/action", dim, texts, tokens,
++                        lambda values, active=mode: head.project_actions(values, active),
++                    )
++                    logits = head.scale_for_mode(mode) * (za @ zq[0]) / temperature
++                    answers[qid] = answer_from_logits(questions[qid], keys, logits.tolist())
++                return {"model": model, "answers": answers,
++                        "usage": {"billing_units": len(questions),
++                                  "input_tokens": sum(tokens), "output_tokens": 0}}
+         answers, k = {}, 0
+         for i, (qid, (_, keys, texts)) in enumerate(pairs.items()):
+             cos = za[k:k + len(texts)] @ zq[i]
+diff --git a/src/clm/heads.py b/src/clm/heads.py
+index e0509da..a757e15 100644
+--- a/src/clm/heads.py
++++ b/src/clm/heads.py
+@@ -65,6 +65,67 @@ def make_head(width: int, depth: int = 2, proj: int = PROJ_DIM, activation: str
+     return Head()
+
+
++class ConditionalHead:
++    """A base CLM head plus a low-rank update activated for one policy mode.
++
++    Linear-weight deltas are stored as ``B @ A`` while biases and LayerNorm
++    parameters use their exact (small) deltas.  The base module is shared, so
++    general requests do not pay for or pass through the conditional update.
++    """
++
++    def __init__(self, base, factors: dict[str, dict[str, Any]], device: str):
++        import torch
++
++        self.base = base
++        self.factors = {
++            key: {
++                name: torch.as_tensor(value).float().to(device)
++                for name, value in factor.items()
++            }
++            for key, factor in factors.items()
++        }
++
++    def _linear(self, x, layer, name: str):
++        import torch.nn.functional as F
++
++        result = F.linear(x, layer.weight, layer.bias)
++        weight = self.factors.get(f"{name}.weight")
++        if weight:
++            if "full" in weight:
++                result = result + F.linear(x, weight["full"])
++            else:
++                result = result + F.linear(F.linear(x, weight["a"]), weight["b"])
++        bias = self.factors.get(f"{name}.bias")
++        if bias:
++            result = result + bias["full"]
++        return result
++
++    def _norm(self, x, layer, name: str):
++        import torch.nn as nn
++        import torch.nn.functional as F
++
++        if isinstance(layer, nn.Identity):
++            return x
++        weight = layer.weight
++        bias = layer.bias
++        weight_delta = self.factors.get(f"{name}.weight")
++        bias_delta = self.factors.get(f"{name}.bias")
++        if weight_delta:
++            weight = weight + weight_delta["full"]
++        if bias_delta:
++            bias = bias + bias_delta["full"]
++        return F.layer_norm(x, layer.normalized_shape, weight, bias, layer.eps)
++
++    def __call__(self, x):
++        x = self.base.act(self._linear(x, self.base.inp, "inp"))
++        for index, (linear, norm) in enumerate(zip(self.base.hidden, self.base.norms)):
++            hidden = self._linear(x, linear, f"hidden.{index}")
++            hidden = self._norm(hidden, norm, f"norms.{index}")
++            hidden = self.base.act(hidden)
++            x = x + hidden if self.base.residual else hidden
++        return self._linear(x, self.base.out, "out")
++
++
+ class HeadPair:
+     """State head + action head from one checkpoint, hot-reloaded when the file changes."""
+
+@@ -76,6 +137,9 @@ class HeadPair:
+         self.proj_dim = PROJ_DIM
+         self.scale = 1.0
+         self.cfg: dict[str, Any] = {}
++        self.mode_heads: dict[str, tuple[ConditionalHead, ConditionalHead]] = {}
++        self.mode_scales: dict[str, float] = {}
++        self.mode_questions: dict[str, str] = {}
+         self._lock = threading.Lock()
+
+     def _load(self) -> None:
+@@ -90,6 +154,22 @@ class HeadPair:
+         sh.load_state_dict(ck["state_head"]); ah.load_state_dict(ck["action_head"])
+         sh.eval().to(self.device); ah.eval().to(self.device)
+         self.state_head, self.action_head, self.cfg = sh, ah, cfg
++        self.mode_heads = {
++            mode: (
++                ConditionalHead(sh, adapter["state_head"], self.device),
++                ConditionalHead(ah, adapter["action_head"], self.device),
++            )
++            for mode, adapter in ck.get("mode_adapters", {}).items()
++        }
++        self.mode_scales = {
++            mode: float(torch.as_tensor(value).float().exp().clamp(max=100.0))
++            for mode, value in ck.get("mode_logit_scale", {}).items()
++        }
++        self.mode_questions = {
++            question: mode
++            for mode, questions in cfg.get("mode_questions", {}).items()
++            for question in questions
++        }
+         self.generation += 1
+         self.proj_dim = kw["proj"]
+         self.scale = float(torch.as_tensor(ck["logit_scale"]).float().exp().clamp(max=100.0))
+@@ -108,11 +188,23 @@ class HeadPair:
+         with torch.no_grad():
+             return torch.nn.functional.normalize(head(torch.from_numpy(x).to(self.device)), dim=-1)
+
+-    def project_states(self, states: np.ndarray):
+-        return self._project(self.state_head, states)
++    def mode_for_question(self, question: str) -> str | None:
++        return self.mode_questions.get(question)
++
++    def namespace_for_mode(self, mode: str | None) -> str:
++        suffix = mode or "base"
++        return f"{self.namespace}/{suffix}"
++
++    def scale_for_mode(self, mode: str | None) -> float:
++        return self.mode_scales.get(mode, self.scale) if mode else self.scale
++
++    def project_states(self, states: np.ndarray, mode: str | None = None):
++        head = self.mode_heads[mode][0] if mode else self.state_head
++        return self._project(head, states)
+
+-    def project_actions(self, candidates: np.ndarray):
+-        return self._project(self.action_head, candidates)
++    def project_actions(self, candidates: np.ndarray, mode: str | None = None):
++        head = self.mode_heads[mode][1] if mode else self.action_head
++        return self._project(head, candidates)
+
+     def project(self, states: np.ndarray, candidates: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+         """L2-normalised projections of [n, HIDDEN] state and candidate embeddings."""
+diff --git a/src/clm/server.py b/src/clm/server.py
+index e44c0d8..3aa36d5 100644
+--- a/src/clm/server.py
++++ b/src/clm/server.py
+@@ -172,6 +172,8 @@ def main() -> None:
+     ap.add_argument("--emb-model", default=os.environ.get("CLM_EMB_MODEL", "qwen3-8b"))
+     ap.add_argument("--max-tokens", type=int, default=int(os.environ.get("CLM_EMB_MAX_TOKENS", 2048)),
+                     help="truncate texts to this many tokens before embedding (the embedder's max-model-len)")
++    ap.add_argument("--embed-batch", type=int, default=int(os.environ.get("CLM_EMB_BATCH", 32)),
++                    help="maximum texts sent to the embedding endpoint per request (default: 32)")
+     ap.add_argument("--ckpt", default=os.environ.get("CLM_CKPT"),
+                     help=f"checkpoint served as clm-latest (default: {DEFAULT_CKPT_DIR}/{HF_FILE}, downloaded if missing)")
+     ap.add_argument("--ckpt-dir", default=None, help="also serve every *.pt in this directory under its file stem")
+@@ -200,7 +202,8 @@ def main() -> None:
+             raise SystemExit(f"--model expects NAME=PATH, got {spec!r}")
+         extra[name] = path
+     device = args.device or default_device()
+-    engine = Engine(Embedder(args.emb_url, args.emb_model, max_tokens=args.max_tokens), checkpoint=ckpt,
++    engine = Engine(Embedder(args.emb_url, args.emb_model, max_tokens=args.max_tokens, batch=args.embed_batch),
++                    checkpoint=ckpt,
+                     models=extra, checkpoint_dir=args.ckpt_dir, device=device,
+                     action_cache=args.action_cache)
+     if not engine.heads and not extra:

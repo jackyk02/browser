@@ -18,11 +18,26 @@ released starting checkpoint and fine-tuning recipe are documented in the
 [`CLM-v0.1-8B` model card](https://huggingface.co/Contrastive-LM/CLM-v0.1-8B).
 This repository supplies the browser integration, datasets, checkpoint aliases,
 and evaluation code; the official CLM project supplies `clm-serve` and
-`train/finetune.py`.
+`train/finetune_distillation.py`.
+
+r134 and r132 checkpoints contain a conditional adapter field that is not
+supported by the released CLM runtime. The checked-in patch was produced against upstream
+CLM commit `bb42c6c5bf914fd449bed2f6ca65be80602cb1f7`. Check out that revision,
+then apply the exact small loader/routing patch from the root of the official
+CLM checkout:
+
+```bash
+git apply /path/to/clm-browser-agent-research/runtime_patches/clm-conditional-adapter.patch
+```
+
+The patch only adds conditional projection loading, question-to-mode routing,
+mode-separated cache namespaces, and the documented embedding batch flag. r73,
+r128, raw CLM, and ordinary checkpoints continue to use the base path.
 
 The expected endpoint aliases and exact service commands are in
-[`SERVING.md`](SERVING.md). Google commands below use port `8094`; cross-site
-Booking/Expedia commands use port `8097`.
+[`SERVING.md`](SERVING.md). The recommended single-checkpoint r134 service uses
+port `8103`, r132 uses `8101`, the two-checkpoint Google reference uses `8094`,
+historical r128 uses `8096`, and Booking/Expedia uses `8097`.
 
 Start the dedicated browser once:
 
@@ -39,33 +54,63 @@ uv run --env-file .env python -m experiments.browser_eval.manual_flight \
   --output artifacts/manual/jev-zurich-london
 ```
 
-## Google Flights: current two-head CLM
+## Google Flights: recommended single-checkpoint policy
 
 ```bash
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8094 \
-  --clm-model clm-browser-stable-incremental-r73 \
-  --stable-flight-state \
-  --clm-calendar-multitask-model clm-calendar-multitask-v1 \
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
+  --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/clm-zurich-london
+  --output artifacts/manual/r134-zurich-london
 ```
 
 The exact-text helper is an evaluation control. It supplies the requested city
-only after CLM chooses `TYPE_TEXT` and the correct field. Calendar actions are
-chosen by the learned calendar checkpoint.
+only after CLM chooses `TYPE_TEXT` and the correct field. r134 is one checkpoint
+with a retained general path and a conditional low-rank calendar adapter. The
+compact calendar request format determines the scoring mode; CLM still chooses
+the calendar action and exact date.
+
+## Google Flights: two-checkpoint reference
+
+Replace the r134 configuration with:
+
+```bash
+--clm-url http://127.0.0.1:8094 \
+--clm-model clm-browser-stable-incremental-r73 \
+--stable-flight-state \
+--clm-calendar-multitask-model clm-calendar-multitask-v1 \
+--preemptive-calendar
+```
+
+## Google Flights: historical fully shared r128
+
+```bash
+uv run python -m experiments.browser_eval.manual_flight \
+  --model clm \
+  --clm-url http://127.0.0.1:8096 \
+  --unified-flight-model clm-browser-unified-r128 \
+  --exact-task-text-helper \
+  --origin Zurich --destination London --date 2026-11-14 \
+  --output artifacts/manual/r128-zurich-london
+```
+
+The same r128 projection weights choose general actions, calendar stages, and
+exact dates. It scored 8/18 on the fresh promotion set versus 17/18 for both
+r132 and the two-checkpoint reference.
 
 ## Matched Google task manifest
 
 ```bash
 uv run python -m experiments.browser_eval.runner \
   --model clm --split dev \
-  --clm-url http://127.0.0.1:8094 \
-  --clm-model clm-browser-stable-incremental-r73 \
-  --stable-flight-state --exact-task-text-helper \
-  --output artifacts/evaluations/google-dev-r73
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
+  --preemptive-calendar \
+  --exact-task-text-helper \
+  --output artifacts/evaluations/google-dev-r134
 ```
 
 Evaluation splits require explicit `--allow-eval`; final evaluation additionally
@@ -115,6 +160,73 @@ uv run python -m experiments.browser_eval.jsonl_choice_to_parquet \
   --source research_data/google_r73 \
   --output artifacts/parquet/google-r73
 ```
+
+Build r128's one-checkpoint dataset from the two included source datasets:
+
+```bash
+uv run python -m experiments.browser_eval.build_true_unified_multitask \
+  --general research_data/google_r73/all \
+  --calendar research_data/google_calendar_multitask_v1/all \
+  --output artifacts/datasets/google-unified-r128 \
+  --without-policy-tags \
+  --general-copies 4
+
+uv run python -m experiments.browser_eval.jsonl_choice_to_parquet \
+  --source artifacts/datasets/google-unified-r128 \
+  --output artifacts/parquet/google-unified-r128
+```
+
+In the official CLM checkout, r128 used `train/finetune_distillation.py` with
+the calendar multitask checkpoint as `--init-ckpt`, frozen `Qwen/Qwen3-8B`
+embeddings, `--loss softce --targets hard`, `--preserve-questions
+calendar_stage,click_target --preserve-weight 2.0`, batch 64, learning rate
+`1e-4`, and seed 1234. The complete selected arguments and offline metrics are
+recorded in `research_data/training_summaries/r128.json`.
+
+Build the balanced r132 general-policy curriculum:
+
+```bash
+uv run python -m experiments.browser_eval.build_postcalendar_balanced_curriculum \
+  --base research_data/google_r73/all \
+  --search-rows research_data/google_r132_focus/search.jsonl \
+  --destination-rows research_data/google_r132_focus/destination.jsonl \
+  --copies 4 \
+  --output artifacts/datasets/google-r132-general
+
+uv run python -m experiments.browser_eval.jsonl_choice_to_parquet \
+  --source artifacts/datasets/google-r132-general \
+  --output artifacts/parquet/google-r132-general
+```
+
+The selected r132 general path warm-started r73 and used the official choice
+trainer with hard targets, soft cross-entropy, batch 16, learning rate `5e-6`,
+seed 132, and validation-accuracy checkpoint selection. The conditional
+rank-128 calendar adapter stores an approximation of calendar multitask v1's
+weight delta inside the same checkpoint while leaving the general path
+unchanged for ordinary requests. Exact arguments and offline metrics are in
+`research_data/training_summaries/r132-general.json` and
+`r132-calendar-adapter.json`.
+
+Build r134's grouped four-row repair on top of the r132 general dataset:
+
+```bash
+uv run python -m experiments.browser_eval.build_grouped_focus_curriculum \
+  --base artifacts/datasets/google-r132-general/all \
+  --focus-rows research_data/google_r134_focus/focus.jsonl \
+  --copies 8 \
+  --output artifacts/datasets/google-r134-general
+
+uv run python -m experiments.browser_eval.jsonl_choice_to_parquet \
+  --source artifacts/datasets/google-r134-general \
+  --output artifacts/parquet/google-r134-general
+```
+
+The accepted micro-update warm-started r132 and used the official choice
+trainer with hard targets, soft cross-entropy, batch 16, learning rate `1e-6`,
+seed 133, and one epoch. The official selector retained epoch 0 because exact
+validation accuracy tied, so the deployed epoch-1 candidate was separately
+scored and then promoted through live regression. Its exact offline evaluation
+is in `research_data/training_summaries/r134-deployed-general-eval.json`.
 
 ## Verification
 

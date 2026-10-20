@@ -19,7 +19,7 @@ The work covers the complete experimental loop:
 
 Start with the [research guide](docs/research/README.md). The
 [results](docs/research/RESULTS.md),
-[reproduction guide](docs/research/REPRODUCE.md), and
+[reproduction guide](docs/research/REPRODUCE.md),
 [serving guide](docs/research/SERVING.md), and
 [checkpoint registry](docs/research/CHECKPOINTS.md) contain the concise record
 of the experiments.
@@ -28,31 +28,101 @@ of the experiments.
 
 ### Google Flights
 
-Released/raw CLM did not complete the initial six-route pilot. Fine-tuning made
-the same architecture useful as a browser policy. In the clearest matched
-development study:
+Released/raw CLM completed 0/6 initial routes. Fine-tuning made the same
+architecture capable of completing live searches. The main learned-calendar
+suite uses six route/date pairs with three fresh-browser attempts per route.
+Every policy chose its own calendar actions and exact date; all used the same
+exact-text control after choosing a field.
 
-| Policy | Verified completion | Mean decision latency | Mean task time |
+| Learned policy | Deployment | Strict completion | Correct query | Decision latency | Task time |
+| --- | --- | ---: | ---: | ---: | ---: |
+| r128 | One fully shared projection | 8/18 | 12/18 | 47.5 ms | 7.84 s |
+| r73 + calendar | Two checkpoint files | 17/18 | 17/18 | 53.6 ms | 7.89 s |
+| r132 | One file: base + calendar adapter | 17/18 | 17/18 | 62.1 ms | 8.54 s |
+| **r134** | **One file: base + calendar adapter** | **18/18** | **18/18** | **44.1 ms** | **7.44 s** |
+
+“Correct route/date query” means the browser submitted the requested one-way
+route, date, and year. “Strict completion” additionally requires visible flight
+results, so a correctly submitted search can still fail while Google is loading.
+
+r73, r128, and r132 were compared when all six routes were still unused by
+their training artifacts. r134 is a later development regression on the same
+suite: Vienna–Hamburg supplied its four focused repair rows, and the remaining
+five routes were reused unchanged. Its 18/18 is therefore evidence that the
+repair fixed the observed failure without breaking the suite, not a sealed
+holdout claim. The r134 latency was measured in that later regression, so the
+counterbalanced easy-calendar result and five-route comparison below are the
+stronger speed checks.
+
+r128 tested one completely shared projection head for every decision. Small
+pilots were promising, but the larger matched check exposed interference:
+calendar training weakened some field, autocomplete, and Search decisions.
+r132 kept one endpoint and one checkpoint file while retaining the strong
+general policy and storing calendar behavior as a conditional low-rank adapter.
+It matches the previous two-checkpoint policy's 17/18 completion on the same
+fresh routes. The systems remain distinct internally: r73 + calendar loads two
+full checkpoints, while r132 loads one checkpoint with two request modes.
+
+A later failure-driven micro-update produced **r134**, the current recommended
+checkpoint. Vienna–Hamburg exposed r132 opening Departure while the destination
+was empty. A large repair fixed that state but regressed Oslo autocomplete, so
+it was rejected. The accepted update used one conservative epoch over two
+destination-before-calendar rows and two counterbalanced Search rows. It kept
+fixed general held-out accuracy at 93.20% and retained the same calendar
+adapter.
+
+For a cleaner regression check, the repair route was removed. On the other five
+routes, r134 preserved r132's completion while reducing deployed decision and
+task latency:
+
+| Policy | Strict completion | Weighted decision latency | Mean task time |
 | --- | ---: | ---: | ---: |
-| Earlier fine-tuned CLM, r71 | 7/18 | 90.9 ms | 7.26 s |
-| **Fine-tuned CLM, r73** | **16/18** | **91.6 ms** | **6.40 s** |
-| Jev baseline | **18/18** | 260.2 ms | 8.89 s |
+| r128 fully shared | 7/15 | **46.2 ms** | 8.22 s |
+| r73 + calendar | 14/15 | 52.6 ms | 8.32 s |
+| r132 | **15/15** | 61.5 ms | 8.68 s |
+| **r134** | **15/15** | 47.2 ms | **7.95 s** |
 
-These are deployed harness-boundary measurements. CLM and the browser were
-co-located on the GPU host, while Jev used its hosted endpoint, so this is a
-system comparison rather than a kernel-only model benchmark.
+A separate, previously unused immediately-visible-date route was run three
+times per policy in rotated order. r73 passed 3/3 in 4.97 seconds on average,
+r132 passed 1/3 in 8.04 seconds, and r134 passed 3/3 in 5.00 seconds. These are
+development/regression results; the final evaluation remains sealed.
 
-Dense calendar states were the largest recurring latency and accuracy problem.
-The current Google setup uses two learned CLM heads over the same encoder:
+An earlier milestone used an exact calendar controller to isolate the general
+browser policy; it produced 7/18 for r71, 16/18 for r73, and 18/18 for Jev.
+Those numbers are historical diagnostics and are not mixed into the learned
+calendar table above. Live measurements vary with Google state and result
+loading, which is why protocol and date are reported with every table.
 
-- `clm-browser-stable-incremental-r73` handles ticket type, route fields,
-  autocomplete, Search, WAIT, and DONE;
-- `clm-calendar-multitask-v1` handles calendar navigation, exact date choice,
-  confirmation, and calendar waits.
+All latency figures are deployed request/response measurements at the browser
+harness boundary. CLM and Chrome were co-located on the GPU host; hosted Jev
+crossed the public network. They are system measurements, not kernel-only GPU
+timings. Full protocols and failure analysis are in the
+[r134 report](docs/research/reports/google-flights-unified-r134.md). The earlier
+[r132 report](docs/research/reports/google-flights-unified-r132.md) and
+[r128 report](docs/research/reports/google-flights-unified-r128.md) document
+the fully shared ablation and why its small pilot did not generalize.
 
 Prices are removed from date labels before scoring. Stable date candidates can
 therefore reuse cached embeddings across routes without replacing the learned
 calendar decision with a deterministic controller.
+
+### Verified r134 demonstrations
+
+[![Berlin to Prague: immediately visible date](docs/research/media/r134-berlin-prague-visible-date.jpg)](docs/research/media/r134-berlin-prague-visible-date.mp4)
+
+**Berlin → Prague, November 5, 2026.** The requested date was already visible.
+The browser portion took 5.63 seconds; end to end including setup and teardown
+was 7.30 seconds. [Open the 1× MP4](docs/research/media/r134-berlin-prague-visible-date.mp4).
+
+[![Paris to Oslo: multiple calendar advances](docs/research/media/r134-paris-oslo-multi-month.jpg)](docs/research/media/r134-paris-oslo-multi-month.mp4)
+
+**Paris → Oslo, April 15, 2027.** CLM chose five `Next` actions before selecting
+the exact date. The browser portion took 6.83 seconds; end to end was 8.87
+seconds. [Open the 1× MP4](docs/research/media/r134-paris-oslo-multi-month.mp4).
+
+Both recordings use the same r134 checkpoint, learned calendar decisions, and
+the exact task-text helper described below. Neither uses a deterministic
+calendar controller.
 
 ### Booking.com and Expedia transfer
 
@@ -128,6 +198,7 @@ clm-browser-agent-research/
 │   └── mind2web/                  # Offline transfer diagnostic
 ├── research_data/                 # Selected sanitized train/test decision rows
 ├── research_models/               # Checkpoint aliases, sizes, and SHA-256 hashes
+├── runtime_patches/                # Minimal CLM support for conditional adapters
 ├── docs/research/                 # Results, reports, reproduction, artifact policy
 ├── scripts/                       # Recording, rendering, caching, and packaging tools
 └── tests/                         # Offline unit and integration tests
@@ -150,21 +221,31 @@ uv run ruff check .
 
 The offline test suite does not call paid APIs.
 
-For a live run, start a browser and point the runner at a CLM service containing
-the checkpoint aliases listed above:
+For the strongest current one-checkpoint Google Flights policy, start a browser
+and use unified r134:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8094 \
-  --clm-model clm-browser-stable-incremental-r73 \
-  --stable-flight-state \
-  --clm-calendar-multitask-model clm-calendar-multitask-v1 \
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
+  --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
   --output artifacts/manual/clm-zurich-london
+```
+
+To reproduce the previous two-checkpoint policy, use port `8094` and replace
+the model configuration block with:
+
+```bash
+--clm-url http://127.0.0.1:8094 \
+--clm-model clm-browser-stable-incremental-r73 \
+--stable-flight-state \
+--clm-calendar-multitask-model clm-calendar-multitask-v1 \
+--preemptive-calendar
 ```
 
 The service and fine-tuning implementation come from the official
@@ -176,8 +257,10 @@ mapping, and evaluation layer.
 
 ## Data, checkpoints, and reproducibility
 
-- `research_data/` contains the selected sanitized Google and cross-site
-  train/test rows used by the four supported checkpoints.
+- `research_data/` contains the selected sanitized Google and cross-site source
+  rows, plus training summaries for the supported checkpoints. r128's mixed
+  dataset, r132's balanced recovery curriculum, and r134's four-row grouped
+  repair are reproducible from the included Google datasets.
 - `research_data/MANIFEST.sha256` verifies every included dataset and training
   summary.
 - `research_models/MANIFEST.json` records checkpoint aliases, byte sizes,

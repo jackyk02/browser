@@ -112,6 +112,25 @@ def _correction(step: dict, task: dict) -> tuple[str, str] | None:
                 reason = "missing_destination" if not destination_value else "mismatched_destination"
                 return destination_target, reason
 
+    departure = _field(elements, "Departure")
+    search_target = _criterion_for(criteria, r"^click button Search$")
+    url = str(state.get("page", {}).get("url", ""))
+    route_ready = (
+        origin
+        and destination
+        and departure
+        and _fold(origin.get("value")) == _fold(task["origin"])
+        and _fold(destination.get("value")) == _fold(task["destination"])
+        and bool(_fold(departure.get("value")))
+    )
+    if (
+        route_ready
+        and search_target
+        and "/travel/flights/search" not in url
+        and actual != search_target
+    ):
+        return search_target, "ready_to_search"
+
     if "flight results: not yet visible" in page_text:
         return ("WAIT", "submitted_results_loading") if actual != "WAIT" else None
     return None

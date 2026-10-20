@@ -1,9 +1,14 @@
 # r73: verified trajectory increment and GPU-local evaluation
 
+> Historical report from the r73 selection study. Its 16/18 result used an
+> exact calendar controller to isolate the general browser policy. The current
+> learned-calendar comparison and recommendation are in
+> [`../RESULTS.md`](../RESULTS.md).
+
 ## Result
 
 The focused trajectory increment improved both offline action selection and live
-Google Flights completion. The recommended Flights policy is now:
+Google Flights completion. The selected general policy at this stage was:
 
 ```text
 model string: clm-browser-stable-incremental-r73

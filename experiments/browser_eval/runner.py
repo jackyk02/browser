@@ -409,6 +409,13 @@ def main():
     parser.add_argument("--clm-url", default="http://127.0.0.1:8080")
     parser.add_argument("--clm-model", default="clm-latest")
     parser.add_argument(
+        "--unified-flight-model",
+        help=(
+            "Use one shared CLM checkpoint for both the stable general policy "
+            "and multitask calendar policy"
+        ),
+    )
+    parser.add_argument(
         "--clm-joint-action",
         action="store_true",
         help="Score complete operation-target actions in one CLM question",
@@ -427,6 +434,10 @@ def main():
     parser.add_argument(
         "--clm-calendar-stage-model",
         help="Optional compact learned Next/Previous/Date/Confirm/Wait calendar-stage head",
+    )
+    parser.add_argument(
+        "--clm-calendar-multitask-model",
+        help="Optional one-checkpoint calendar policy for stage and exact-date questions",
     )
     parser.add_argument(
         "--clm-form-stage-model",
@@ -472,6 +483,20 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.unified_flight_model:
+        if args.model != "clm":
+            parser.error("--unified-flight-model requires --model clm")
+        if (
+            args.clm_calendar_model
+            or args.clm_calendar_stage_model
+            or args.clm_calendar_multitask_model
+        ):
+            parser.error(
+                "--unified-flight-model cannot be combined with a separate calendar model"
+            )
+        args.clm_model = args.unified_flight_model
+        args.stable_flight_state = True
+        args.clm_calendar_multitask_model = args.unified_flight_model
     if args.split == "eval" and not args.allow_eval:
         parser.error("eval is frozen; pass --allow-eval only after prompt/model selection")
     if args.split == "final_eval" and not args.allow_final_eval:
@@ -520,7 +545,21 @@ def main():
             prompts,
             base_choose=chooser_override,
         )
-    if args.clm_calendar_stage_model:
+    if args.clm_calendar_multitask_model:
+        if args.model != "clm":
+            parser.error("--clm-calendar-multitask-model requires CLM")
+        if args.clm_calendar_stage_model or args.clm_calendar_model:
+            parser.error("Use only one calendar policy configuration")
+        from .calendar_multitask_composite import make_calendar_multitask_composite_chooser
+        from .protocol import make_chooser
+
+        chooser_override = make_calendar_multitask_composite_chooser(
+            config,
+            args.clm_calendar_multitask_model,
+            prompts,
+            base_choose=chooser_override or make_chooser(config, prompts),
+        )
+    elif args.clm_calendar_stage_model:
         if args.model != "clm" or not args.clm_calendar_model:
             parser.error("--clm-calendar-stage-model requires CLM and --clm-calendar-model")
         from .calendar_stage_composite import make_calendar_stage_composite_chooser

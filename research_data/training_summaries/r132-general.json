@@ -1,0 +1,80 @@
+{
+ "best_epoch": 3,
+ "selection_split": "val",
+ "selection_metric": "acc",
+ "selection_score": 0.9590643274853801,
+ "val": {
+  "acc": 0.9590643274853801,
+  "soft_ce": 0.21713206786675956,
+  "row_exact": 0.9590643274853801,
+  "task_exact": 0.8909090909090909,
+  "per_question": {
+   "action": 0.9591
+  }
+ },
+ "test": {
+  "acc": 0.9320388349514563,
+  "soft_ce": 0.37746223319972894,
+  "row_exact": 0.9320388349514563,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.932
+  }
+ },
+ "init_test": {
+  "acc": 0.9320388349514563,
+  "soft_ce": 0.3857167433388983,
+  "row_exact": 0.9320388349514563,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.932
+  }
+ },
+ "majority_val": 0.14035087719298245,
+ "majority_test": 0.11650485436893204,
+ "train_questions": 1540,
+ "minutes": 0.97,
+ "args": {
+  "task": "choice",
+  "out_dir": "${CLM_RUNTIME}/runs/browser-postcalendar-balanced-r132-softce-lr5e-6",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "${CLM_RUNTIME}/data/browser/r132-postcalendar-balanced-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "${CLM_RUNTIME}/runs/browser-joint-action-stable-r69-infonce-lr2e-4/embeddings",
+  "init_ckpt": "${CLM_RUNTIME}/runs/browser-joint-action-stable-incremental-r73-infonce-lr1e-4/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 10,
+  "batch": 16,
+  "lr": 5e-06,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 4,
+  "seed": 132,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "preserve_questions": "",
+  "preserve_weight": 0.0,
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "val",
+  "choice_select_metric": "acc"
+ }
+}

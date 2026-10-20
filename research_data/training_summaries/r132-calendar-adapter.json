@@ -1,0 +1,73 @@
+{
+  "base_checkpoint": "${CLM_RUNTIME}/runs/browser-postcalendar-balanced-r132-softce-lr5e-6/best_head.pt",
+  "target_checkpoint": "${CLM_RUNTIME}/runs/browser-choice-calendar-multitask-v1-exactinit/best_head.pt",
+  "data": "${CLM_RUNTIME}/data/browser/clm-unified-shared-r104-parquet",
+  "embedding_cache": "${CLM_RUNTIME}/runs/browser-unified-shared-r104-softce-preserve/embeddings/choice_Qwen_Qwen3-8B_8192.npz",
+  "mode": "calendar",
+  "best": {
+    "rank": 128,
+    "adapter_parameters": 2765824,
+    "val": {
+      "accuracy": 1.0,
+      "count": 316,
+      "per_question": {
+        "calendar_stage": {
+          "accuracy": 1.0,
+          "count": 166
+        },
+        "click_target": {
+          "accuracy": 1.0,
+          "count": 150
+        }
+      }
+    },
+    "test": {
+      "accuracy": 0.9397905759162304,
+      "count": 764,
+      "per_question": {
+        "calendar_stage": {
+          "accuracy": 1.0,
+          "count": 34
+        },
+        "click_target": {
+          "accuracy": 0.936986301369863,
+          "count": 730
+        }
+      }
+    }
+  },
+  "sweep": [
+    {
+      "rank": 128,
+      "adapter_parameters": 2765824,
+      "val": {
+        "accuracy": 1.0,
+        "count": 316,
+        "per_question": {
+          "calendar_stage": {
+            "accuracy": 1.0,
+            "count": 166
+          },
+          "click_target": {
+            "accuracy": 1.0,
+            "count": 150
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9397905759162304,
+        "count": 764,
+        "per_question": {
+          "calendar_stage": {
+            "accuracy": 1.0,
+            "count": 34
+          },
+          "click_target": {
+            "accuracy": 0.936986301369863,
+            "count": 730
+          }
+        }
+      }
+    }
+  ]
+}

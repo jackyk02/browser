@@ -3,6 +3,46 @@
   "weights_in_source_archive": false,
   "checkpoints": [
     {
+      "alias": "clm-browser-unified-r134",
+      "role": "Recommended single-checkpoint, two-mode Google Flights policy",
+      "local_backup": "artifacts/checkpoints/r134/best_head.pt",
+      "bytes": 81096263,
+      "sha256": "4aa1e1a78f20a673aba87c6b2592563f7c8a1650582397f0adec30836cf57ae4",
+      "external_run": "browser-unified-mode-lora-r134",
+      "dataset": "r132 general curriculum plus research_data/google_r134_focus; calendar adapter uses research_data/google_calendar_multitask_v1",
+      "dataset_builder": "experiments.browser_eval.build_grouped_focus_curriculum",
+      "training_summaries": [
+        "research_data/training_summaries/r134-general.json",
+        "research_data/training_summaries/r134-deployed-general-eval.json",
+        "research_data/training_summaries/r134-calendar-adapter.json"
+      ]
+    },
+    {
+      "alias": "clm-browser-unified-r132",
+      "role": "Single-checkpoint, two-mode Google Flights policy",
+      "local_backup": "artifacts/checkpoints/r132/best_head.pt",
+      "bytes": 81096327,
+      "sha256": "4561160d96c1c6b6842024dfde76dc75812850fba4dfa7860e95ff4b5e549ba6",
+      "external_run": "browser-unified-mode-lora-r132",
+      "dataset": "research_data/google_r73 plus research_data/google_r132_focus; calendar adapter uses research_data/google_calendar_multitask_v1",
+      "dataset_builder": "experiments.browser_eval.build_postcalendar_balanced_curriculum",
+      "training_summaries": [
+        "research_data/training_summaries/r132-general.json",
+        "research_data/training_summaries/r132-calendar-adapter.json"
+      ]
+    },
+    {
+      "alias": "clm-browser-unified-r128",
+      "role": "One-checkpoint Google Flights policy",
+      "local_backup": "artifacts/checkpoints/r128/best_head.pt",
+      "bytes": 75557918,
+      "sha256": "2924813c1b481c7979ab483ffdc0e2e81ed8e5aea17e14f85992a079fe689e9d",
+      "external_run": "browser-true-unified-r128-calendarinit-generalheavy",
+      "dataset": "derived from research_data/google_r73 and research_data/google_calendar_multitask_v1",
+      "dataset_builder": "experiments.browser_eval.build_true_unified_multitask",
+      "training_summary": "research_data/training_summaries/r128.json"
+    },
+    {
       "alias": "clm-browser-stable-incremental-r73",
       "role": "Google Flights general policy",
       "local_backup": "artifacts/checkpoints/r73/best_head.pt",

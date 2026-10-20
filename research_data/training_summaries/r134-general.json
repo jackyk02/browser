@@ -1,0 +1,80 @@
+{
+  "best_epoch": 0,
+  "selection_split": "val",
+  "selection_metric": "acc",
+  "selection_score": 0.9476744186046512,
+  "val": {
+    "acc": 0.9476744186046512,
+    "soft_ce": 0.28878384616825503,
+    "row_exact": 0.9476744186046512,
+    "task_exact": 0.8301886792452831,
+    "per_question": {
+      "action": 0.9477
+    }
+  },
+  "test": {
+    "acc": 0.9320388349514563,
+    "soft_ce": 0.37746223319972894,
+    "row_exact": 0.9320388349514563,
+    "task_exact": 0.0,
+    "per_question": {
+      "action": 0.932
+    }
+  },
+  "init_test": {
+    "acc": 0.9320388349514563,
+    "soft_ce": 0.37746223319972894,
+    "row_exact": 0.9320388349514563,
+    "task_exact": 0.0,
+    "per_question": {
+      "action": 0.932
+    }
+  },
+  "majority_val": 0.13953488372093023,
+  "majority_test": 0.11650485436893204,
+  "train_questions": 1571,
+  "minutes": 0.12,
+  "args": {
+    "task": "choice",
+    "out_dir": "${CLM_RUNTIME}/runs/browser-destination-micro-r134-softce-lr1e-6",
+    "benchmark": null,
+    "emb_dir": null,
+    "hf_dataset": null,
+    "data": "${CLM_RUNTIME}/data/browser/r133-general-parquet",
+    "workflow": "all",
+    "hf_cache": null,
+    "hf_split": null,
+    "embed_model": "Qwen/Qwen3-8B",
+    "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+    "served_model_name": "qwen3-8b",
+    "max_len": 8192,
+    "gpu_mem": 0.85,
+    "embed_cache": "${CLM_RUNTIME}/runs/browser-joint-action-stable-r69-infonce-lr2e-4/embeddings",
+    "init_ckpt": "${CLM_RUNTIME}/runs/browser-postcalendar-balanced-r132-softce-lr5e-6/best_head.pt",
+    "width": null,
+    "depth": null,
+    "proj": 512,
+    "epochs": 1,
+    "batch": 16,
+    "lr": 1e-06,
+    "weight_decay": 0.0,
+    "val_frac": 0.1,
+    "patience": 1,
+    "seed": 133,
+    "gpu": 0,
+    "holdout_folds": null,
+    "holdout_tasks": null,
+    "folds": null,
+    "fold_index": null,
+    "fold_config": null,
+    "sampler": "random",
+    "tasks_per_batch": 4,
+    "clm_select_metric": "within_task_top1",
+    "preserve_questions": "",
+    "preserve_weight": 0.0,
+    "targets": "hard",
+    "loss": "softce",
+    "choice_select_split": "val",
+    "choice_select_metric": "acc"
+  }
+}

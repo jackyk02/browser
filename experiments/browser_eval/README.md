@@ -15,12 +15,24 @@ collection, verification, dataset export, and offline replay outside the small
   joint-action policy.
 - `joint_action.py`: scores complete operation-target candidates.
 - `calendar_multitask_composite.py`: routes dense calendar states to the learned
-  calendar checkpoint.
+  calendar question format; it can use the same checkpoint as the general
+  policy.
+- `build_true_unified_multitask.py`: builds the balanced one-checkpoint r128
+  training view from the included general and calendar datasets.
+- `build_postcalendar_balanced_curriculum.py`: builds r132's balanced Search
+  repair without changing the held-out set.
+- `build_grouped_focus_curriculum.py`: adds r134's four focused repair rows
+  while keeping repeated copies in the same train/validation group.
 - `start_browser.py`: starts the dedicated local Chrome profile.
 
-The recommended Google configuration is one general CLM policy
-(`clm-browser-stable-incremental-r73`) plus one learned calendar policy
-(`clm-calendar-multitask-v1`). No deterministic calendar controller is required.
+The recommended Google configuration is `clm-browser-unified-r134`: one served
+checkpoint with a retained general path and a conditional low-rank calendar
+adapter. It requires no deterministic calendar controller and completed 18/18
+development regressions on the six-route suite after repairing r132's missing-
+destination failure. The original fresh promotion was 17/18 for both r132 and
+the two-checkpoint r73 + calendar reference.
+The historical r128 configuration used one completely shared projection and
+scored 8/18 on the same routes.
 
 ## Data pipeline
 
@@ -44,10 +56,9 @@ They are not imported by the supported runtime unless explicitly selected.
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
-  --model clm --clm-url http://127.0.0.1:8094 \
-  --clm-model clm-browser-stable-incremental-r73 \
-  --stable-flight-state \
-  --clm-calendar-multitask-model clm-calendar-multitask-v1 \
+  --model clm --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
+  --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
   --output artifacts/manual/clm-zurich-london

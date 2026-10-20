@@ -14,12 +14,33 @@ local customer-support workflow, and Mind2Web are transfer tests.
 ## Current answer
 
 - Released/raw CLM did not complete the initial Google Flights pilot.
+- `clm-browser-unified-r134` is the current recommended checkpoint. A four-row
+  conservative repair fixed r132's destination-before-calendar failure. It
+  completed **18/18** development regressions on the six-route suite at 44.1 ms
+  weighted decision latency and 7.44 seconds mean task time. Because one route
+  supplied the repair rows, this is a regression result rather than a sealed-
+  holdout claim.
+- On the cleaner five-route regression excluding that repair route, r134 passed
+  **15/15** at 47.2 ms per decision and 7.95 seconds per task. The two-checkpoint
+  r73 + calendar reference passed 14/15 at 52.6 ms and 8.32 seconds.
 - Fine-tuning on verified successful trajectories produced a useful browser
   policy. `r73` completed 16/18 Google Flights development runs in the matched
-  three-seed study, versus 7/18 for its predecessor and 18/18 for Jev.
-- A second learned CLM head handles dense calendar states. Precomputed,
-  price-free date candidates make repeated date scoring cheap without using a
-  deterministic calendar controller.
+  three-attempt study, versus 7/18 for its predecessor and 18/18 for Jev. That
+  historical study used an exact calendar controller to isolate the general
+  browser policy.
+- The fully shared `clm-browser-unified-r128` checkpoint worked in small pilots
+  but scored 8/18 on the fresh promotion set. Calendar training had weakened
+  parts of the general policy.
+- `clm-browser-unified-r132` packages the retained general policy and a
+  conditional low-rank calendar adapter into one checkpoint. It completed
+  **17/18**, matching the r73 + learned-calendar reference on the identical
+  routes. This is one deployable artifact with two scoring modes, rather than
+  one projection used identically for every request.
+- Exact airports remain the main shared weakness. r73 + calendar and r128
+  completed only 2/10 IATA-qualified attempts in that diagnostic. On ordinary
+  city tasks, r128 completed 9/14 versus 11/14 for the earlier pair.
+- Precomputed, price-free date candidates make repeated date scoring cheap
+  without using a deterministic calendar controller.
 - Google/Booking/Expedia co-training produced cross-site transfer. The current
   pair, `r125 + r115`, submitted 2/2 Booking and 2/2 Expedia development queries.
   On the once-opened four-route sealed set it achieved 2/4 planned successes,
@@ -32,19 +53,18 @@ These are small research pilots, not claims of broad browser-agent reliability.
 
 ## What is learned and what is controlled
 
-The general and calendar policies are fine-tuned CLM projection heads over a
-frozen Qwen3-8B encoder. The policy chooses an operation and an observed browser
-target. For `TYPE_TEXT`, the evaluation helper supplies the task's exact city or
-airport text after the policy has chosen the correct field. Independent
-verifiers inspect the resulting route, date, and provider result state; choosing
-`DONE` is never sufficient for success.
+The policies are fine-tuned CLM projection heads over a frozen Qwen3-8B encoder.
+The recommended Google checkpoint, `clm-browser-unified-r134`, uses a retained
+general path for ordinary actions and a conditional rank-128 calendar adapter
+for calendar stages and exact dates. The older two-checkpoint reference loads
+`clm-browser-stable-incremental-r73` and `clm-calendar-multitask-v1` separately.
+The harness recognizes a dense calendar and presents a compact choice question;
+the configured learned checkpoint still chooses the stage and exact date.
 
-The current Google configuration has two learned heads:
-
-1. `clm-browser-stable-incremental-r73` for ticket type, route fields,
-   autocomplete, Search, WAIT, and DONE.
-2. `clm-calendar-multitask-v1` for calendar navigation, exact date selection,
-   confirmation, and calendar waits.
+For `TYPE_TEXT`, the evaluation helper supplies the task's exact city or airport
+text after the policy has chosen the correct field. Independent verifiers inspect
+the resulting route, date, and provider result state; choosing `DONE` is never
+sufficient for success.
 
 The current cross-site configuration uses `r125` for the general policy and
 `r115` for the learned calendar policy.
@@ -52,7 +72,7 @@ The current cross-site configuration uses `r125` for the general policy and
 ## Repository map
 
 ```text
-browser-zero-shot-gepa/
+clm-browser-agent-research/
 ├── jev_ultrafast/                 # Small browser loop, model protocol, DOM snapshot, executor
 ├── experiments/
 │   ├── browser_eval/              # Google Flights data, training adapters, replay and live eval
@@ -85,9 +105,11 @@ browser-zero-shot-gepa/
   gate and were not used for retraining.
 
 Raw artifacts are intentionally excluded from Git because the local evidence
-directory is about 12 GB. The selected r73, calendar, r125, and r115 decision
-datasets are included in `research_data/`; selected reports, checkpoint hashes,
-task manifests, and all code needed to regenerate them are also included. See
+directory is about 12 GB. The selected r73, calendar, r132-focus, r134-focus,
+r125, and r115 source datasets are included in `research_data/`; derived r128,
+r132, and r134 mixes are reproducible from those sources. Selected reports,
+checkpoint hashes, task manifests,
+and all code needed to regenerate them are also included. See
 [`REPRODUCE.md`](REPRODUCE.md) for the expected external model service and
 [`ARTIFACTS.md`](ARTIFACTS.md) for the local evidence and sharing policy.
 

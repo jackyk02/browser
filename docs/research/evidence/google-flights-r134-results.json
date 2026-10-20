@@ -1,0 +1,242 @@
+{
+  "date": "2026-10-19",
+  "protocol_notes": [
+    "All calendar choices were learned; no deterministic calendar controller.",
+    "All policies used the same exact task-text helper after choosing TYPE_TEXT and a field.",
+    "Strict success was independently verified from route, date, year, search URL, and visible flight results.",
+    "The five-route r134 regression excludes Vienna-Hamburg because that route supplied the r134 repair example."
+  ],
+  "original_six_route_promotion": {
+    "clm-browser-unified-r128": {
+      "architecture": "one completely shared projection checkpoint",
+      "runs": 18,
+      "strict_successes": 8,
+      "correct_queries": 12,
+      "decisions": 395,
+      "weighted_mean_decision_latency_ms": 47.526582278481015,
+      "mean_end_to_end_ms": 7841.555555555556
+    },
+    "r73-plus-calendar-multitask-v1": {
+      "architecture": "two separately served checkpoints",
+      "runs": 18,
+      "strict_successes": 17,
+      "correct_queries": 17,
+      "decisions": 404,
+      "weighted_mean_decision_latency_ms": 53.59653465346535,
+      "mean_end_to_end_ms": 7885.666666666667
+    },
+    "clm-browser-unified-r132": {
+      "architecture": "one checkpoint with a conditional rank-128 calendar adapter",
+      "runs": 18,
+      "strict_successes": 17,
+      "correct_queries": 17,
+      "decisions": 428,
+      "weighted_mean_decision_latency_ms": 62.08644859813084,
+      "mean_end_to_end_ms": 8541.833333333334
+    }
+  },
+  "calendar_difficulty_on_original_promotion": {
+    "r73-plus-calendar-multitask-v1": {
+      "date_visible": {
+        "runs": 3,
+        "strict_successes": 3,
+        "decisions": 55,
+        "weighted_mean_decision_latency_ms": 59.90909090909091,
+        "mean_end_to_end_ms": 5695
+      },
+      "one_next": {
+        "runs": 3,
+        "strict_successes": 3,
+        "decisions": 53,
+        "weighted_mean_decision_latency_ms": 64.0,
+        "mean_end_to_end_ms": 5965.333333333333
+      },
+      "multiple_next": {
+        "runs": 12,
+        "strict_successes": 11,
+        "decisions": 296,
+        "weighted_mean_decision_latency_ms": 50.560810810810814,
+        "mean_end_to_end_ms": 8913.416666666666
+      }
+    },
+    "clm-browser-unified-r128": {
+      "date_visible": {
+        "runs": 3,
+        "strict_successes": 1,
+        "decisions": 50,
+        "weighted_mean_decision_latency_ms": 57.0,
+        "mean_end_to_end_ms": 5955.666666666667
+      },
+      "one_next": {
+        "runs": 3,
+        "strict_successes": 3,
+        "decisions": 77,
+        "weighted_mean_decision_latency_ms": 44.20779220779221,
+        "mean_end_to_end_ms": 7042.666666666667
+      },
+      "multiple_next": {
+        "runs": 12,
+        "strict_successes": 4,
+        "decisions": 268,
+        "weighted_mean_decision_latency_ms": 46.71268656716418,
+        "mean_end_to_end_ms": 8512.75
+      }
+    },
+    "clm-browser-unified-r132": {
+      "date_visible": {
+        "runs": 3,
+        "strict_successes": 2,
+        "decisions": 76,
+        "weighted_mean_decision_latency_ms": 64.85526315789474,
+        "mean_end_to_end_ms": 7866
+      },
+      "one_next": {
+        "runs": 3,
+        "strict_successes": 3,
+        "decisions": 53,
+        "weighted_mean_decision_latency_ms": 67.22641509433963,
+        "mean_end_to_end_ms": 6247.666666666667
+      },
+      "multiple_next": {
+        "runs": 12,
+        "strict_successes": 12,
+        "decisions": 299,
+        "weighted_mean_decision_latency_ms": 60.47157190635451,
+        "mean_end_to_end_ms": 9284.333333333334
+      }
+    }
+  },
+  "matched_five_route_regression": {
+    "r73-plus-calendar-multitask-v1": {
+      "runs": 15,
+      "strict_successes": 14,
+      "correct_queries": 14,
+      "decisions": 349,
+      "weighted_mean_decision_latency_ms": 52.60171919770774,
+      "mean_end_to_end_ms": 8323.8
+    },
+    "clm-browser-unified-r128": {
+      "runs": 15,
+      "strict_successes": 7,
+      "correct_queries": 10,
+      "decisions": 345,
+      "weighted_mean_decision_latency_ms": 46.153623188405795,
+      "mean_end_to_end_ms": 8218.733333333334
+    },
+    "clm-browser-unified-r132": {
+      "runs": 15,
+      "strict_successes": 15,
+      "correct_queries": 15,
+      "decisions": 352,
+      "weighted_mean_decision_latency_ms": 61.48863636363637,
+      "mean_end_to_end_ms": 8677
+    },
+    "clm-browser-unified-r134": {
+      "runs": 15,
+      "strict_successes": 15,
+      "correct_queries": 15,
+      "total_decisions": 358,
+      "weighted_mean_decision_latency_ms": 47.187150837988824,
+      "mean_end_to_end_ms": 7951.933333333333
+    }
+  },
+  "new_easy_calendar_counterbalanced": {
+    "r73-calendar": {
+      "successes": 3,
+      "runs": 3,
+      "decisions": 50,
+      "weighted_mean_decision_latency_ms": 39.0,
+      "mean_end_to_end_ms": 4973.333333333333
+    },
+    "r132": {
+      "successes": 1,
+      "runs": 3,
+      "decisions": 98,
+      "weighted_mean_decision_latency_ms": 33.724489795918366,
+      "mean_end_to_end_ms": 8041.0
+    },
+    "r134": {
+      "successes": 3,
+      "runs": 3,
+      "decisions": 57,
+      "weighted_mean_decision_latency_ms": 32.10526315789474,
+      "mean_end_to_end_ms": 5001.333333333333
+    }
+  },
+  "r134_recordings": {
+    "date_visible": {
+      "route": "Berlin to Prague",
+      "date": "2026-11-05",
+      "success": true,
+      "agent_elapsed_ms": 5631,
+      "end_to_end_ms": 7304,
+      "decision_count": 17,
+      "mean_decision_latency_ms": 136.11764705882354,
+      "video": "docs/research/media/r134-berlin-prague-visible-date.mp4"
+    },
+    "multiple_next": {
+      "route": "Paris to Oslo",
+      "date": "2027-04-15",
+      "success": true,
+      "calendar_next_actions": 5,
+      "agent_elapsed_ms": 6832,
+      "end_to_end_ms": 8873,
+      "decision_count": 27,
+      "mean_decision_latency_ms": 9.62962962962963,
+      "video": "docs/research/media/r134-paris-oslo-multi-month.mp4"
+    }
+  },
+  "r134_complete_six_route_development_regression": {
+    "scope": "The same six routes as the original promotion. Vienna-Hamburg supplied the repair rows; the other five are reused development regressions. This is not a sealed holdout.",
+    "runs": 18,
+    "strict_successes": 18,
+    "correct_queries": 18,
+    "decisions": 410,
+    "weighted_mean_decision_latency_ms": 44.08048780487805,
+    "mean_end_to_end_ms": 7441.777777777777,
+    "vienna_hamburg_component": {
+      "runs": 3,
+      "strict_successes": 3,
+      "correct_queries": 3,
+      "decisions": 52,
+      "weighted_mean_decision_latency_ms": 22.692307692307693,
+      "mean_end_to_end_ms": 4891.0
+    }
+  },
+  "r134_offline": {
+    "general_test_rows": 103,
+    "general_exact_accuracy": 0.9320388349514563,
+    "general_soft_cross_entropy": 0.3779911147860033,
+    "calendar_test_rows": 764,
+    "calendar_exact_accuracy": 0.9397905759162304,
+    "calendar_stage_accuracy": 1.0,
+    "calendar_target_accuracy": 0.936986301369863,
+    "deployed_general_summary": "research_data/training_summaries/r134-deployed-general-eval.json",
+    "calendar_summary": "research_data/training_summaries/r134-calendar-adapter.json"
+  },
+  "r134_calendar_difficulty_development_regression": {
+    "note": "Later r134 regression on the same original route definitions; not part of the original fresh promotion.",
+    "date_visible": {
+      "runs": 3,
+      "strict_successes": 3,
+      "correct_queries": 3,
+      "decisions": 52,
+      "weighted_mean_decision_latency_ms": 22.692307692307693,
+      "mean_end_to_end_ms": 4891.0
+    },
+    "one_next": {
+      "runs": 3,
+      "strict_successes": 3,
+      "decisions": 51,
+      "weighted_mean_decision_latency_ms": 62.84313725490196,
+      "mean_end_to_end_ms": 5727.0
+    },
+    "multiple_next": {
+      "runs": 12,
+      "strict_successes": 12,
+      "decisions": 307,
+      "weighted_mean_decision_latency_ms": 44.586319218241044,
+      "mean_end_to_end_ms": 8508.166666666666
+    }
+  }
+}

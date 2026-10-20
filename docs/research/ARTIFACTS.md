@@ -11,11 +11,12 @@ contains roughly 12 GB of local evidence:
 | `artifacts/trajectories/` | 746 MB | Raw Jev/CLM browser trajectories |
 | `artifacts/multisite-flights/` | 336 MB | Booking/Expedia data and evaluations |
 | `artifacts/recordings/`, `artifacts/demos/` | 353 MB | MP4s plus raw recording frames |
-| `artifacts/checkpoints/` | 289 MB | Verified local backups of the four selected CLM heads |
+| `artifacts/checkpoints/` | varies | Verified local backups of the selected CLM heads |
 
-The selected Markdown reports and checkpoint hashes are copied into
-`docs/research/`, and the four selected decision datasets are copied into
-`research_data/`. Raw artifacts should be retained in private storage if another
+The selected Markdown reports, compact evidence JSON, two r134 demonstration
+MP4s, and checkpoint hashes are copied into `docs/research/`. Curated decision
+datasets and training summaries are copied into `research_data/`. Raw artifacts
+should be retained in private storage if another
 researcher needs a full audit, but they should not be sent as part of the source
 repository. Browser profiles and raw video frames are reproducible scratch data;
 they can be deleted after the corresponding trace and MP4 are backed up.

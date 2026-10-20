@@ -1,0 +1,9 @@
+{
+  "description": "Four counterbalanced development repairs used for the r134 micro-update: two missing-destination states and two ready-to-search states. Repeated copies retain the same row ID so validation splitting cannot separate identical content.",
+  "rows": 4,
+  "copies": 8,
+  "task_ids": [
+    "repair-vienna-hamburg-2026-11-12"
+  ],
+  "sha256": "82a24f4a0c374138d5fd913f93b3bc00a61eff36d169a76c7e5ce3f4df0da8c5"
+}

@@ -26,6 +26,13 @@ def main() -> None:
     parser.add_argument("--clm-url", default="http://127.0.0.1:8084")
     parser.add_argument("--clm-model", default="clm-browser-dynamic-dest-r43")
     parser.add_argument(
+        "--unified-flight-model",
+        help=(
+            "Use one shared CLM checkpoint for both the stable general policy "
+            "and multitask calendar policy"
+        ),
+    )
+    parser.add_argument(
         "--clm-joint-action",
         action="store_true",
         help="Score complete operation-target actions in one CLM question",
@@ -101,6 +108,15 @@ def main() -> None:
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
+    if args.unified_flight_model:
+        if args.calendar_model or args.calendar_stage_model or args.calendar_multitask_model:
+            parser.error(
+                "--unified-flight-model cannot be combined with a separate calendar model"
+            )
+        args.clm_model = args.unified_flight_model
+        args.stable_flight_state = True
+        args.calendar_multitask_model = args.unified_flight_model
 
     task = {
         "id": "recorded-ft-clm-demo",
@@ -268,7 +284,23 @@ def main() -> None:
             try:
                 yield from super().run()
             finally:
+                # A navigation may stop emitting screencast frames immediately
+                # after verification. Capture the verified final page explicitly
+                # so the rendered demo always shows the outcome it was scored on.
                 time.sleep(0.1)
+                final_timestamp = max(
+                    0,
+                    round((time.time() - self._record_epoch) * 1000),
+                )
+                (frames / f"{final_timestamp:06d}.jpg").write_bytes(
+                    base64.b64decode(
+                        self.browser.call(
+                            "Page.captureScreenshot",
+                            format="jpeg",
+                            quality=88,
+                        )["data"]
+                    )
+                )
                 self._record_stop.set()
                 self._record_thread.join(timeout=3)
                 self.browser.call("Page.stopScreencast")

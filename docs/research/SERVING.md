@@ -5,12 +5,21 @@ sends the current state and candidate actions to a TypeSafe-compatible
 `POST /v1/systemone` endpoint. The CLM service asks a Qwen3-8B pooling server to
 encode uncached text, then scores candidates with the selected fine-tuned head.
 
+Before serving r134 or r132, check out upstream CLM commit
+`bb42c6c5bf914fd449bed2f6ca65be80602cb1f7`, then apply
+[`runtime_patches/clm-conditional-adapter.patch`](../../runtime_patches/clm-conditional-adapter.patch)
+to the official CLM checkout. It adds the conditional adapter loader and keeps
+base and calendar embeddings in separate cache namespaces.
+
 ## Endpoint map
 
 | Port | Service | Model aliases |
 | --- | --- | --- |
 | `8090` | Qwen3-8B pooling/embedding server | `qwen3-8b` |
-| `8094` | Google Flights CLM service | `clm-raw`, `clm-browser-stable-incremental-r73`, `clm-calendar-multitask-v1` |
+| `8103` | Recommended single-checkpoint, two-mode Google service | `clm-raw`, `clm-browser-unified-r134` |
+| `8101` | r132 predecessor service | `clm-raw`, `clm-browser-unified-r132` |
+| `8094` | Two-checkpoint Google reference | `clm-raw`, `clm-browser-stable-incremental-r73`, `clm-calendar-multitask-v1` |
+| `8096` | Historical fully shared Google service | `clm-raw`, `clm-browser-unified-r128` |
 | `8097` | Cross-site CLM service | `clm-raw`, `clm-browser-multisite-candidate-status-r125`, `clm-calendar-multisite-r115` |
 
 Only the CLM endpoint is passed to the browser runner. The CLM service calls the
@@ -18,21 +27,28 @@ Qwen endpoint internally.
 
 ## Use an already-running GPU service from another machine
 
-Forward both CLM endpoints through SSH. The encoder port does not need to be
-forwarded unless you want to inspect it directly.
+Forward the recommended Google, two-checkpoint reference, and cross-site CLM
+endpoints through SSH. The encoder port does not need to be forwarded unless
+you want to inspect it directly.
 
 ```bash
 ssh -N \
   -i <SSH_KEY> \
   -p <SSH_PORT> root@<GPU_HOST> \
+  -L 8103:127.0.0.1:8103 \
+  -L 8101:127.0.0.1:8101 \
   -L 8094:127.0.0.1:8094 \
+  -L 8096:127.0.0.1:8096 \
   -L 8097:127.0.0.1:8097
 ```
 
 In a second terminal, check the services:
 
 ```bash
+curl http://127.0.0.1:8103/health
+curl http://127.0.0.1:8101/health
 curl http://127.0.0.1:8094/health
+curl http://127.0.0.1:8096/health
 curl http://127.0.0.1:8097/health
 ```
 
@@ -43,10 +59,9 @@ uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8094 \
-  --clm-model clm-browser-stable-incremental-r73 \
-  --stable-flight-state \
-  --clm-calendar-multitask-model clm-calendar-multitask-v1 \
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
+  --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
   --output artifacts/manual/clm-zurich-london
@@ -72,7 +87,27 @@ cd /root/clm-runtime
   --port 8090
 ```
 
-In a second GPU-host shell, serve the Google heads:
+In another GPU-host shell, serve the recommended single-checkpoint r134 policy:
+
+```bash
+cd /root/clm-runtime
+
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+.venv/bin/clm-serve \
+  --host 127.0.0.1 \
+  --port 8103 \
+  --emb-url http://127.0.0.1:8090/v1/embeddings \
+  --emb-model qwen3-8b \
+  --max-tokens 8192 \
+  --embed-batch 96 \
+  --ckpt cache/clm/CLM_v0.1-8B.pt \
+  --model clm-browser-unified-r134=runs/browser-unified-mode-lora-r134/best_head.pt \
+  --device cpu \
+  --action-cache 512MiB \
+  --no-ui
+```
+
+Serve the two-checkpoint Google reference on port `8094`:
 
 ```bash
 cd /root/clm-runtime
@@ -118,17 +153,16 @@ embedding caches are served on CPU in this tested configuration.
 ## Run co-located on the GPU host
 
 Co-location removes the SSH request/response path from the measured decision
-latency. From the browser repository on that host:
+latency. From the browser repository on that host, run r134:
 
 ```bash
 cd /root/browser-agent-research
 
 .venv/bin/python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8094 \
-  --clm-model clm-browser-stable-incremental-r73 \
-  --stable-flight-state \
-  --clm-calendar-multitask-model clm-calendar-multitask-v1 \
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
+  --preemptive-calendar \
   --exact-task-text-helper \
   --origin Nice --destination Vienna --date 2026-12-02 \
   --max-seconds 60 --max-actions 40 \

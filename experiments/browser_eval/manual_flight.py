@@ -27,6 +27,13 @@ def main() -> None:
     parser.add_argument("--clm-url", default="http://127.0.0.1:8080")
     parser.add_argument("--clm-model", default="clm-latest")
     parser.add_argument(
+        "--unified-flight-model",
+        help=(
+            "Use one shared CLM checkpoint for both the stable general policy "
+            "and multitask calendar policy"
+        ),
+    )
+    parser.add_argument(
         "--clm-joint-action",
         action="store_true",
         help="Score complete operation-target actions in one CLM question",
@@ -140,6 +147,22 @@ def main() -> None:
     parser.add_argument("--keep-open", action="store_true", help="Leave the owned browser tab open after the run")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
+    if args.unified_flight_model:
+        if args.model != "clm":
+            parser.error("--unified-flight-model requires --model clm")
+        if (
+            args.clm_calendar_model
+            or args.clm_calendar_stage_model
+            or args.clm_calendar_action_model
+            or args.clm_calendar_multitask_model
+        ):
+            parser.error(
+                "--unified-flight-model cannot be combined with a separate calendar model"
+            )
+        args.clm_model = args.unified_flight_model
+        args.stable_flight_state = True
+        args.clm_calendar_multitask_model = args.unified_flight_model
 
     task = {
         "id": _task_id(args.origin, args.destination, args.date),
