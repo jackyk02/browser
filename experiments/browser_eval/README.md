@@ -44,7 +44,7 @@ They are not imported by the supported runtime unless explicitly selected.
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
-  --model clm --clm-url http://127.0.0.1:8080 \
+  --model clm --clm-url http://127.0.0.1:8094 \
   --clm-model clm-browser-stable-incremental-r73 \
   --stable-flight-state \
   --clm-calendar-multitask-model clm-calendar-multitask-v1 \

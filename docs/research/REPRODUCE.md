@@ -12,6 +12,18 @@ uv run browser-harness --doctor
 SystemOne endpoint that serves the model aliases in [`CHECKPOINTS.md`](CHECKPOINTS.md).
 The model weights and Qwen3-8B encoder are external to this repository.
 
+Install and run that service from the official
+[`Contrastive-LM/CLM`](https://github.com/Contrastive-LM/CLM) repository. The
+released starting checkpoint and fine-tuning recipe are documented in the
+[`CLM-v0.1-8B` model card](https://huggingface.co/Contrastive-LM/CLM-v0.1-8B).
+This repository supplies the browser integration, datasets, checkpoint aliases,
+and evaluation code; the official CLM project supplies `clm-serve` and
+`train/finetune.py`.
+
+The expected endpoint aliases and exact service commands are in
+[`SERVING.md`](SERVING.md). Google commands below use port `8094`; cross-site
+Booking/Expedia commands use port `8097`.
+
 Start the dedicated browser once:
 
 ```bash
@@ -32,7 +44,7 @@ uv run --env-file .env python -m experiments.browser_eval.manual_flight \
 ```bash
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8080 \
+  --clm-url http://127.0.0.1:8094 \
   --clm-model clm-browser-stable-incremental-r73 \
   --stable-flight-state \
   --clm-calendar-multitask-model clm-calendar-multitask-v1 \
@@ -50,7 +62,7 @@ chosen by the learned calendar checkpoint.
 ```bash
 uv run python -m experiments.browser_eval.runner \
   --model clm --split dev \
-  --clm-url http://127.0.0.1:8080 \
+  --clm-url http://127.0.0.1:8094 \
   --clm-model clm-browser-stable-incremental-r73 \
   --stable-flight-state --exact-task-text-helper \
   --output artifacts/evaluations/google-dev-r73
@@ -64,7 +76,7 @@ requires `--allow-final-eval`.
 ```bash
 uv run python -m experiments.multisite_flights.runner \
   --model clm --split dev --site expedia \
-  --clm-url http://127.0.0.1:8080 \
+  --clm-url http://127.0.0.1:8097 \
   --clm-model clm-browser-multisite-candidate-status-r125 \
   --clm-calendar-model clm-calendar-multisite-r115 \
   --viewport-width 1440 --stop-after-query-submitted \

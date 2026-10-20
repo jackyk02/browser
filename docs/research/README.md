@@ -67,6 +67,7 @@ browser-zero-shot-gepa/
 ├── docs/research/
 │   ├── RESULTS.md                 # Compact result table and interpretation
 │   ├── REPRODUCE.md               # Setup and supported commands
+│   ├── SERVING.md                 # Endpoint map and service startup
 │   ├── CHECKPOINTS.md             # Model aliases, hashes and intended use
 │   └── reports/                   # Selected detailed experiment reports
 └── artifacts/                     # Ignored local traces, datasets, recordings and checkpoints
@@ -105,6 +106,13 @@ task manifests, and all code needed to regenerate them are also included. See
 | `experiments/multisite_flights/state.py` | Provider-neutral Booking/Expedia state and candidate status tags |
 | `experiments/multisite_flights/runner.py` | Cross-site collection, live evaluation, and independent verification |
 | `experiments/multisite_flights/build_cotrain_dataset.py` | Leakage-checked Google/Booking/Expedia co-training dataset |
+
+## Running the models
+
+The fine-tuned heads are served by the official CLM runtime, with Qwen3-8B as
+the embedding encoder. See [`SERVING.md`](SERVING.md) for the active endpoint
+map, SSH-tunnel setup, exact `clm-serve` commands, and co-located GPU examples.
+See [`REPRODUCE.md`](REPRODUCE.md) for the browser evaluation commands.
 
 ## Current harness delta
 

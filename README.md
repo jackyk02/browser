@@ -1,172 +1,207 @@
-# CLM browser-agent research
+# CLM fine-tuning for browser agents
 
-This repository studies whether a fine-tuned Contrastive Language Model can
-replace a hosted browser-decision model while preserving a small, discrete
-action protocol. It contains the Google Flights trajectory pipeline, CLM
-fine-tuning adapters, learned calendar caching, Jev/CLM evaluations, and
-Booking.com/Expedia transfer experiments.
+This repository tests whether a fine-tuned Contrastive Language Model (CLM) can
+choose browser actions quickly and reliably from a dynamic, indexed action
+space. The main testbed is Google Flights; Booking.com, Expedia, a controlled
+customer-support workflow, and Mind2Web are transfer experiments.
 
-Start with the [research guide](docs/research/README.md), then see the
-[results](docs/research/RESULTS.md), [reproduction instructions](docs/research/REPRODUCE.md),
-and [checkpoint manifest](docs/research/CHECKPOINTS.md). Model weights and raw
-browser traces are intentionally excluded; selected sanitized datasets and
-checkpoint hashes are included.
+The work covers the complete experimental loop:
 
-The current Google Flights system uses two learned CLM heads over the same
-frozen Qwen3-8B encoder: `r73` for the general browser policy and
-`calendar-multitask-v1` for calendar decisions. The cross-site experiment uses
-`r125 + r115`. These are small research pilots rather than claims of broad
-browser-agent reliability.
+1. run browser tasks through one shared harness;
+2. collect successful Jev and Qwen teacher trajectories;
+3. record the state, all candidate actions, selected action, operation, and
+   target element at every step;
+4. export only independently verified successes while keeping evaluation tasks
+   out of training;
+5. fine-tune CLM projection heads over a frozen Qwen3-8B encoder;
+6. compare offline decisions, live task completion, and latency;
+7. test caching, hard negatives, recovery data, and cross-site co-training.
 
-## Upstream harness: Jev Ultrafast
+Start with the [research guide](docs/research/README.md). The
+[results](docs/research/RESULTS.md),
+[reproduction guide](docs/research/REPRODUCE.md), and
+[serving guide](docs/research/SERVING.md), and
+[checkpoint registry](docs/research/CHECKPOINTS.md) contain the concise record
+of the experiments.
 
-This work builds on the open-source Jev Ultrafast harness. Its original
-architecture and demo documentation follow below.
+## Main findings
 
-<img src="docs/banner.svg" alt="Jev Ultrafast · Browser Use × TypeSafe" width="100%" />
+### Google Flights
 
-### Jev Ultrafast ⚡
+Released/raw CLM did not complete the initial six-route pilot. Fine-tuning made
+the same architecture useful as a browser policy. In the clearest matched
+development study:
 
-**A browser agent with a dynamic, indexed action space.**
+| Policy | Verified completion | Mean decision latency | Mean task time |
+| --- | ---: | ---: | ---: |
+| Earlier fine-tuned CLM, r71 | 7/18 | 90.9 ms | 7.26 s |
+| **Fine-tuned CLM, r73** | **16/18** | **91.6 ms** | **6.40 s** |
+| Jev baseline | **18/18** | 260.2 ms | 8.89 s |
 
-Give it one goal. [TypeSafe's Jev](https://docs.typesafe.ai/introduction) picks an operation and an element. A small LLM writes text only when the operation is `TYPE_TEXT`.
+These are deployed harness-boundary measurements. CLM and the browser were
+co-located on the GPU host, while Jev used its hosted endpoint, so this is a
+system comparison rather than a kernel-only model benchmark.
 
-**Zürich → London on Google Flights in 7.1 seconds.** One natural-language goal, actual text generation, and loading waits included.
+Dense calendar states were the largest recurring latency and accuracy problem.
+The current Google setup uses two learned CLM heads over the same encoder:
 
-<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="A real Google Flights search at 1× speed, with generated city names and dynamic operation/target decisions" width="100%" /></a>
+- `clm-browser-stable-incremental-r73` handles ticket type, route fields,
+  autocomplete, Search, WAIT, and DONE;
+- `clm-calendar-multitask-v1` handles calendar navigation, exact date choice,
+  confirmation, and calendar waits.
 
-[Watch the MP4](docs/demo.mp4) · [Measurements](docs/performance.md) · [Read the loop](jev_ultrafast/agent.py)
+Prices are removed from date labels before scoring. Stable date candidates can
+therefore reuse cached embeddings across routes without replacing the learned
+calendar decision with a deterministic controller.
 
-## The action space
+### Booking.com and Expedia transfer
 
-Every observation produces a new element table:
+Google-only r73 did not transfer directly to Booking.com development tasks.
+Provider-neutral state normalization and co-training produced a useful
+cross-site policy:
+
+| Policy | Booking development | Expedia development |
+| --- | ---: | ---: |
+| Google-only r73 | 0/2 | — |
+| Cross-site `r125 + r115` | **2/2** | **2/2** |
+
+On the once-opened four-route evaluation set, the cross-site pair completed 2/4
+planned tasks, or 2/3 tasks that reached the model; one Expedia task was stopped
+by an anti-bot page before any model decision. This shows partial transfer, not
+general browser reliability.
+
+### Training ablations
+
+- InfoNCE beat cross-entropy for the main Flights ablation: **85.6% vs. 81.4%**
+  held-out exact decision accuracy.
+- Qwen-27B generated **3,732** plausible incorrect actions across **1,244** real
+  states. Focused accuracy rose from 95.45% to 96.73%, but task-disjoint accuracy
+  stayed at 93.20%, so that gain did not reliably improve live completion.
+- Candidate-status tags helped more on Expedia recovery. They describe facts
+  such as `already selected` or `different value present` without encoding a
+  provider-specific action plan.
+- The controlled customer-support experiment confirmed that fine-tuning changes
+  CLM behavior, while also exposing catastrophic forgetting and weak transfer:
+  held-out row accuracy improved from 20.0% to 65.7%, but only 2/10 live tasks
+  completed.
+
+See [Results at a glance](docs/research/RESULTS.md) for the full interpretation
+and links to the individual reports.
+
+## How the browser policy works
+
+The browser harness observes the current page and builds a fresh set of valid,
+indexed actions:
 
 ```text
-[1] button    Change ticket type · Round trip
-[2] combobox  Where from?        · San Francisco
-[3] combobox  Where to?          · empty
-[4] textbox   Departure          · empty
-...
+goal + browser state
+        ↓
+valid actions: CLICK [3], TYPE_TEXT [7], WAIT, DONE, ...
+        ↓
+CLM scores the candidates and selects one discrete action
+        ↓
+harness resolves the observed target and executes it
+        ↓
+new browser state → repeat
 ```
 
-The operations are `CLICK`, `TYPE_TEXT`, `SELECT`, `SCROLL_UP`, `SCROLL_DOWN`, `WAIT`, `DONE`, and `BLOCKED`. Only supported operations and targets are offered.
+CLM never emits selectors, coordinates, JavaScript, or free-form browser
+commands. Every target must correspond to an element observed by the harness.
+The executor rechecks page freshness and clickability before mutating the page.
+
+For `TYPE_TEXT`, the matched evaluation uses an exact-text helper after the
+policy chooses the operation and correct field. The helper supplies the task's
+requested city or airport text; it does not choose which field to fill. Success
+is decided by an independent verifier that checks trip type, route, date, year,
+and visible results. A model choosing `DONE` is never sufficient by itself.
+
+## Repository map
 
 ```text
-                      one TypeSafe request
-                     ┌───────────────────────────┐
-page → element table → operation                 │
-                     │ click_target              │
-                     │ type_text_target          │
-                     │ select_target, if present │
-                     └─────────────┬─────────────┘
-                         use the matching target
-                                   │
-                    CLICK [7] ─────┤──→ browser
-                TYPE_TEXT [3] ─────┘
-                          ↓
-                   small LLM → text → browser
+clm-browser-agent-research/
+├── jev_ultrafast/                 # Indexed browser loop, DOM snapshot, executor
+├── experiments/
+│   ├── browser_eval/              # Google data, collection, replay, and live eval
+│   ├── multisite_flights/         # Booking/Expedia co-training and transfer
+│   ├── support_browser/           # Controlled browser-transfer benchmark
+│   ├── customer_service/          # Non-browser routing control
+│   └── mind2web/                  # Offline transfer diagnostic
+├── research_data/                 # Selected sanitized train/test decision rows
+├── research_models/               # Checkpoint aliases, sizes, and SHA-256 hashes
+├── docs/research/                 # Results, reports, reproduction, artifact policy
+├── scripts/                       # Recording, rendering, caching, and packaging tools
+└── tests/                         # Offline unit and integration tests
 ```
 
-Target questions are speculative. If the operation is `CLICK`, only `click_target` can execute. Two decisions, **one network round trip**. Each target head contains only compatible elements. Native dropdown choices carry an observed element/option index.
+`experiments/browser_eval/` also contains named one-purpose ablations from the
+research process. They are retained for auditability but are not part of the
+recommended runtime. The supported paths are indexed in
+[`experiments/README.md`](experiments/README.md).
 
-There are no site-specific action scripts or prepared field strings in the policy. The Flights example supplies a goal and independently verifies the outcome. The screenshot renderer adds labels afterward; it does not drive the browser.
-
-## Try it
+## Quick start
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/jatin6/clm-browser-agent-research.git
 cd clm-browser-agent-research
-uv sync
-cp .env.example .env
-# Add TYPESAFE_API_KEY and TEXT_MODEL_API_KEY.
-uv run jev
-```
-
-Open **http://127.0.0.1:8766** and click **Start demo → Run automatically**. The inspector shows numbered elements, operation probabilities, target probabilities, and executed actions. **Choose next** pauses before execution.
-
-Chrome connects through [Browser Harness](https://github.com/browser-use/browser-harness), installed by `uv sync`. Run `uv run browser-harness --doctor` if it needs connecting. Allow remote debugging in Chrome when prompted.
-
-`TEXT_MODEL_API_KEY` is an OpenRouter key in the example configuration. The current demo uses `inception/mercury-2.5` with reasoning disabled. Gemini, GLM, and DeepSeek can also use the OpenAI-compatible text helper; configure the appropriate model, endpoint, and reasoning setting.
-
-## Use the library
-
-```python
-from jev_ultrafast import Agent
-
-with Agent(
-    "https://www.google.com/travel/flights?hl=en",
-    "Find one-way flights from Zurich to London on September 20, 2026, "
-    "for one adult in economy. Stop when matching flight options are visible.",
-) as agent:
-    for state in agent.run():
-        print(state["elapsed_ms"], state["status"])
-```
-
-Run with `uv run --env-file .env python your_script.py`. The same policy can run a different task:
-
-```bash
-uv run --env-file .env python examples/run.py \
-  --url https://en.wikipedia.org/wiki/Main_Page \
-  --goal 'Find and open the Wikipedia article about Gödel’s incompleteness theorems.'
-```
-
-`uv run --env-file .env python examples/flights.py --keep-open` performs the flight search, checks the actual route/date/results, and saves its trace. It does not select or book a flight.
-
-## Why it moves
-
-- **One request per decision cycle.** Operation and target heads share the same observed state.
-- **No screenshots in the default agent loop.** Jev consumes structured state. The inspector opts into screenshots; the video uses a separate continuous screencast.
-- **One browser call per snapshot.** Read visible controls, their names, values, and text atomically. Keep references to the actual DOM nodes.
-- **Validate the selected target.** Clicks check the document, form values, target, and nearby context. Animation alone does not force another prediction. Resolve current geometry and reject covered controls before input.
-- **Wait for useful state.** After typing into a combobox, wait for visible suggestions, capped at 200 ms. Other interactions get at most two animation frames or 50 ms. These reads happen after execution is logged.
-- **Keep hidden tabs rendering.** Focus emulation prevents background animation throttling without switching Chrome's visible tab.
-- **Send visible text.** Offscreen article bodies and footers do not fill the model context.
-- **Reuse an interrupted text request.** A generated value survives a stale-page retry only if the entire text-helper input is unchanged.
-
-Every executed target is resolved from an observed node. The executor rechecks page freshness and click occlusion. Model output never becomes selectors, coordinates, shell commands, or executable JavaScript. Text-helper output must parse as a small JSON object before typing.
-
-## Small enough to read
-
-| File | Job |
-| --- | --- |
-| [agent.py](jev_ultrafast/agent.py) | The complete loop and text-helper handoff |
-| [snapshot.js](jev_ultrafast/snapshot.js) | Atomic DOM snapshot, indexed controls, freshness guards |
-| [browser.py](jev_ultrafast/browser.py) | Browser connection, current geometry, execution |
-| [model.py](jev_ultrafast/model.py) | Dynamic operation/target heads and text generation |
-| [questions.py](jev_ultrafast/questions.py) | Model instructions |
-| [demo.py](jev_ultrafast/demo.py) | Local inspector |
-
-## Evidence and limits
-
-The current video is a **7,073 ms** Google Flights run. Timing starts after initial page observation and includes model calls, generated text, browser work, stale decisions, and loading waits. A fresh independent check verifies the one-way setting, Zürich, London, September 20, 2026, and visible flight options. The video plays at 1×, with no opening hold and a 0.5-second final hold.
-
-In six alternating runs with identical models and settings, both versions passed **3/3**. Median task time went from **9.450 s → 7.092 s**, a **25% reduction**; median browser protocol calls went from **1,092 → 101**. This is three repeats of one task on one browser profile, not a general reliability benchmark.
-
-The same policy opened the requested Wikipedia article in **2.798 s** and passed a local hotel search/filter task in **1.896 s**. Runs, failures, source hashes, and measurement boundaries are in [performance.md](docs/performance.md).
-
-A `DONE` choice still requires independent outcome verification. The DOM reader handles common HTML and ARIA controls, not the full accessible-name specification. Shadow roots, frames, canvas, uploads, pop-up tabs, nested scrolling, and arbitrary keyboard widgets remain outside this MVP. Owned tabs share the existing Chrome profile.
-
-## Development
-
-```bash
-uv run ruff check .
+uv sync --dev
 uv run pytest
-node --check jev_ultrafast/static/app.js
-node --check jev_ultrafast/snapshot.js
-uv build
+uv run ruff check .
 ```
 
-Tests are offline. `uv run python scripts/check_guards.py` checks real controls in a local browser without model calls. Live examples and recording scripts make paid API calls. `scripts/record_flights.py <new-folder>` captures original browser timestamps; `scripts/render_demo.py <recording-folder>` renders that verified run at 1× and crops out the Google account strip. Credentials and raw traces stay ignored.
+The offline test suite does not call paid APIs.
 
----
+For a live run, start a browser and point the runner at a CLM service containing
+the checkpoint aliases listed above:
 
-[Browser Use](https://github.com/browser-use/browser-use) · [Browser Harness](https://github.com/browser-use/browser-harness) · [TypeSafe speculative fan-out](https://docs.typesafe.ai/patterns/fan-out)
+```bash
+uv run python -m experiments.browser_eval.start_browser
 
-## Research extension
+uv run python -m experiments.browser_eval.manual_flight \
+  --model clm \
+  --clm-url http://127.0.0.1:8094 \
+  --clm-model clm-browser-stable-incremental-r73 \
+  --stable-flight-state \
+  --clm-calendar-multitask-model clm-calendar-multitask-v1 \
+  --exact-task-text-helper \
+  --origin Zurich --destination London --date 2026-11-14 \
+  --output artifacts/manual/clm-zurich-london
+```
 
-This working tree also contains the CLM browser-policy research built on top of
-the original Jev harness: Google Flights trajectory collection and fine-tuning,
-learned calendar caching, Jev/CLM evaluations, and Booking.com/Expedia transfer.
-Start with the [research package guide](docs/research/README.md). It clearly
-separates the compact upstream harness from experiment adapters, external model
-checkpoints, and ignored raw artifacts.
+The service and fine-tuning implementation come from the official
+[`Contrastive-LM/CLM`](https://github.com/Contrastive-LM/CLM) project. The
+released starting checkpoint and recipe are documented on the
+[`CLM-v0.1-8B` model card](https://huggingface.co/Contrastive-LM/CLM-v0.1-8B).
+This repository provides the browser integration, choice datasets, checkpoint
+mapping, and evaluation layer.
+
+## Data, checkpoints, and reproducibility
+
+- `research_data/` contains the selected sanitized Google and cross-site
+  train/test rows used by the four supported checkpoints.
+- `research_data/MANIFEST.sha256` verifies every included dataset and training
+  summary.
+- `research_models/MANIFEST.json` records checkpoint aliases, byte sizes,
+  hashes, external run names, and matching datasets.
+- Model weights, raw browser traces, Chrome profiles, and embedding caches are
+  excluded from Git. The artifact policy explains how they are retained and
+  shared separately.
+- Google and cross-site task manifests preserve train, development, evaluation,
+  and final-evaluation splits. Dataset exporters reject held-out task IDs.
+
+See [Serving](docs/research/SERVING.md),
+[Reproduction](docs/research/REPRODUCE.md),
+[Artifacts](docs/research/ARTIFACTS.md), and
+[Checkpoints](docs/research/CHECKPOINTS.md) before running a live evaluation or
+fine-tuning job.
+
+## Jev and upstream attribution
+
+Jev serves two roles in this work: it is a matched hosted baseline and one source
+of successful teacher trajectories. The indexed-action browser loop is based on
+the open-source [browser-use/jev-ultrafast](https://github.com/browser-use/jev-ultrafast)
+demo and [Browser Harness](https://github.com/browser-use/browser-harness). The
+core executor remains small; research-specific state normalization, data
+generation, CLM routing, and evaluation live under `experiments/`.
+
+The repository retains the upstream MIT license. CLM and Qwen weights are
+external and governed by their respective licenses.

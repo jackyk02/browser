@@ -1,11 +1,16 @@
 [project]
 name = "jev-ultrafast"
 version = "0.1.0"
-description = "A browser agent that chooses instead of generating."
+description = "CLM fine-tuning and evaluation for indexed browser-agent decisions."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["browser-harness==0.1.13", "httpx[http2]>=0.28,<1"]
+
+[project.urls]
+Repository = "https://github.com/jatin6/clm-browser-agent-research"
+Research = "https://github.com/jatin6/clm-browser-agent-research/tree/main/docs/research"
+Upstream = "https://github.com/browser-use/jev-ultrafast"
 
 [project.scripts]
 jev = "jev_ultrafast.demo:main"
