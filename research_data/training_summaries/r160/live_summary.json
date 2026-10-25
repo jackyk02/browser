@@ -1,0 +1,296 @@
+{
+  "model": "clm-browser-triptype-r160",
+  "checkpoint_sha256": "3ad46e1a2ca1c46833a5efe83f922952af5f70c90ead1fd4f1b413f8451fb80e",
+  "runs": [
+    {
+      "id": "oneway_boston_miami",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 30,
+        "action_count": 23,
+        "mean_decision_latency_ms": 135.76666666666668,
+        "median_decision_latency_ms": 92.0,
+        "agent_elapsed_ms": 11369,
+        "end_to_end_ms": 12938
+      },
+      "ticket_actions": [
+        "Change ticket type. Round trip",
+        "One way"
+      ]
+    },
+    {
+      "id": "oneway_sacramento_dallas",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 23,
+        "action_count": 19,
+        "mean_decision_latency_ms": 114.8695652173913,
+        "median_decision_latency_ms": 86,
+        "agent_elapsed_ms": 7716,
+        "end_to_end_ms": 9593
+      },
+      "ticket_actions": [
+        "Change ticket type. Round trip",
+        "One way"
+      ]
+    },
+    {
+      "id": "roundtrip_portland_chicago",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": true,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 23,
+        "action_count": 18,
+        "mean_decision_latency_ms": 136.43478260869566,
+        "median_decision_latency_ms": 110,
+        "agent_elapsed_ms": 9022,
+        "end_to_end_ms": 11215
+      },
+      "ticket_actions": [
+        "Change ticket type. One way",
+        "Round trip"
+      ]
+    },
+    {
+      "id": "roundtrip_seattle_san_diego",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": true,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 22,
+        "action_count": 16,
+        "mean_decision_latency_ms": 135.8181818181818,
+        "median_decision_latency_ms": 102.5,
+        "agent_elapsed_ms": 7886,
+        "end_to_end_ms": 9875
+      },
+      "ticket_actions": [
+        "Change ticket type. One way",
+        "Round trip"
+      ]
+    }
+  ],
+  "aggregate": {
+    "strict_successes": 4,
+    "tasks": 4,
+    "mean_decision_latency_ms": 130.72229907773385,
+    "mean_agent_elapsed_ms": 8998.25,
+    "mean_end_to_end_ms": 10905.25,
+    "total_decisions": 98,
+    "total_actions": 76
+  },
+  "matched_r157_roundtrip": {
+    "task": "Seattle to San Diego, 2027-01-12 to 2027-01-16",
+    "r157": {
+      "success": true,
+      "decision_count": 42,
+      "action_count": 33,
+      "mean_decision_latency_ms": 109.33,
+      "median_decision_latency_ms": 72.5,
+      "agent_elapsed_ms": 12145,
+      "end_to_end_ms": 14011
+    },
+    "r160": {
+      "decision_count": 22,
+      "action_count": 16,
+      "mean_decision_latency_ms": 135.8181818181818,
+      "median_decision_latency_ms": 102.5,
+      "agent_elapsed_ms": 7886,
+      "end_to_end_ms": 9875
+    }
+  },
+  "robustness_summary": {
+    "model": "clm-browser-triptype-r160",
+    "controlled_initial_state": "One way",
+    "policy_goal": "Round trip",
+    "goal_conditioned_trip_type": true,
+    "tasks_run": 6,
+    "strict_successes": 4,
+    "strict_success_rate": 0.6666666666666666,
+    "ticket_type_repaired": 6,
+    "query_submitted": 4,
+    "mean_of_task_decision_latency_ms": 125.06586274509804,
+    "mean_end_to_end_ms": 8072.166666666667,
+    "tasks": [
+      {
+        "id": "roundtrip-oneway-austin-denver",
+        "case": "near-date ordinary cities",
+        "success": false,
+        "checks": {
+          "search_page": true,
+          "round_trip": true,
+          "origin": false,
+          "destination": true,
+          "departure": true,
+          "return": true,
+          "both_dates_in_url": true,
+          "results": true
+        },
+        "metrics": {
+          "decision_count": 20,
+          "action_count": 15,
+          "mean_decision_latency_ms": 135.25,
+          "median_decision_latency_ms": 98.0,
+          "agent_elapsed_ms": 6789,
+          "end_to_end_ms": 8807
+        },
+        "error": null
+      },
+      {
+        "id": "roundtrip-oneway-montreal-orlando",
+        "case": "near-date international cities",
+        "success": true,
+        "checks": {
+          "search_page": true,
+          "round_trip": true,
+          "origin": true,
+          "destination": true,
+          "departure": true,
+          "return": true,
+          "both_dates_in_url": true,
+          "results": true
+        },
+        "metrics": {
+          "decision_count": 17,
+          "action_count": 14,
+          "mean_decision_latency_ms": 141.11764705882354,
+          "median_decision_latency_ms": 103,
+          "agent_elapsed_ms": 5835,
+          "end_to_end_ms": 7691
+        },
+        "error": null
+      },
+      {
+        "id": "roundtrip-oneway-phoenix-atlanta",
+        "case": "one-month calendar navigation",
+        "success": true,
+        "checks": {
+          "search_page": true,
+          "round_trip": true,
+          "origin": true,
+          "destination": true,
+          "departure": true,
+          "return": true,
+          "both_dates_in_url": true,
+          "results": true
+        },
+        "metrics": {
+          "decision_count": 20,
+          "action_count": 15,
+          "mean_decision_latency_ms": 124.65,
+          "median_decision_latency_ms": 93.0,
+          "agent_elapsed_ms": 6929,
+          "end_to_end_ms": 9017
+        },
+        "error": null
+      },
+      {
+        "id": "roundtrip-oneway-edinburgh-berlin",
+        "case": "multi-month calendar navigation",
+        "success": true,
+        "checks": {
+          "search_page": true,
+          "round_trip": true,
+          "origin": true,
+          "destination": true,
+          "departure": true,
+          "return": true,
+          "both_dates_in_url": true,
+          "results": true
+        },
+        "metrics": {
+          "decision_count": 24,
+          "action_count": 16,
+          "mean_decision_latency_ms": 121.79166666666667,
+          "median_decision_latency_ms": 107.5,
+          "agent_elapsed_ms": 8322,
+          "end_to_end_ms": 10318
+        },
+        "error": null
+      },
+      {
+        "id": "roundtrip-oneway-tokyo-seoul",
+        "case": "multi-airport cities and long calendar navigation",
+        "success": true,
+        "checks": {
+          "search_page": true,
+          "round_trip": true,
+          "origin": true,
+          "destination": true,
+          "departure": true,
+          "return": true,
+          "both_dates_in_url": true,
+          "results": true
+        },
+        "metrics": {
+          "decision_count": 25,
+          "action_count": 20,
+          "mean_decision_latency_ms": 102.52,
+          "median_decision_latency_ms": 66,
+          "agent_elapsed_ms": 9168,
+          "end_to_end_ms": 10963
+        },
+        "error": null
+      },
+      {
+        "id": "roundtrip-oneway-jfk-lhr",
+        "case": "exact airport codes and long calendar navigation",
+        "success": false,
+        "checks": {
+          "search_page": false,
+          "round_trip": true,
+          "origin": false,
+          "destination": false,
+          "departure": false,
+          "return": false,
+          "both_dates_in_url": false,
+          "results": false
+        },
+        "metrics": {
+          "decision_count": 0,
+          "action_count": 0,
+          "mean_decision_latency_ms": null,
+          "median_decision_latency_ms": null,
+          "agent_elapsed_ms": 0,
+          "end_to_end_ms": 1637
+        },
+        "error": "RuntimeError: Ticket-type option 'One way' was not observable"
+      }
+    ]
+  }
+}

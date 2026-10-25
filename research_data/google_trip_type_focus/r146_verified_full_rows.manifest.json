@@ -1,0 +1,28 @@
+{
+  "description": "Counterbalanced ticket-type corrections from verified successful traces.",
+  "candidate_mode": "full",
+  "rows": 20,
+  "per_type": {
+    "One way": 10,
+    "Round trip": 10
+  },
+  "decisions": {
+    "One way:open_ticket_type": 5,
+    "One way:select_ticket_type": 5,
+    "Round trip:open_ticket_type": 5,
+    "Round trip:select_ticket_type": 5
+  },
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-nice-vienna/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-valencia-warsaw/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-bordeaux-milan/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-porto-copenhagen/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-3-prague-athens/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/austin-denver.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/phoenix-atlanta.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/edinburgh-berlin.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/tokyo-seoul-retry.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/nashville-boston.json"
+  ],
+  "sha256": "6f1d118653f59dfd7c592b9e5887938f6f63080b42b54b8896488045636dc39c"
+}

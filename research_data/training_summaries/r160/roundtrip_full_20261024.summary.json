@@ -1,0 +1,162 @@
+{
+  "model": "clm-browser-triptype-r160",
+  "controlled_initial_state": "One way",
+  "policy_goal": "Round trip",
+  "goal_conditioned_trip_type": true,
+  "tasks_run": 6,
+  "strict_successes": 4,
+  "strict_success_rate": 0.6666666666666666,
+  "ticket_type_repaired": 5,
+  "query_submitted": 4,
+  "mean_of_task_decision_latency_ms": 129.60449845518494,
+  "mean_end_to_end_ms": 9300.166666666666,
+  "tasks": [
+    {
+      "id": "roundtrip-oneway-austin-denver",
+      "case": "near-date ordinary cities",
+      "success": false,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": false,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 19,
+        "action_count": 13,
+        "mean_decision_latency_ms": 179.94736842105263,
+        "median_decision_latency_ms": 150,
+        "agent_elapsed_ms": 7310,
+        "end_to_end_ms": 10092
+      },
+      "error": null
+    },
+    {
+      "id": "roundtrip-oneway-montreal-orlando",
+      "case": "near-date international cities",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": true,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 18,
+        "action_count": 13,
+        "mean_decision_latency_ms": 131.44444444444446,
+        "median_decision_latency_ms": 118.5,
+        "agent_elapsed_ms": 5876,
+        "end_to_end_ms": 8294
+      },
+      "error": null
+    },
+    {
+      "id": "roundtrip-oneway-phoenix-atlanta",
+      "case": "one-month calendar navigation",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": true,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 23,
+        "action_count": 16,
+        "mean_decision_latency_ms": 128.04347826086956,
+        "median_decision_latency_ms": 97,
+        "agent_elapsed_ms": 8332,
+        "end_to_end_ms": 10856
+      },
+      "error": null
+    },
+    {
+      "id": "roundtrip-oneway-edinburgh-berlin",
+      "case": "multi-month calendar navigation",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": true,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 22,
+        "action_count": 16,
+        "mean_decision_latency_ms": 124.9090909090909,
+        "median_decision_latency_ms": 103.5,
+        "agent_elapsed_ms": 7900,
+        "end_to_end_ms": 10250
+      },
+      "error": null
+    },
+    {
+      "id": "roundtrip-oneway-tokyo-seoul",
+      "case": "multi-airport cities and long calendar navigation",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "round_trip": true,
+        "origin": true,
+        "destination": true,
+        "departure": true,
+        "return": true,
+        "both_dates_in_url": true,
+        "results": true
+      },
+      "metrics": {
+        "decision_count": 23,
+        "action_count": 18,
+        "mean_decision_latency_ms": 116.78260869565217,
+        "median_decision_latency_ms": 94,
+        "agent_elapsed_ms": 9383,
+        "end_to_end_ms": 11678
+      },
+      "error": null
+    },
+    {
+      "id": "roundtrip-oneway-jfk-lhr",
+      "case": "exact airport codes and long calendar navigation",
+      "success": false,
+      "checks": {
+        "search_page": false,
+        "round_trip": false,
+        "origin": false,
+        "destination": false,
+        "departure": false,
+        "return": false,
+        "both_dates_in_url": false,
+        "results": false
+      },
+      "metrics": {
+        "decision_count": 8,
+        "action_count": 6,
+        "mean_decision_latency_ms": 96.5,
+        "median_decision_latency_ms": 90.5,
+        "agent_elapsed_ms": 2377,
+        "end_to_end_ms": 4631
+      },
+      "error": null
+    }
+  ],
+  "checkpoint_sha256": "3ad46e1a2ca1c46833a5efe83f922952af5f70c90ead1fd4f1b413f8451fb80e",
+  "calendar": "learned conditional adapter; no deterministic controller",
+  "sealed_final_eval_opened": false
+}

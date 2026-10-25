@@ -29,6 +29,7 @@ CANDIDATE_DATE_RE = re.compile(
     r"(?P<month>January|February|March|April|May|June|July|August|"
     r"September|October|November|December) (?P<day>\d{1,2}), (?P<year>\d{4})\b"
 )
+ISO_CANDIDATE_DATE_RE = re.compile(r"\bdate\s+(?P<iso>\d{4}-\d{2}-\d{2})\b", re.IGNORECASE)
 MONTH_NAMES = {
     "January",
     "February",
@@ -43,11 +44,83 @@ MONTH_NAMES = {
     "November",
     "December",
 }
+MONTH_HEADING_RE = re.compile(
+    r"^(?P<month>" + "|".join(sorted(MONTH_NAMES)) + r")(?:\s+\d{4})?$"
+)
 
 
 def _iso_date(match: re.Match[str]) -> str:
     value = f"{match.group('month')} {match.group('day')}, {match.group('year')}"
     return datetime.strptime(value, "%B %d, %Y").date().isoformat()
+
+
+def _candidate_date(value: str) -> str | None:
+    """Read either a raw Google date label or the stable cached label."""
+    normalized = ISO_CANDIDATE_DATE_RE.search(value)
+    if normalized is not None:
+        return normalized.group("iso")
+    raw = CANDIDATE_DATE_RE.search(value)
+    return _iso_date(raw) if raw is not None else None
+
+
+def _candidate_date_is_visibly_rendered(
+    value: str,
+    candidate: str,
+    visible_months: set[str],
+) -> bool:
+    """Apply the same visibility guard to raw and normalized date labels."""
+    if not visible_months:
+        return True
+    raw = CANDIDATE_DATE_RE.search(value)
+    if raw is not None:
+        return raw.group("month") in visible_months
+    return datetime.fromisoformat(candidate).strftime("%B") in visible_months
+
+
+def _is_departure_date(value: str) -> bool:
+    folded = value.casefold()
+    return "departure date" in folded or "selected departure" in folded
+
+
+def _is_return_date(value: str) -> bool:
+    folded = value.casefold()
+    return "return date" in folded or "selected return" in folded
+
+
+def _requested_calendar_date(question: dict) -> str | None:
+    """Return the departure or return date currently needed by the picker.
+
+    One-way goals contain one date. Round-trip goals contain departure and
+    return dates in that order. Google marks already selected cells as
+    ``departure date`` and ``return date``, which lets the representation move
+    to the return-date objective without prescribing a browser action.
+    """
+    instructions = question.get("instructions", {})
+    goal = instructions.get("goal", "") if isinstance(instructions, dict) else ""
+    requested = [_iso_date(match) for match in GOAL_DATE_RE.finditer(goal)]
+    if not requested:
+        return None
+    if len(requested) == 1:
+        return requested[0]
+
+    selected_departure = None
+    selected_return = None
+    for description in question.get("criteria", {}).values():
+        element = description.get("element", "") if isinstance(description, dict) else str(description)
+        candidate = _candidate_date(element)
+        if candidate is None:
+            continue
+        if _is_departure_date(element):
+            selected_departure = candidate
+        if _is_return_date(element):
+            selected_return = candidate
+
+    departure, returning = requested[:2]
+    if selected_departure != departure:
+        return departure
+    if selected_return != returning:
+        return returning
+    return returning
 
 
 def _visible_calendar_months(request: dict) -> set[str]:
@@ -61,11 +134,12 @@ def _visible_calendar_months(request: dict) -> set[str]:
     the previous behavior.
     """
     page_text = request.get("state", {}).get("page", {}).get("text", "")
-    return {
-        line.strip()
-        for line in str(page_text).splitlines()
-        if line.strip() in MONTH_NAMES
-    }
+    months = set()
+    for line in str(page_text).splitlines():
+        match = MONTH_HEADING_RE.fullmatch(line.strip())
+        if match is not None:
+            months.add(match.group("month"))
+    return months
 
 
 def _date_is_visibly_rendered(match: re.Match[str], visible_months: set[str]) -> bool:
@@ -77,23 +151,22 @@ def calendar_specialist_request(request: dict, specialist_model: str) -> dict | 
     question = request.get("questions", {}).get("click_target")
     if not question:
         return None
-    instructions = question.get("instructions", {})
-    goal = instructions.get("goal", "") if isinstance(instructions, dict) else ""
-    requested_match = GOAL_DATE_RE.search(goal)
-    if not requested_match:
+    requested = _requested_calendar_date(question)
+    if requested is None:
         return None
-    requested = _iso_date(requested_match)
     visible_months = _visible_calendar_months(request)
     criteria = {}
     requested_is_already_selected = False
     for label, description in question.get("criteria", {}).items():
         element = description.get("element", "") if isinstance(description, dict) else str(description)
-        candidate_match = CANDIDATE_DATE_RE.search(element)
-        if candidate_match and _date_is_visibly_rendered(candidate_match, visible_months):
-            candidate = _iso_date(candidate_match)
+        candidate = _candidate_date(element)
+        if candidate and _candidate_date_is_visibly_rendered(
+            element, candidate, visible_months,
+        ):
             criteria[str(label)] = f"date: {candidate}"
             requested_is_already_selected |= (
-                candidate == requested and "departure date" in element.casefold()
+                candidate == requested
+                and (_is_departure_date(element) or _is_return_date(element))
             )
     if (
         not criteria
@@ -147,11 +220,12 @@ def _calendar_controller_target(request: dict) -> tuple[str, str] | None:
     next_target = previous_target = confirm_target = None
     for label, description in question.get("criteria", {}).items():
         element = description.get("element", "") if isinstance(description, dict) else str(description)
-        candidate_match = CANDIDATE_DATE_RE.search(element)
-        if candidate_match and _date_is_visibly_rendered(candidate_match, visible_months):
-            candidate = _iso_date(candidate_match)
+        candidate = _candidate_date(element)
+        if candidate and _candidate_date_is_visibly_rendered(
+            element, candidate, visible_months,
+        ):
             dates[str(label)] = candidate
-            if "departure date" in element.casefold():
+            if _is_departure_date(element):
                 selected = candidate
             continue
         text = re.sub(r"^\[\d+\]\s*", "", element).strip().casefold()

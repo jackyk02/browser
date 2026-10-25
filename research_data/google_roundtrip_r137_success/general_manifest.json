@@ -1,0 +1,19 @@
+{
+  "source": "three independently verified successful r136 round-trip trajectories",
+  "source_rows": 45,
+  "general_policy_rows": 26,
+  "excluded_calendar_rows": 19,
+  "tasks": [
+    "roundtrip-train-amsterdam-copenhagen",
+    "roundtrip-train-madrid-lisbon",
+    "roundtrip-train-seattle-denver"
+  ],
+  "operations": {
+    "CLICK": 13,
+    "DONE": 3,
+    "TYPE_TEXT": 6,
+    "WAIT": 4
+  },
+  "sha256": "05fce5fe5b8ea40c40f27b0bc1b9c34e5f18246c9175144cb0ea015a686323b7",
+  "policy": "Only executed general-policy decisions from end-to-end verified successful trajectories. Calendar decisions remain assigned to the existing conditional calendar adapter."
+}

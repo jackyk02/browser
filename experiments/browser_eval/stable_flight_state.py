@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import re
+import unicodedata
 from datetime import date
 
 from .structure_calendar_specialist_dataset import _candidate_date
@@ -70,6 +71,88 @@ GOAL_DATE = re.compile(
 
 def _fold(value: object) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
+def _search_fold(value: object) -> str:
+    """Normalize a visible search string without changing its meaning."""
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = "".join(character for character in text if not unicodedata.combining(character))
+    return _fold(text)
+
+
+def annotate_autocomplete_match_body(
+    body: dict,
+    *,
+    mode_question: bool = False,
+    compact_candidates: bool = False,
+) -> dict:
+    """Expose the relation between an autocomplete query and each option.
+
+    CLM embeds the state and candidates independently.  In an expanded city
+    picker, the typed query is present only in the state, so semantically close
+    candidates such as ``Oslo`` and ``Oslofjord`` can be hard to distinguish.
+    This adapter adds a small, site-neutral relation feature to option
+    candidates.  It never chooses an action and leaves candidate labels intact
+    for the executor.
+    """
+    result = copy.deepcopy(body)
+    state = result.get("state", {})
+    active = next(
+        (
+            element
+            for element in state.get("elements", [])
+            if element.get("role") == "combobox"
+            and str(element.get("expanded", "")).casefold() == "true"
+            and _fold(element.get("label")).startswith(("where from", "where to", "where else"))
+            and str(element.get("value") or "").strip()
+        ),
+        None,
+    )
+    if active is None:
+        return result
+
+    query = _search_fold(active.get("value"))
+    question = result.get("questions", {}).get("action", {})
+    criteria = question.get("criteria", {})
+    annotated = {}
+    exact_seen = False
+    for label, candidate in criteria.items():
+        text = str(candidate)
+        match = re.match(r"^click option (?:airport )?(.+)$", text, re.IGNORECASE)
+        if match is None:
+            annotated[label] = candidate
+            continue
+        option = re.sub(
+            r"\s*\|\s*occurrence\s+\d+\s+of\s+\d+\s*$",
+            "",
+            match.group(1),
+            flags=re.IGNORECASE,
+        ).strip()
+        # A city/country option's primary name precedes the comma.  Airport
+        # labels keep their parenthetical code, which also allows an exact IATA
+        # query to match the corresponding option.
+        primary = _search_fold(option.split(",", 1)[0])
+        code_match = re.search(r"\(([A-Za-z]{3})\)", option)
+        code = _search_fold(code_match.group(1)) if code_match else ""
+        if query in {primary, code}:
+            relation = "later exact" if exact_seen else "first exact"
+            exact_seen = True
+        elif primary.startswith(query):
+            relation = "longer prefix"
+        else:
+            relation = "different"
+        annotated[label] = (
+            f"click autocomplete option | typed query relation: {relation}"
+            if compact_candidates
+            else {
+                "candidate": candidate,
+                "typed_query_relation": relation,
+            }
+        )
+    question["criteria"] = annotated
+    if mode_question:
+        result["questions"]["autocomplete_action"] = result["questions"].pop("action")
+    return result
 
 
 def _drop_candidate(value: object) -> bool:
@@ -305,7 +388,140 @@ def normalize_joint_body(
     return normalize_price_free_calendar_body(result)
 
 
-def make_stable_joint_action_chooser(config, prompts, *, tagged_unified_policy: bool = False):
+def goal_condition_trip_type_body(
+    body: dict,
+    *,
+    all_form_states: bool = False,
+    compact: bool = False,
+) -> dict:
+    """Bind trip-type context to candidates at ambiguous form states.
+
+    CLM embeds the query and each candidate independently.  Pairing the goal
+    context with each candidate makes the requested ticket type available on
+    both sides of that comparison without selecting an action in code.
+    Candidate labels remain unchanged for the executor.
+    """
+    result = copy.deepcopy(body)
+    question = result.get("questions", {}).get("action", {})
+    criteria = question.get("criteria", {})
+    texts = [_fold(value) for value in criteria.values()]
+    selector_visible = any(
+        re.search(r"click combobox (?:change|select).*ticket type", text)
+        for text in texts
+    )
+    menu_visible = (
+        any(text == "click option one way" for text in texts)
+        and any(text == "click option round trip" for text in texts)
+    )
+    state = result.get("state", {})
+    page_url = str(state.get("page", {}).get("url", ""))
+    origin = next(
+        (
+            element
+            for element in state.get("elements", [])
+            if str(element.get("label", "")).startswith("Where from?")
+        ),
+        None,
+    )
+    initial_form = bool(
+        selector_visible
+        and origin is not None
+        and not str(origin.get("value") or "").strip()
+    )
+    ticket_state = menu_visible or initial_form
+    if all_form_states:
+        ticket_state = (
+            selector_visible or menu_visible
+        ) and "/travel/flights/search" not in page_url
+    if not ticket_state:
+        return result
+    instructions = question.get("instructions", {})
+    goal = instructions.get("goal", "") if isinstance(instructions, dict) else ""
+    folded_goal = _fold(goal)
+    requested = (
+        "One way"
+        if "one-way flights" in folded_goal
+        else "Round trip"
+        if "round-trip flights" in folded_goal
+        else None
+    )
+    current = None
+    for element in state.get("elements", []):
+        label = str(element.get("label", ""))
+        value = str(element.get("value") or "").strip()
+        if label.startswith(("Change ticket type", "Select your ticket type")):
+            if value in {"One way", "Round trip"}:
+                current = value
+                break
+        if element.get("role") == "option" and str(
+            element.get("selected", "false")
+        ).casefold() == "true" and label in {"One way", "Round trip"}:
+            current = label
+    if requested is None or current is None:
+        return result
+    if compact:
+        question["criteria"] = {
+            str(label): {
+                "requested_ticket_type": requested,
+                "current_ticket_type": current,
+                "candidate": candidate,
+            }
+            for label, candidate in criteria.items()
+        }
+    else:
+        question["criteria"] = {
+            str(label): {"goal": goal, "candidate": candidate}
+            for label, candidate in criteria.items()
+        }
+    return result
+
+
+def goal_condition_sort_body(body: dict) -> dict:
+    """Bind a price-sort goal to candidates on the result sort control/menu."""
+    result = copy.deepcopy(body)
+    question = result.get("questions", {}).get("action", {})
+    criteria = question.get("criteria", {})
+    instructions = question.get("instructions", {})
+    goal = instructions.get("goal", "") if isinstance(instructions, dict) else ""
+    folded_goal = _fold(goal)
+    if "sort" not in folded_goal or not any(
+        token in folded_goal for token in ("price", "lowest")
+    ):
+        return result
+    texts = [_fold(value) for value in criteria.values() if isinstance(value, str)]
+    already_sorted = any("click button sorted by price" in text for text in texts)
+    menu_open = any(text == "click menuitemradio price" for text in texts)
+    sort_state = already_sorted or menu_open or any(
+        "click button sorted by top flights" in text for text in texts
+    )
+    if not sort_state:
+        return result
+    status = (
+        "already sorted by price"
+        if already_sorted
+        else "price sort menu open"
+        if menu_open
+        else "price sort menu closed"
+    )
+    question["criteria"] = {
+        str(label): {"goal": goal, "sort_status": status, "candidate": candidate}
+        for label, candidate in criteria.items()
+    }
+    return result
+
+
+def make_stable_joint_action_chooser(
+    config,
+    prompts,
+    *,
+    tagged_unified_policy: bool = False,
+    goal_conditioned_trip_type: bool = False,
+    trip_type_context_all_form: bool = False,
+    compact_trip_type_context: bool = False,
+    goal_conditioned_sort: bool = False,
+    autocomplete_match_status: bool = False,
+    autocomplete_match_mode: bool = False,
+):
     """Create the r63-style joint chooser over normalized live requests."""
     import time
 
@@ -317,18 +533,37 @@ def make_stable_joint_action_chooser(config, prompts, *, tagged_unified_policy: 
         body, actions = joint_request(base, config.name)
         record_body = normalize_joint_body(body, retain_indices=True)
         body = normalize_joint_body(body)
+        if autocomplete_match_status or autocomplete_match_mode:
+            body = annotate_autocomplete_match_body(
+                body,
+                mode_question=autocomplete_match_mode,
+                compact_candidates=autocomplete_match_mode,
+            )
+        if goal_conditioned_trip_type:
+            body = goal_condition_trip_type_body(
+                body,
+                all_form_states=trip_type_context_all_form,
+                compact=compact_trip_type_context,
+            )
+        if goal_conditioned_sort:
+            body = goal_condition_sort_body(body)
         if tagged_unified_policy:
             from .unified_policy import tag_policy_request
 
             body = tag_policy_request(body)
+        question_id = (
+            "autocomplete_action"
+            if "autocomplete_action" in body.get("questions", {})
+            else "action"
+        )
         actions = {
             label: action
             for label, action in actions.items()
-            if label in body["questions"]["action"]["criteria"]
+            if label in body["questions"][question_id]["criteria"]
         }
         started = time.perf_counter()
         result = _post_json(config, body)
-        answer = _validate_choice(result["answers"].get("action", {}), actions)
+        answer = _validate_choice(result["answers"].get(question_id, {}), actions)
         label = answer["choice"]
         operation, target = actions[label]
         if target is not None:
@@ -382,6 +617,8 @@ def make_stable_joint_action_chooser(config, prompts, *, tagged_unified_policy: 
             "model_request": body,
             "joint_action_label": label,
             "stable_flight_state": True,
+            "goal_conditioned_trip_type": goal_conditioned_trip_type,
+            "goal_conditioned_sort": goal_conditioned_sort,
         }
 
     return choose

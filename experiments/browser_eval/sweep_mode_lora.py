@@ -167,6 +167,14 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--workflow", default="all")
     parser.add_argument("--mode", default="calendar")
+    parser.add_argument(
+        "--question-id",
+        action="append",
+        help=(
+            "Question ID routed through this mode. Repeat for multiple IDs. "
+            "The calendar default remains calendar_stage + click_target."
+        ),
+    )
     parser.add_argument("--ranks", default="16,32,64,128,256,512")
     parser.add_argument("--max-rank", type=int, default=512)
     parser.add_argument("--batch", type=int, default=128)
@@ -189,11 +197,12 @@ def main() -> None:
         "val": [row for row in train_rows if row["id"] in val_ids],
         "test": test_rows,
     }
+    mode_questions = args.question_id or ["calendar_stage", "click_target"]
     examples = {
         split: [
             example
             for example in adapters.typed_decision_examples(rows)
-            if example.qid != "action"
+            if example.qid in mode_questions
         ]
         for split, rows in splits.items()
     }
@@ -258,24 +267,36 @@ def main() -> None:
         key=lambda item: (item["val"]["accuracy"], -item["adapter_parameters"]),
     )
     rank = best["rank"]
+    existing_modes = dict(base.get("mode_adapters", {}))
+    existing_modes[args.mode] = _compressed_adapter(factors, rank)
+    existing_scales = dict(base.get("mode_logit_scale", {}))
+    existing_scales[args.mode] = target["logit_scale"]
+    existing_questions = dict(base.get("cfg", {}).get("mode_questions", {}))
+    existing_questions[args.mode] = mode_questions
+    conditional_modes = list(dict.fromkeys([
+        *base.get("cfg", {}).get("conditional_modes", []),
+        args.mode,
+    ]))
     output = {
         "state_head": base["state_head"],
         "action_head": base["action_head"],
         "logit_scale": base["logit_scale"],
         "cfg": {
             **base["cfg"],
-            "conditional_modes": [args.mode],
-            "mode_questions": {
-                args.mode: ["calendar_stage", "click_target"],
-            },
+            "conditional_modes": conditional_modes,
+            "mode_questions": existing_questions,
             "conditional_adapter": "linear_lora",
             "conditional_rank": rank,
             "base_checkpoint": str(args.base_checkpoint),
             "target_checkpoint": str(args.target_checkpoint),
         },
-        "mode_adapters": {args.mode: _compressed_adapter(factors, rank)},
-        "mode_logit_scale": {args.mode: target["logit_scale"]},
-        "metrics": best,
+        "mode_adapters": existing_modes,
+        "mode_logit_scale": existing_scales,
+        "metrics": base.get("metrics", {}),
+        "mode_metrics": {
+            **base.get("mode_metrics", {}),
+            args.mode: best,
+        },
     }
     args.out_dir.mkdir(parents=True, exist_ok=True)
     torch.save(output, args.out_dir / "best_head.pt")
@@ -285,6 +306,7 @@ def main() -> None:
         "data": str(args.data),
         "embedding_cache": str(args.embedding_cache),
         "mode": args.mode,
+        "question_ids": mode_questions,
         "best": best,
         "sweep": results,
     }

@@ -1,0 +1,36 @@
+{
+  "model": "clm-browser-triptype-r160",
+  "rows": 38,
+  "accuracy": 1.0,
+  "exact_row_accuracy": 1.0,
+  "exact_task_success_rate": 1.0,
+  "exact_tasks": {
+    "flights-boston-montreal-2026-11-18": true,
+    "flights-brussels-madrid-2027-03-31": true,
+    "flights-chicago-new-york-2026-11-27": true,
+    "flights-dallas-denver-2026-10-27": true,
+    "flights-helsinki-vienna-2027-03-22": true,
+    "flights-krakow-madrid-2027-03-03": true,
+    "flights-lyon-amsterdam-2027-02-17": true,
+    "flights-miami-atlanta-2026-11-03": true,
+    "flights-paris-amsterdam-2026-11-21": true,
+    "flights-rochester-lisbon-2027-06-07": true,
+    "flights-rochester-paris-2027-05-03": true,
+    "flights-san-jose-seattle-2027-04-30": true,
+    "flights-toronto-boston-2026-11-12": true,
+    "flights-valencia-athens-2027-06-11": true,
+    "manual-helsinki-paris-2026-11-19": true,
+    "manual-porto-copenhagen-2027-01-08": true,
+    "roundtrip-train-amsterdam-copenhagen": true,
+    "roundtrip-train-berlin-prague-2026-11-12-2026-11-17": true,
+    "roundtrip-train-madrid-lisbon": true,
+    "roundtrip-train-seattle-denver": true,
+    "roundtrip-train-sfo-lax-2027-01-08-2027-01-12": true,
+    "roundtrip-train-zurich-london-2026-12-10-2026-12-15": true
+  },
+  "per_question": {
+    "action": 1.0
+  },
+  "operation_confusion": {},
+  "first_error": {}
+}

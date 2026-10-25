@@ -1,0 +1,93 @@
+{
+  "model": "clm-browser-triptype-r160",
+  "checkpoint_sha256": "3ad46e1a2ca1c46833a5efe83f922952af5f70c90ead1fd4f1b413f8451fb80e",
+  "date": "2026-10-24",
+  "playback": "1x raw CDP screencast",
+  "runs": [
+    {
+      "id": "r160-oneway-berlin-prague-20261023",
+      "task": {
+        "id": "recorded-ft-clm-demo",
+        "kind": "google_flights",
+        "split": "manual",
+        "origin": "Berlin",
+        "destination": "Prague",
+        "date": "2026-12-08"
+      },
+      "success": true,
+      "verification": {
+        "passed": true,
+        "checks": {
+          "search_page": true,
+          "one_way": true,
+          "origin": true,
+          "destination": true,
+          "date": true,
+          "year": true,
+          "results": true
+        },
+        "visible_flights": [
+          "From 113 US dollars. 1 stop flight with KLM. Operated by KLM Cityhopper. Leaves Berlin Brandenburg Airport at 2:25 PM on Tuesday, December 8 and arrives at Leti\u0161t\u011b V\u00e1clava Havla Praha at 7:30 PM on Tuesday, December 8. Total duration 5 hr 5 min.  Layover (1 of 1) is a 2 hr 10 min layover at Amsterdam Airport Schiphol in Amsterdam. Select flight",
+          "From 162 US dollars. 1 stop flight with LOT. Leaves Berlin Brandenburg Airport at 6:40 PM on Tuesday, December 8 and arrives at Leti\u0161t\u011b V\u00e1clava Havla Praha at 9:45 PM on Tuesday, December 8. Total duration 3 hr 5 min.  Layover (1 of 1) is a 35 min layover at Warsaw Chopin Airport in Warsaw. Select flight",
+          "From 184 US dollars. 1 stop flight with Austrian. Operated by Air Dolomiti. Leaves Berlin Brandenburg Airport at 1:15 PM on Tuesday, December 8 and arrives at Leti\u0161t\u011b V\u00e1clava Havla Praha at 4:10 PM on Tuesday, December 8. Total duration 2 hr 55 min.  Layover (1 of 1) is a 50 min layover at Vienna International Airport in Vienna. Select flight"
+        ]
+      },
+      "metrics": {
+        "decision_count": 18,
+        "action_count": 14,
+        "mean_decision_latency_ms": 39.333333333333336,
+        "median_decision_latency_ms": 4.5,
+        "agent_elapsed_ms": 4968,
+        "end_to_end_ms": 7058
+      },
+      "recording": {
+        "errors": [],
+        "frame_count": 253
+      }
+    },
+    {
+      "id": "r160-roundtrip-phoenix-atlanta-20261024",
+      "task": {
+        "id": "recorded-roundtrip",
+        "kind": "google_flights_roundtrip",
+        "origin": "Phoenix",
+        "destination": "Atlanta",
+        "departure": "2026-12-03",
+        "return": "2026-12-09"
+      },
+      "success": true,
+      "verification": {
+        "passed": true,
+        "checks": {
+          "search_page": true,
+          "round_trip": true,
+          "origin": true,
+          "destination": true,
+          "departure": true,
+          "return": true,
+          "both_dates_in_url": true,
+          "results": true
+        },
+        "visible_flights": [
+          "From 143 US dollars round trip total. 1 stop flight with Frontier. Leaves Phoenix Sky Harbor International Airport at 6:49 AM on Thursday, December 3 and arrives at Hartsfield-Jackson Atlanta International Airport at 9:51 PM on Thursday, December 3. Total duration 13 hr 2 min.  Layover (1 of 1) is a 7 hr 47 min layover at George Bush Intercontinental Airport in Houston. 0 carry-on bags included. 0 checked bags included.  Select flight",
+          "From 210 US dollars round trip total. 1 stop flight with Frontier. Leaves Phoenix Sky Harbor International Airport at 4:00 PM on Thursday, December 3 and arrives at Hartsfield-Jackson Atlanta International Airport at 1:05 AM on Friday, December 4. Total duration 7 hr 5 min.  Layover (1 of 1) is a 2 hr 12 min layover at Denver International Airport in Denver. 0 carry-on bags included. 0 checked bags included.  Select flight",
+          "From 370 US dollars round trip total. Nonstop flight with Southwest. Leaves Phoenix Sky Harbor International Airport at 11:00 AM on Thursday, December 3 and arrives at Hartsfield-Jackson Atlanta International Airport at 4:30 PM on Thursday, December 3. Total duration 3 hr 30 min.   1 carry-on bag included. 0 checked bags included.  Select flight",
+          "From 431 US dollars round trip total. Nonstop flight with American. Leaves Phoenix Sky Harbor International Airport at 10:55 AM on Thursday, December 3 and arrives at Hartsfield-Jackson Atlanta International Airport at 4:29 PM on Thursday, December 3. Total duration 3 hr 34 min.   1 carry-on bag included. 0 checked bags included.  Select flight",
+          "From 462 US dollars round trip total. Nonstop flight with Delta. Leaves Phoenix Sky Harbor International Airport at 6:00 AM on Thursday, December 3 and arrives at Hartsfield-Jackson Atlanta International Airport at 11:29 AM on Thursday, December 3. Total duration 3 hr 29 min.   1 carry-on bag included. 0 checked bags included.  Select flight"
+        ]
+      },
+      "metrics": {
+        "decision_count": 20,
+        "action_count": 14,
+        "mean_decision_latency_ms": 63.85,
+        "median_decision_latency_ms": 5.5,
+        "agent_elapsed_ms": 6173,
+        "end_to_end_ms": 8642
+      },
+      "recording": {
+        "errors": [],
+        "frame_count": 258
+      }
+    }
+  ]
+}

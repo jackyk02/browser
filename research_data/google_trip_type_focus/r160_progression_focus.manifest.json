@@ -1,0 +1,30 @@
+{
+  "description": "Verified form-progression rows with requested and visible ticket types already matched, balanced by ticket type within each stage.",
+  "source": "/root/clm-runtime/data/browser/r137-roundtrip-json/all/train.jsonl",
+  "seed": 160,
+  "max_each_per_stage": 8,
+  "rows": 38,
+  "stages": {
+    "open_departure": {
+      "one_way_available": 70,
+      "round_trip_available": 3,
+      "selected_each": 3
+    },
+    "search": {
+      "one_way_available": 159,
+      "round_trip_available": 4,
+      "selected_each": 4
+    },
+    "type_destination": {
+      "one_way_available": 216,
+      "round_trip_available": 6,
+      "selected_each": 6
+    },
+    "type_origin": {
+      "one_way_available": 138,
+      "round_trip_available": 6,
+      "selected_each": 6
+    }
+  },
+  "sha256": "248e8e5e8140b99775b066f38cc5e68f9eb39c98580bbc27893ab559539c94d9"
+}

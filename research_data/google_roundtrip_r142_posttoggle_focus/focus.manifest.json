@@ -1,0 +1,14 @@
+{
+  "description": "Mechanically verified form-stage corrections from failed round-trip traces.",
+  "rows": 2,
+  "reasons": {
+    "fill_missing_origin": 2
+  },
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/montreal-orlando.json"
+  ],
+  "consumed_task_ids": [
+    "roundtrip-form-train-montreal-orlando-2026-11-20-2026-11-25"
+  ],
+  "sha256": "cc43ab1671228bc088dbe42893f36694767418e8eea57b4d1535ed27b9e42ef5"
+}

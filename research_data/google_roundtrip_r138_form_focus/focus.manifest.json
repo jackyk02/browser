@@ -1,0 +1,22 @@
+{
+  "description": "Mechanically verified form-stage corrections from failed round-trip traces.",
+  "rows": 9,
+  "reasons": {
+    "fill_missing_destination": 2,
+    "fill_missing_origin": 7
+  },
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r136-fixed/amsterdam-copenhagen.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r136-fixed/dublin-barcelona.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r136-fixed/fixed4-amsterdam-copenhagen.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r136-fixed/fixed4-dublin-barcelona.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r136-fixed/rome-berlin.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r136-fixed/tokyo-osaka.json"
+  ],
+  "consumed_task_ids": [
+    "roundtrip-form-train-amsterdam-copenhagen-2026-11-06-2026-11-10",
+    "roundtrip-form-train-fixed4-amsterdam-copenhagen-2026-11-06-2026-11-10",
+    "roundtrip-form-train-tokyo-osaka-2027-01-15-2027-01-22"
+  ],
+  "sha256": "8389238266d0746b00bbd7a9b45d44d920cc402f2f299ab906c91175973627f2"
+}

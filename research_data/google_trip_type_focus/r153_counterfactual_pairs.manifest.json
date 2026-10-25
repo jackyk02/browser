@@ -1,0 +1,16 @@
+{
+  "description": "Paired one-way and round-trip goals over identical verified browser states and complete action menus.",
+  "source": "/Users/jatin/Documents/New project/clm-browser-agent-research/research_data/google_trip_type_focus/r150_verified_full_rows.jsonl",
+  "source_rows": 30,
+  "rows": 60,
+  "groups": 30,
+  "decisions": {
+    "One way:continue_to_origin": 10,
+    "One way:open_ticket_type": 10,
+    "One way:select_ticket_type": 10,
+    "Round trip:continue_to_origin": 10,
+    "Round trip:open_ticket_type": 10,
+    "Round trip:select_ticket_type": 10
+  },
+  "sha256": "f87ee5d92e35cdf7944223ef9cf17d6d8c573bcd7c0331f310f0f8692b85bf42"
+}

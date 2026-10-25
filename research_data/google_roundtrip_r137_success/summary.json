@@ -1,0 +1,19 @@
+{
+  "source": "/private/tmp/roundtrip_success_results",
+  "split": "train",
+  "successful_trajectories": 3,
+  "tasks": [
+    "roundtrip-train-amsterdam-copenhagen",
+    "roundtrip-train-madrid-lisbon",
+    "roundtrip-train-seattle-denver"
+  ],
+  "choice_rows": 45,
+  "operation_counts": {
+    "CLICK": 26,
+    "DONE": 3,
+    "TYPE_TEXT": 6,
+    "WAIT": 10
+  },
+  "held_out_rows": 0,
+  "decision_model": null
+}

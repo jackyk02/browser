@@ -44,6 +44,26 @@ def main() -> None:
         help="Use the normalized Flights state representation with a joint CLM policy",
     )
     parser.add_argument(
+        "--goal-conditioned-trip-type",
+        action="store_true",
+        help="Bind the goal to candidates on ticket-type states for a matched policy",
+    )
+    parser.add_argument(
+        "--trip-type-context-all-form",
+        action="store_true",
+        help="Apply matched trip-type context throughout the pre-search form",
+    )
+    parser.add_argument(
+        "--autocomplete-match-status",
+        action="store_true",
+        help="Add query-relative status to visible autocomplete option candidates",
+    )
+    parser.add_argument(
+        "--autocomplete-match-mode",
+        action="store_true",
+        help="Use a checkpoint's autocomplete adapter on visible location options",
+    )
+    parser.add_argument(
         "--tagged-unified-policy",
         action="store_true",
         help=(
@@ -204,6 +224,10 @@ def main() -> None:
             config,
             DEFAULT_PROMPTS,
             tagged_unified_policy=args.tagged_unified_policy,
+            goal_conditioned_trip_type=args.goal_conditioned_trip_type,
+            trip_type_context_all_form=args.trip_type_context_all_form,
+            autocomplete_match_status=args.autocomplete_match_status,
+            autocomplete_match_mode=args.autocomplete_match_mode,
         )
     elif args.clm_joint_action:
         if args.model != "clm":

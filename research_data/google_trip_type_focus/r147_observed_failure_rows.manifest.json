@@ -1,0 +1,18 @@
+{
+  "description": "Full-menu ticket-type corrections from observed failed traces.",
+  "rows": 8,
+  "decisions": {
+    "One way:open_ticket_type": 1,
+    "One way:select_ticket_type": 1,
+    "Round trip:open_ticket_type": 4,
+    "Round trip:select_ticket_type": 2
+  },
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-trip-type-failures/r144-oneway-copenhagen-rome.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-trip-type-failures/los-angeles-portland.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-trip-type-failures/oslo-milan.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-trip-type-failures/prague-madrid.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-trip-type-failures/warsaw-stockholm.json"
+  ],
+  "sha256": "febcf655d8a1ec06cca0ed857d8f3dd7513b6956e87489348c39d641cc892bd4"
+}

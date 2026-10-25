@@ -6,10 +6,11 @@ import re
 import time
 
 from .calendar_composite import (
-    CANDIDATE_DATE_RE,
-    GOAL_DATE_RE,
-    _date_is_visibly_rendered,
-    _iso_date,
+    _candidate_date,
+    _candidate_date_is_visibly_rendered,
+    _is_departure_date,
+    _is_return_date,
+    _requested_calendar_date,
     _visible_calendar_months,
     calendar_specialist_request,
 )
@@ -38,24 +39,28 @@ def calendar_stage_request(
     question = request.get("questions", {}).get("click_target")
     if not question:
         return None
-    instructions = question.get("instructions", {})
-    goal = instructions.get("goal", "") if isinstance(instructions, dict) else ""
-    requested_match = GOAL_DATE_RE.search(goal)
-    if not requested_match:
+    requested = _requested_calendar_date(question)
+    if requested is None:
         return None
-    requested = _iso_date(requested_match)
     visible_months = _visible_calendar_months(request)
 
     dates: dict[str, str] = {}
     selected = None
+    has_selected_calendar_cell = False
     stage_targets: dict[str, str | None] = {"wait": None}
     for label, description in question.get("criteria", {}).items():
         element = description.get("element", "") if isinstance(description, dict) else str(description)
-        candidate_match = CANDIDATE_DATE_RE.search(element)
-        if candidate_match and _date_is_visibly_rendered(candidate_match, visible_months):
-            candidate = _iso_date(candidate_match)
+        candidate = _candidate_date(element)
+        if candidate and _candidate_date_is_visibly_rendered(
+            element, candidate, visible_months,
+        ):
             dates[str(label)] = candidate
-            if "departure date" in element.casefold():
+            has_selected_calendar_cell |= (
+                _is_departure_date(element) or _is_return_date(element)
+            )
+            if candidate == requested and (
+                _is_departure_date(element) or _is_return_date(element)
+            ):
                 selected = candidate
             continue
         text = re.sub(r"^\[\d+\]\s*", "", element).strip().casefold()
@@ -66,7 +71,12 @@ def calendar_stage_request(
         elif text.startswith("done"):
             stage_targets["confirm"] = str(label)
 
-    if len(dates) < 14:
+    # Before selection, a dense grid prevents date-like links elsewhere from
+    # activating the calendar router. After departure selection Google hides
+    # earlier days, so a legitimate return-date view can contain fewer than
+    # fourteen visible cells. The selected-cell marker is then the stronger
+    # proof that this is still the open calendar.
+    if len(dates) < 14 and not has_selected_calendar_cell:
         return None
     exact = [label for label, value in dates.items() if value == requested]
     if len(exact) == 1 and selected != requested:
@@ -84,7 +94,7 @@ def calendar_stage_request(
             last = "wait"
         elif action.startswith("done"):
             last = "confirm"
-        elif CANDIDATE_DATE_RE.search(raw_action):
+        elif _candidate_date(raw_action) is not None:
             last = "select_date"
 
     criteria = {

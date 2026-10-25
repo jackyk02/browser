@@ -1,0 +1,15 @@
+{
+  "description": "Mechanically verified ticket-type corrections from failed r134 round-trip traces; source tasks are consumed by training.",
+  "rows": 12,
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r134-baseline/berlin-prague.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r134-baseline/zurich-london.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-roundtrip-r134-baseline/sfo-lax.json"
+  ],
+  "consumed_task_ids": [
+    "roundtrip-train-berlin-prague-2026-11-12-2026-11-17",
+    "roundtrip-train-sfo-lax-2027-01-08-2027-01-12",
+    "roundtrip-train-zurich-london-2026-12-10-2026-12-15"
+  ],
+  "sha256": "0b5893c79e7a3d5124b36ea1e4cc87a3bd7de10c69f4749e1cdf6b6238caee06"
+}

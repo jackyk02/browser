@@ -1,0 +1,11 @@
+{
+  "description": "Open the observed Google Flights sort menu when price sorting is requested.",
+  "rows": 5,
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-22-sort-r138/lisbon-brussels-price.json"
+  ],
+  "consumed_task_ids": [
+    "sort-train-lisbon-brussels-price"
+  ],
+  "sha256": "977e0c9573549720843cef7cf9563d576dc97e978209725e7c2279a920a12b54"
+}

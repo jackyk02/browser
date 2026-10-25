@@ -20,7 +20,7 @@ This repository supplies the browser integration, datasets, checkpoint aliases,
 and evaluation code; the official CLM project supplies `clm-serve` and
 `train/finetune_distillation.py`.
 
-r134 and r132 checkpoints contain a conditional adapter field that is not
+r166, r160, r134, and r132 checkpoints contain a conditional adapter field that is not
 supported by the released CLM runtime. The checked-in patch was produced against upstream
 CLM commit `bb42c6c5bf914fd449bed2f6ca65be80602cb1f7`. Check out that revision,
 then apply the exact small loader/routing patch from the root of the official
@@ -35,8 +35,9 @@ mode-separated cache namespaces, and the documented embedding batch flag. r73,
 r128, raw CLM, and ordinary checkpoints continue to use the base path.
 
 The expected endpoint aliases and exact service commands are in
-[`SERVING.md`](SERVING.md). The recommended single-checkpoint r134 service uses
-port `8103`, r132 uses `8101`, the two-checkpoint Google reference uses `8094`,
+[`SERVING.md`](SERVING.md). The current mixed-ticket r166 service uses port
+`8119`, its r160 predecessor uses `8116`, the one-way r134 service uses `8103`,
+r132 uses `8101`, the two-checkpoint Google reference uses `8094`,
 historical r128 uses `8096`, and Booking/Expedia uses `8097`.
 
 Start the dedicated browser once:
@@ -72,6 +73,61 @@ only after CLM chooses `TYPE_TEXT` and the correct field. r134 is one checkpoint
 with a retained general path and a conditional low-rank calendar adapter. The
 compact calendar request format determines the scoring mode; CLM still chooses
 the calendar action and exact date.
+
+## Google Flights: current mixed-ticket model
+
+One way:
+
+```bash
+uv run python -m experiments.browser_eval.manual_flight \
+  --model clm \
+  --clm-url http://127.0.0.1:8119 \
+  --unified-flight-model clm-browser-triptype-r166 \
+  --stable-flight-state --clm-joint-action \
+  --goal-conditioned-trip-type --autocomplete-match-mode \
+  --preemptive-calendar --exact-task-text-helper \
+  --origin Zurich --destination London --date 2026-11-14 \
+  --output artifacts/manual/r166-oneway-zurich-london
+```
+
+Round trip from a controlled One way start:
+
+```bash
+uv run python -m experiments.browser_eval.manual_roundtrip \
+  --clm-url http://127.0.0.1:8119 \
+  --unified-flight-model clm-browser-triptype-r166 \
+  --goal-conditioned-trip-type --autocomplete-match-mode --start-one-way \
+  --origin Seattle --destination "San Diego" \
+  --departure 2027-01-12 --return-date 2027-01-16 \
+  --output artifacts/manual/r166-roundtrip-seattle-san-diego.json
+```
+
+`--goal-conditioned-trip-type` does not choose the action. On the initial
+selector and open ticket menu, it presents each unchanged candidate together
+with the full goal so the same CLM weights can distinguish otherwise identical
+one-way and round-trip browser states. `--autocomplete-match-mode` describes
+each visible location option by its relation to the typed query; the r166
+autocomplete adapter still scores and selects the discrete action.
+
+## Google Flights: controlled round-trip start
+
+This historical command deliberately initializes a fresh page to One way outside policy timing and
+history. The learned r138 policy must switch it to Round trip and complete the
+route and both dates:
+
+```bash
+uv run python -m experiments.browser_eval.manual_roundtrip \
+  --clm-url http://127.0.0.1:8109 \
+  --unified-flight-model clm-browser-roundtrip-r138 \
+  --start-one-way \
+  --origin Austin --destination Denver \
+  --departure 2026-11-06 --return-date 2026-11-10 \
+  --output artifacts/manual/r138-roundtrip-from-oneway.json
+```
+
+`--start-one-way` is an evaluation setup control, not a task action: it finishes
+before the timer and policy history begin. The trace must contain the learned
+ticket-menu and Round trip selections to pass.
 
 ## Google Flights: two-checkpoint reference
 

@@ -1,0 +1,30 @@
+{
+  "description": "Counterbalanced ticket-type corrections from verified successful traces.",
+  "candidate_mode": "full",
+  "rows": 30,
+  "per_type": {
+    "One way": 15,
+    "Round trip": 15
+  },
+  "decisions": {
+    "One way:continue_to_origin": 5,
+    "One way:open_ticket_type": 5,
+    "One way:select_ticket_type": 5,
+    "Round trip:continue_to_origin": 5,
+    "Round trip:open_ticket_type": 5,
+    "Round trip:select_ticket_type": 5
+  },
+  "source_traces": [
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-nice-vienna/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-valencia-warsaw/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-bordeaux-milan/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-1-porto-copenhagen/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-19-unified-r129-six-route-v1/attempt-3-prague-athens/result.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/austin-denver.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/phoenix-atlanta.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/rome-vienna.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/tokyo-seoul-retry.json",
+    "/Users/jatin/Documents/New project/clm-browser-agent-research/artifacts/evaluations/2026-10-23-roundtrip-from-oneway-r138/nashville-boston.json"
+  ],
+  "sha256": "fabf8325cfa477bec13306c281483f7043d88ff831506aae6154ba2503af5e3f"
+}

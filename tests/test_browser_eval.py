@@ -1404,6 +1404,164 @@ def test_calendar_stage_request_marks_recent_navigation_for_learned_wait():
     assert "select_date" not in body["questions"]["calendar_stage"]["criteria"]
 
 
+def test_roundtrip_calendar_moves_from_departure_to_return_then_confirm():
+    criteria = {
+        str(day): {"element": f"[{day}] Monday, November {day}, 2026"}
+        for day in range(1, 21)
+    }
+    criteria.update({
+        "30": {"element": "[30] Next"},
+        "31": {"element": "[31] Done. Search for round-trip flights"},
+    })
+    request = {
+        "questions": {
+            "click_target": {
+                "criteria": criteria,
+                "instructions": {
+                    "goal": (
+                        "Find round-trip flights from Berlin to Prague, departing on "
+                        "November 10, 2026 and returning on November 15, 2026."
+                    ),
+                },
+            },
+        },
+    }
+
+    body, targets = calendar_stage_request(request, "calendar-stage", [])
+    assert body["state"]["requested_date"] == "2026-11-10"
+    assert targets["select_date"] == "10"
+
+    criteria["10"]["element"] = "[10] Tuesday, November 10, 2026, departure date."
+    body, targets = calendar_stage_request(request, "calendar-stage", [])
+    assert body["state"]["requested_date"] == "2026-11-15"
+    assert targets["select_date"] == "15"
+    exact = calendar_specialist_request(request, "calendar-model")
+    assert exact["state"] == {"requested_date": "2026-11-15"}
+
+    criteria["15"]["element"] = "[15] Sunday, November 15, 2026, return date."
+    body, targets = calendar_stage_request(request, "calendar-stage", [])
+    assert body["state"]["requested_date"] == "2026-11-15"
+    assert body["state"]["selected_date"] == "2026-11-15"
+    assert "select_date" not in targets
+    assert targets["confirm"] == "31"
+    assert calendar_specialist_request(request, "calendar-model") is None
+
+
+def test_roundtrip_calendar_accepts_stable_cached_date_labels():
+    criteria = {
+        str(day): {"element": f"[{day}] date 2026-11-{day:02d}"}
+        for day in range(20, 29)
+    }
+    criteria.update({
+        "30": {"element": "[30] Next"},
+        "31": {"element": "[31] Done. Search for round-trip flights"},
+    })
+    request = {
+        "questions": {
+            "click_target": {
+                "criteria": criteria,
+                "instructions": {
+                    "goal": (
+                        "Find round-trip flights from Dublin to Barcelona, departing on "
+                        "November 20, 2026 and returning on November 27, 2026."
+                    ),
+                },
+            },
+        },
+    }
+
+    criteria["20"]["element"] += " selected departure"
+    body, targets = calendar_stage_request(request, "calendar-stage", [])
+    assert body["state"]["requested_date"] == "2026-11-27"
+    assert targets["select_date"] == "27"
+
+    criteria["27"]["element"] += " selected return"
+    body, targets = calendar_stage_request(request, "calendar-stage", [])
+    assert body["state"]["selected_date"] == "2026-11-27"
+    assert "select_date" not in targets
+    assert targets["confirm"] == "31"
+
+
+def test_roundtrip_where_else_keeps_the_active_airport_field():
+    from experiments.browser_eval.manual_roundtrip import city_text_helper
+
+    helper = city_text_helper({"origin": "Amsterdam", "destination": "Copenhagen"})
+    origin_value, _ = helper({
+        "field": {"label": "Where else?"},
+        "recent_actions": [{"action": "Where from? ", "text": "Amsterdam"}],
+    })
+    destination_value, _ = helper({
+        "field": {"label": "Where else?"},
+        "recent_actions": [{"action": "Where to? ", "text": "Copenhagen"}],
+    })
+
+    assert origin_value == "Amsterdam"
+    assert destination_value == "Copenhagen"
+
+
+def test_roundtrip_control_initializes_one_way_outside_policy_history():
+    from experiments.browser_eval.manual_roundtrip import set_initial_ticket_type
+
+    closed = {
+        "actions": [{
+            "id": "ticket",
+            "kind": "click",
+            "label": "Change ticket type. Round trip",
+            "value": "Round trip",
+        }],
+    }
+    opened = {
+        "actions": [
+            {
+                "id": "ticket",
+                "kind": "click",
+                "label": "Change ticket type. Round trip",
+                "value": "Round trip",
+            },
+            {"id": "one-way", "kind": "click", "label": "One way", "value": ""},
+        ],
+    }
+    selected = {
+        "actions": [{
+            "id": "ticket",
+            "kind": "click",
+            "label": "Change ticket type. One way",
+            "value": "One way",
+        }],
+    }
+
+    class Browser:
+        def __init__(self):
+            self.pages = iter((opened, selected))
+            self.actions = []
+
+        def act(self, action, page):
+            self.actions.append((action["id"], page))
+
+        def observe(self, screenshot=False):
+            assert screenshot is False
+            return next(self.pages)
+
+    browser = Browser()
+    agent = type("Agent", (), {
+        "browser": browser,
+        "screenshots": False,
+        "state": {"page": closed, "history": [], "started_at": None},
+    })()
+
+    setup = set_initial_ticket_type(agent, "One way")
+
+    assert setup == {
+        "requested": "One way",
+        "observed": "One way",
+        "outside_policy_history": True,
+    }
+    assert [action_id for action_id, _ in browser.actions] == ["ticket", "one-way"]
+    assert agent.state["page"] == selected
+    assert agent.state["history"] == []
+    assert agent.state["started_at"] is None
+
+
 def test_calendar_stage_ignores_offscreen_accessibility_dates():
     criteria = {
         str(day): {"element": f"[{day}] Monday, November {day}, 2026"}
@@ -1432,6 +1590,32 @@ def test_calendar_stage_ignores_offscreen_accessibility_dates():
     assert targets["next_month"] == "55"
     assert body["state"]["visible_date_max"] == "2026-11-01"
     assert calendar_specialist_request(request, "calendar-model") is None
+
+
+def test_calendar_stage_recognizes_month_headings_with_years():
+    criteria = {
+        str(day): {"element": f"[{day}] Monday, January {day}, 2027"}
+        for day in range(1, 29)
+    }
+    criteria.update({
+        "30": {"element": "[30] Next"},
+        "31": {"element": "[31] Done"},
+    })
+    request = {
+        "state": {"page": {"text": "December\nJanuary 2027\nFebruary 2027"}},
+        "questions": {
+            "click_target": {
+                "criteria": criteria,
+                "instructions": {"goal": "Find one-way flights on January 18, 2027."},
+            },
+        },
+    }
+
+    body, targets = calendar_stage_request(request, "calendar-stage", [])
+
+    assert body["state"]["visible_date_min"] == "2027-01-01"
+    assert body["state"]["visible_date_max"] == "2027-01-01"
+    assert targets["select_date"] == "18"
 
 
 def test_form_stage_request_compacts_completed_fields_and_recent_search():

@@ -43,6 +43,16 @@ def main() -> None:
         help="Use the normalized Flights state representation used by the r73 policy",
     )
     parser.add_argument(
+        "--goal-conditioned-trip-type",
+        action="store_true",
+        help="Bind the requested ticket type to candidates on ticket-type states",
+    )
+    parser.add_argument(
+        "--trip-type-context-all-form",
+        action="store_true",
+        help="Retain requested/current ticket-type context across the pre-search form",
+    )
+    parser.add_argument(
         "--calendar-model",
         help="Optional learned calendar date-target scorer",
     )
@@ -148,7 +158,12 @@ def main() -> None:
     if args.stable_flight_state and args.clm_joint_action:
         parser.error("choose only one of --stable-flight-state and --clm-joint-action")
     if args.stable_flight_state:
-        base_choose = make_stable_joint_action_chooser(config, DEFAULT_PROMPTS)
+        base_choose = make_stable_joint_action_chooser(
+            config,
+            DEFAULT_PROMPTS,
+            goal_conditioned_trip_type=args.goal_conditioned_trip_type,
+            trip_type_context_all_form=args.trip_type_context_all_form,
+        )
     elif args.clm_joint_action:
         base_choose = make_joint_action_chooser(config, DEFAULT_PROMPTS)
     else:

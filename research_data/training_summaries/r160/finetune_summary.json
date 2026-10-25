@@ -1,0 +1,78 @@
+{
+ "best_epoch": 8,
+ "selection_split": "val",
+ "selection_metric": "task_exact",
+ "selection_score": 0.896551724137931,
+ "val": {
+  "acc": 0.982089552238806,
+  "soft_ce": 0.22165288109926998,
+  "row_exact": 0.9664804469273743,
+  "task_exact": 0.896551724137931,
+  "per_question": {
+   "action": 0.9821
+  }
+ },
+ "test": {
+  "acc": 0.9320388349514563,
+  "soft_ce": 0.3884936252713302,
+  "row_exact": 0.9320388349514563,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.932
+  }
+ },
+ "init_test": {
+  "acc": 0.883495145631068,
+  "soft_ce": 0.46210079992843284,
+  "row_exact": 0.883495145631068,
+  "task_exact": 0.0,
+  "per_question": {
+   "action": 0.8835
+  }
+ },
+ "majority_val": 0.2537313432835821,
+ "majority_test": 0.05825242718446602,
+ "train_questions": 2885,
+ "minutes": 1.53,
+ "args": {
+  "task": "choice",
+  "out_dir": "/root/clm-runtime/runs/browser-trip-type-r160-progression",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "/root/clm-runtime/data/browser/r160-unified-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "/root/clm-runtime/runs/browser-roundtrip-r137-success/embeddings",
+  "init_ckpt": "/root/clm-runtime/runs/browser-trip-type-r157-blend/general_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 15,
+  "batch": 64,
+  "lr": 5e-06,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 15,
+  "seed": 160,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "val",
+  "choice_select_metric": "task_exact"
+ }
+}

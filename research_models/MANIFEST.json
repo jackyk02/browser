@@ -3,6 +3,44 @@
   "weights_in_source_archive": false,
   "checkpoints": [
     {
+      "alias": "clm-browser-triptype-r166",
+      "role": "Mixed one-way/round-trip Google Flights policy with learned calendar and autocomplete adapters",
+      "local_backup": "artifacts/checkpoints/r166/best_head.pt",
+      "bytes": 81817776,
+      "sha256": "cb217bf036177e91e0e76e7ebc6b23ca3c2988b961d3df40e175f662b3a9fbf7",
+      "external_run": "browser-unified-autocomplete-r166",
+      "base_checkpoint": "clm-browser-triptype-r160",
+      "dataset": "r160 verified success-only curriculum filtered to location autocomplete rows; task-disjoint test split retained",
+      "dataset_builders": [
+        "experiments.browser_eval.build_autocomplete_match_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/r166/dataset_manifest.json",
+        "research_data/training_summaries/r166/finetune_summary.json",
+        "research_data/training_summaries/r166/adapter_summary.json"
+      ]
+    },
+    {
+      "alias": "clm-browser-triptype-r160",
+      "role": "Mixed one-way/round-trip single-checkpoint, two-mode Google Flights policy",
+      "local_backup": "artifacts/checkpoints/r160/best_head.pt",
+      "bytes": 81096199,
+      "sha256": "3ad46e1a2ca1c46833a5efe83f922952af5f70c90ead1fd4f1b413f8451fb80e",
+      "external_run": "browser-unified-mode-lora-r160",
+      "dataset": "r137 broad curriculum plus goal-conditioned ticket-type pairs and research_data/google_trip_type_focus/r160_progression_focus.jsonl; calendar adapter uses research_data/google_calendar_multitask_v1",
+      "dataset_builders": [
+        "experiments.browser_eval.build_goal_conditioned_trip_type_dataset",
+        "experiments.browser_eval.build_trip_type_progression_focus",
+        "experiments.browser_eval.build_grouped_focus_curriculum"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/r160/finetune_summary.json",
+        "research_data/training_summaries/r160/calendar_adapter_summary.json",
+        "research_data/training_summaries/r160/live_summary.json"
+      ]
+    },
+    {
       "alias": "clm-browser-unified-r134",
       "role": "Recommended single-checkpoint, two-mode Google Flights policy",
       "local_backup": "artifacts/checkpoints/r134/best_head.pt",

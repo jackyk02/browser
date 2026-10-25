@@ -1,0 +1,13 @@
+{
+  "policy": "Append counterbalanced focused rows while preserving their IDs so identical rehearsal copies remain in one train/validation partition.",
+  "base_train_rows": 2612,
+  "focused_unique_rows": 38,
+  "focused_split_groups": 38,
+  "copies_per_focused_row": 16,
+  "train_rows": 3220,
+  "test_rows": 103,
+  "task_overlap": [],
+  "train_sha256": "7a8880f67d9b86fecb32d8daa9422eb937c15359268e6e56af6280a20a8600ec",
+  "test_sha256": "ba71817c964800a32a09c7e2d78d708a7589cf665f9f623a77dc8bc4de1261cc",
+  "test_unchanged_from_base": true
+}

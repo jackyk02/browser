@@ -7,7 +7,10 @@ the experiment runners.
 | Alias | Role | Status |
 | --- | --- | --- |
 | `clm-raw` | Released CLM baseline | Baseline only; often chose `BLOCKED` immediately on Flights |
+| `clm-browser-triptype-r166` | Mixed one-way/round-trip Google Flights policy with autocomplete repair | Current recommendation when both ticket types are required; 18/18 on the current matched one-way rerun, 5/5 new one-way routes, and 4/5 strict round trips with 5/5 correct submitted queries |
+| `clm-browser-triptype-r160` | Mixed one-way/round-trip Google Flights policy | Predecessor to r166; one checkpoint file with the learned calendar mode; its remaining autocomplete failures motivated r166 |
 | `clm-browser-unified-r134` | Complete Google Flights policy | Recommended single-checkpoint, two-mode policy; 18/18 on the six-route development regression |
+| `clm-browser-roundtrip-r138` | Experimental round-trip Google Flights policy | 6/6 matched pilot; 7/8 first-pass ordinary routes when initialized to One way, with learned repair on 8/8; r134 remains the selected one-way policy |
 | `clm-browser-unified-r132` | Complete Google Flights policy | Predecessor; 17/18 on the fresh learned-calendar promotion set |
 | `clm-browser-unified-r128` | Fully shared Google Flights policy | Historical one-head ablation; 8/18 on the same promotion set |
 | `clm-browser-stable-incremental-r73` | Google Flights general policy | Two-checkpoint reference when paired with calendar multitask v1; 17/18 on the promotion set |
@@ -19,7 +22,10 @@ the experiment runners.
 
 Frozen SHA-256 hashes for the selected heads:
 
+- mixed-ticket r166: `cb217bf036177e91e0e76e7ebc6b23ca3c2988b961d3df40e175f662b3a9fbf7`
+- mixed-ticket r160: `3ad46e1a2ca1c46833a5efe83f922952af5f70c90ead1fd4f1b413f8451fb80e`
 - r134: `4aa1e1a78f20a673aba87c6b2592563f7c8a1650582397f0adec30836cf57ae4`
+- round-trip r138: `d702572d3f115d2b6ba7ccf11b33f0a1c9f5f00dc7d77b0b81a44e60d6aa2328`
 - r132: `4561160d96c1c6b6842024dfde76dc75812850fba4dfa7860e95ff4b5e549ba6`
 - r128: `2924813c1b481c7979ab483ffdc0e2e81ed8e5aea17e14f85992a079fe689e9d`
 - r73: `09ffe10a624d81788341a23ce5087aea21a4ee3daa0e8fa8156af47945d13f88`

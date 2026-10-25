@@ -4,11 +4,14 @@
 
 ### Current result
 
-`clm-browser-unified-r134` is the recommended Google Flights development
-checkpoint. It is one checkpoint file containing a retained general scoring
-path and a small conditional calendar adapter. The browser harness selects the
-request format from the observed UI state; CLM still chooses every operation,
-target element, calendar movement, exact date, Search, WAIT, and DONE.
+`clm-browser-triptype-r166` is the current mixed-ticket Google Flights
+checkpoint. It supports One way and Round trip in one checkpoint file, with a
+retained general scoring path plus conditional calendar and autocomplete
+adapters. `clm-browser-unified-r134` remains the strongest historical one-way
+development regression. The browser harness selects the request format from
+the observed UI state; CLM still chooses every operation, target element,
+ticket type, autocomplete option, calendar movement, exact date, Search, WAIT,
+and DONE.
 
 The principal learned-calendar suite uses six route/date pairs with three
 fresh-browser attempts per route. All policies received the same browser state
@@ -27,6 +30,40 @@ field. No deterministic calendar controller was used.
 cards. “Decision latency” is weighted request/response time at the browser
 harness boundary. Chrome, CLM, and Qwen3-8B were co-located on the GPU host.
 Task time additionally includes browser actions and Google rendering.
+
+The table above records the original learned-calendar promotion and later r134
+regression. A separate contemporary rerun on the current Google UI compared
+r134, r160, and r166 over the same six one-way routes with three fresh-browser
+attempts per route:
+
+| Policy | Strict completion | Correct query | Decisions | Decision latency | Task time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| r134, contemporary rerun | 13/18 | 13/18 | — | 51.9 ms | 7.80 s |
+| r160 | 15/18 | 15/18 | 387 | 57.8 ms | 7.98 s |
+| **r166** | **18/18** | **18/18** | **393** | 59.6 ms | **7.86 s** |
+
+r166 also passed 5/5 newly composed one-way route/date tasks absent from the
+frozen task manifest. The compact autocomplete repair fixed current
+location-menu failures without changing r160's general or calendar weights.
+
+The direct round-trip pilot used five distinct routes and initialized every
+page to One way before policy timing. r166 switched to Round trip, filled the
+route, and selected both learned dates correctly on 5/5 routes. Four runs
+passed strict verification with visible flight cards. Zurich–London submitted
+the correct round-trip query twice but ended without visible result cards, so
+the unique-route strict score remains 4/5.
+
+| Round-trip metric | r166 |
+| --- | ---: |
+| Correct submitted query | **5/5** |
+| Strict completion | **4/5** |
+| Decisions | 114 |
+| Weighted decision latency | 114.6 ms |
+| Mean end-to-end time | 10.32 s |
+
+See the [r166 report](reports/google-flights-autocomplete-r166.md). The
+[r160 report](reports/google-flights-triptype-r160.md) preserves the training
+lineage and predecessor results.
 
 The first three rows are the original fresh promotion. r134 is a later
 **development regression** on the same suite: Vienna–Hamburg supplied its four
@@ -144,6 +181,35 @@ IATA-qualified exact-airport tasks. r73 + calendar completed 13/24 attempts and
 r128 completed 11/24; both completed only 2/10 exact-airport attempts. Exact
 airport disambiguation therefore remains outside the r134 development claim.
 
+### Round-trip extension
+
+The original r134 checkpoint remains unchanged. A separate round-trip
+candidate, r138, completed 6/6 routes in a matched development pilot versus
+5/6 for its r136 predecessor, with nearly identical mean task time (8.20 versus
+8.25 seconds). In a follow-up that deliberately initialized fresh pages to One
+way, r138 learned to switch back to Round trip on 8/8 ordinary routes and
+completed 7/8 strictly on the first valid attempt. A two-row post-toggle
+micro-update reduced offline validation accuracy and was rejected, leaving r138
+unchanged. The experiment also fixed representation handling for cached
+selected-date labels and year-qualified month headings. An initial price-sort
+extension learned to open the sort menu but did not reliably choose the Price
+option, so no sorting checkpoint was promoted. See the
+[round-trip and sorting report](reports/google-flights-roundtrip-sorting.md).
+
+A later mixed-ticket experiment produced `clm-browser-triptype-r160`, which
+superseded the split r134/r138 deployment when both task types were needed. It
+scored 59/60 paired ticket choices, 8/8 observed ticket failures, 38/38
+post-ticket continuation rows, and retained 96/103 (93.20%) on the fixed
+general holdout. In a six-case controlled-start stress run, five cases reached
+CLM: all five changed One way to Round trip and four passed strictly. The
+remaining run selected Port Austin instead of Austin; the sixth case failed
+during pre-policy browser setup. Ambiguous-city and exact-airport autocomplete
+therefore remained outside r160's mixed-ticket claim. r166 subsequently added
+a conditional autocomplete adapter without changing r160's general or calendar
+tensors. Its current five-route round-trip pilot achieved 5/5 correct queries
+and 4/5 strict completions; the remaining miss was final results visibility,
+rather than ticket, route, or date selection.
+
 The [full r134 report](reports/google-flights-unified-r134.md) contains the
 repair construction, route-level interpretation, checkpoint hash, and compact
 evidence paths. The [r132 report](reports/google-flights-unified-r132.md) and
@@ -195,6 +261,9 @@ Detailed evidence:
 - [Selected single-checkpoint Google Flights policy](reports/google-flights-unified-r134.md)
 - [r132 predecessor and conditional-adapter ablation](reports/google-flights-unified-r132.md)
 - [Historical fully shared r128 ablation](reports/google-flights-unified-r128.md)
+- [Round-trip and price-sorting extension](reports/google-flights-roundtrip-sorting.md)
+- [Mixed one-way/round-trip r160](reports/google-flights-triptype-r160.md)
+- [Current mixed-ticket autocomplete repair r166](reports/google-flights-autocomplete-r166.md)
 - [Customer-support transfer](reports/customer-support-transfer.md)
 - [Booking/Expedia co-training](reports/multisite-cotrain.md)
 - [Cross-site r125 recovery](reports/cross-site-r125.md)

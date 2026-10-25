@@ -1,0 +1,22 @@
+{
+  "model": "clm-browser-triptype-r160",
+  "rows": 8,
+  "accuracy": 1.0,
+  "exact_row_accuracy": 1.0,
+  "exact_task_success_rate": 1.0,
+  "exact_tasks": {
+    "trip-type-failure-5eb57b0f2d10b3eb0e11": true,
+    "trip-type-failure-0568f637f841e205726e": true,
+    "trip-type-failure-d6024fcb377066d3cab2": true,
+    "trip-type-failure-bc724ffa7ce24b84b7d2": true,
+    "trip-type-failure-f5d35943860a5d5856ea": true,
+    "trip-type-failure-8685feeb64d8aeab0095": true,
+    "trip-type-failure-af0f80db7b909ea697c2": true,
+    "trip-type-failure-36b08f5099902a1598e9": true
+  },
+  "per_question": {
+    "action": 1.0
+  },
+  "operation_confusion": {},
+  "first_error": {}
+}

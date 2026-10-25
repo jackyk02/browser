@@ -1,0 +1,180 @@
+{
+  "base_checkpoint": "/root/clm-runtime/runs/browser-unified-mode-lora-r160/best_head.pt",
+  "target_checkpoint": "/root/clm-runtime/runs/browser-autocomplete-mode-r164/best_head.pt",
+  "data": "/root/clm-runtime/data/browser/r164-autocomplete-mode-parquet",
+  "embedding_cache": "/root/clm-runtime/runs/browser-autocomplete-match-r163/embeddings/choice_Qwen_Qwen3-8B_8192.npz",
+  "mode": "autocomplete",
+  "question_ids": [
+    "autocomplete_action"
+  ],
+  "best": {
+    "rank": 16,
+    "adapter_parameters": 357376,
+    "val": {
+      "accuracy": 0.9285714285714286,
+      "count": 14,
+      "per_question": {
+        "autocomplete_action": {
+          "accuracy": 0.9285714285714286,
+          "count": 14
+        }
+      }
+    },
+    "test": {
+      "accuracy": 0.9166666666666666,
+      "count": 12,
+      "per_question": {
+        "autocomplete_action": {
+          "accuracy": 0.9166666666666666,
+          "count": 12
+        }
+      }
+    }
+  },
+  "sweep": [
+    {
+      "rank": 16,
+      "adapter_parameters": 357376,
+      "val": {
+        "accuracy": 0.9285714285714286,
+        "count": 14,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9285714285714286,
+            "count": 14
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9166666666666666,
+        "count": 12,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9166666666666666,
+            "count": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 32,
+      "adapter_parameters": 701440,
+      "val": {
+        "accuracy": 0.9285714285714286,
+        "count": 14,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9285714285714286,
+            "count": 14
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9166666666666666,
+        "count": 12,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9166666666666666,
+            "count": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 64,
+      "adapter_parameters": 1389568,
+      "val": {
+        "accuracy": 0.9285714285714286,
+        "count": 14,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9285714285714286,
+            "count": 14
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9166666666666666,
+        "count": 12,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9166666666666666,
+            "count": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 128,
+      "adapter_parameters": 2765824,
+      "val": {
+        "accuracy": 0.9285714285714286,
+        "count": 14,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9285714285714286,
+            "count": 14
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9166666666666666,
+        "count": 12,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9166666666666666,
+            "count": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 256,
+      "adapter_parameters": 5518336,
+      "val": {
+        "accuracy": 0.9285714285714286,
+        "count": 14,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9285714285714286,
+            "count": 14
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9166666666666666,
+        "count": 12,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9166666666666666,
+            "count": 12
+          }
+        }
+      }
+    },
+    {
+      "rank": 512,
+      "adapter_parameters": 11023360,
+      "val": {
+        "accuracy": 0.9285714285714286,
+        "count": 14,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9285714285714286,
+            "count": 14
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9166666666666666,
+        "count": 12,
+        "per_question": {
+          "autocomplete_action": {
+            "accuracy": 0.9166666666666666,
+            "count": 12
+          }
+        }
+      }
+    }
+  ]
+}

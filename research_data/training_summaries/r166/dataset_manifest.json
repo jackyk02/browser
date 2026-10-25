@@ -1,0 +1,13 @@
+{
+  "source": "/root/clm-runtime/data/browser/r160-unified-json/all",
+  "policy": "Add first-exact/later-exact/longer-prefix/different query relations to visible autocomplete options. Candidate IDs, gold actions, states, tasks, and split membership are unchanged.",
+  "train_rows": 3220,
+  "train_output_rows": 144,
+  "train_autocomplete_rows": 144,
+  "train_sha256": "74a7e7369ad0d6d81f2533acd3e45a0118f53cf4c18f87876136bdb776f07251",
+  "test_rows": 103,
+  "test_output_rows": 12,
+  "test_autocomplete_rows": 12,
+  "test_sha256": "cd874d71ca3aa208eba2c785a24388ccbd3eff93ab1fa377eef621343c80f79a",
+  "task_overlap": []
+}

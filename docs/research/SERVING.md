@@ -5,7 +5,7 @@ sends the current state and candidate actions to a TypeSafe-compatible
 `POST /v1/systemone` endpoint. The CLM service asks a Qwen3-8B pooling server to
 encode uncached text, then scores candidates with the selected fine-tuned head.
 
-Before serving r134 or r132, check out upstream CLM commit
+Before serving r166, r160, r134, or r132, check out upstream CLM commit
 `bb42c6c5bf914fd449bed2f6ca65be80602cb1f7`, then apply
 [`runtime_patches/clm-conditional-adapter.patch`](../../runtime_patches/clm-conditional-adapter.patch)
 to the official CLM checkout. It adds the conditional adapter loader and keeps
@@ -16,6 +16,8 @@ base and calendar embeddings in separate cache namespaces.
 | Port | Service | Model aliases |
 | --- | --- | --- |
 | `8090` | Qwen3-8B pooling/embedding server | `qwen3-8b` |
+| `8119` | Current mixed-ticket service with calendar and autocomplete adapters | `clm-raw`, `clm-browser-triptype-r166` |
+| `8116` | Mixed one-way/round-trip single-checkpoint service | `clm-raw`, `clm-browser-triptype-r160` |
 | `8103` | Recommended single-checkpoint, two-mode Google service | `clm-raw`, `clm-browser-unified-r134` |
 | `8101` | r132 predecessor service | `clm-raw`, `clm-browser-unified-r132` |
 | `8094` | Two-checkpoint Google reference | `clm-raw`, `clm-browser-stable-incremental-r73`, `clm-calendar-multitask-v1` |
@@ -35,6 +37,8 @@ you want to inspect it directly.
 ssh -N \
   -i <SSH_KEY> \
   -p <SSH_PORT> root@<GPU_HOST> \
+  -L 8119:127.0.0.1:8119 \
+  -L 8116:127.0.0.1:8116 \
   -L 8103:127.0.0.1:8103 \
   -L 8101:127.0.0.1:8101 \
   -L 8094:127.0.0.1:8094 \
@@ -45,6 +49,8 @@ ssh -N \
 In a second terminal, check the services:
 
 ```bash
+curl http://127.0.0.1:8119/health
+curl http://127.0.0.1:8116/health
 curl http://127.0.0.1:8103/health
 curl http://127.0.0.1:8101/health
 curl http://127.0.0.1:8094/health
@@ -52,19 +58,21 @@ curl http://127.0.0.1:8096/health
 curl http://127.0.0.1:8097/health
 ```
 
-Then run the Google example from the repository:
+Then run the mixed-ticket Google example from the repository:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8103 \
-  --unified-flight-model clm-browser-unified-r134 \
+  --clm-url http://127.0.0.1:8119 \
+  --unified-flight-model clm-browser-triptype-r166 \
+  --stable-flight-state --clm-joint-action \
+  --goal-conditioned-trip-type --autocomplete-match-mode \
   --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/clm-zurich-london
+  --output artifacts/manual/clm-r166-zurich-london
 ```
 
 ## Start the services on a GPU host
@@ -106,6 +114,31 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   --action-cache 512MiB \
   --no-ui
 ```
+
+Serve the current mixed one-way/round-trip r166 policy on port `8119` with the
+same runtime patch:
+
+```bash
+cd /root/clm-runtime
+
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+.venv/bin/clm-serve \
+  --host 127.0.0.1 \
+  --port 8119 \
+  --emb-url http://127.0.0.1:8090/v1/embeddings \
+  --emb-model qwen3-8b \
+  --max-tokens 8192 \
+  --embed-batch 96 \
+  --ckpt cache/clm/CLM_v0.1-8B.pt \
+  --model clm-browser-triptype-r166=runs/browser-unified-autocomplete-r166/best_head.pt \
+  --device cpu \
+  --action-cache 512MiB \
+  --no-ui
+```
+
+r160 can still be served from
+`runs/browser-unified-mode-lora-r160/best_head.pt` for predecessor
+comparisons, but r166 is the selected mixed-ticket alias.
 
 Serve the two-checkpoint Google reference on port `8094`:
 

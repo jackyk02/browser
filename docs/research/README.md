@@ -14,6 +14,15 @@ local customer-support workflow, and Mind2Web are transfer tests.
 ## Current answer
 
 - Released/raw CLM did not complete the initial Google Flights pilot.
+- `clm-browser-triptype-r166` is the current mixed-ticket checkpoint. It keeps
+  r160's general and learned-calendar weights and adds a rank-16 autocomplete
+  adapter. On the current Google UI it completed 18/18 matched one-way runs and
+  5/5 newly composed one-way routes. In a direct five-route round-trip pilot,
+  all pages started in One way; r166 switched the ticket type and submitted the
+  correct route plus both dates on 5/5, with 4/5 strict completions. The one
+  strict miss had the correct submitted query but no visible result cards when
+  verification ran. Mean round-trip decision latency was 114.6 ms and mean
+  end-to-end time was 10.32 seconds.
 - `clm-browser-unified-r134` is the current recommended checkpoint. A four-row
   conservative repair fixed r132's destination-before-calendar failure. It
   completed **18/18** development regressions on the six-route suite at 44.1 ms
@@ -39,6 +48,20 @@ local customer-support workflow, and Mind2Web are transfer tests.
 - Exact airports remain the main shared weakness. r73 + calendar and r128
   completed only 2/10 IATA-qualified attempts in that diagnostic. On ordinary
   city tasks, r128 completed 9/14 versus 11/14 for the earlier pair.
+- The separate round-trip r138 policy completed 6/6 in its matched pilot. When
+  fresh pages were deliberately initialized to One way, it selected Round trip
+  on 8/8 ordinary routes and completed 7/8 strictly on the first valid attempt.
+  A narrowly trained successor reduced offline validation accuracy and was
+  rejected rather than replacing r138.
+- r160 superseded that split one-way/round-trip deployment for mixed-ticket
+  experiments. It binds the full user goal to candidate text only on ambiguous
+  ticket-type states, then uses the ordinary shared policy representation for
+  the rest of the form. This is a learned representation change, not a
+  deterministic ticket rule.
+- r166 retains that mixed-ticket behavior and conditionally applies a compact
+  autocomplete relation adapter only when a location menu is visible. It is
+  one served checkpoint and one request per browser decision; ticket type,
+  autocomplete, calendar movement, and both dates remain learned choices.
 - Precomputed, price-free date candidates make repeated date scoring cheap
   without using a deterministic calendar controller.
 - Google/Booking/Expedia co-training produced cross-site transfer. The current
@@ -54,9 +77,11 @@ These are small research pilots, not claims of broad browser-agent reliability.
 ## What is learned and what is controlled
 
 The policies are fine-tuned CLM projection heads over a frozen Qwen3-8B encoder.
-The recommended Google checkpoint, `clm-browser-unified-r134`, uses a retained
-general path for ordinary actions and a conditional rank-128 calendar adapter
-for calendar stages and exact dates. The older two-checkpoint reference loads
+The mixed-ticket checkpoint, `clm-browser-triptype-r166`, and the one-way
+regression checkpoint, `clm-browser-unified-r134`, each use a retained general
+path for ordinary actions and a conditional rank-128 calendar adapter for
+calendar stages and exact dates. r166 also contains a rank-16 autocomplete
+adapter selected only for visible location menus. The older two-checkpoint reference loads
 `clm-browser-stable-incremental-r73` and `clm-calendar-multitask-v1` separately.
 The harness recognizes a dense calendar and presents a compact choice question;
 the configured learned checkpoint still chooses the stage and exact date.

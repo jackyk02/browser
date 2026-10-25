@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -54,7 +55,12 @@ def build(base: Path, incremental: Path, output: Path) -> dict:
     data_dir = output / "all"
     data_dir.mkdir(parents=True, exist_ok=True)
     train_sha = _write(data_dir / "train.jsonl", train)
-    test_sha = _write(data_dir / "test.jsonl", base_test)
+    # The fixed holdout is an experimental artifact, so preserve its bytes as
+    # well as its rows. Re-serializing parsed JSON can change whitespace and
+    # make an unchanged holdout look different from its source.
+    output_test_path = data_dir / "test.jsonl"
+    shutil.copyfile(base_test_path, output_test_path)
+    test_sha = hashlib.sha256(output_test_path.read_bytes()).hexdigest()
     source_test_sha = hashlib.sha256(base_test_path.read_bytes()).hexdigest()
     if test_sha != source_test_sha:
         raise ValueError("Held-out test rows changed while building incremental dataset")

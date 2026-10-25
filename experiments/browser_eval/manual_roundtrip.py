@@ -12,7 +12,6 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .calendar_composite import make_calendar_composite_chooser
 from .protocol import DEFAULT_PROMPTS
 from .runner import (
     FLIGHTS_URL,
@@ -47,11 +46,27 @@ def city_text_helper(task: dict):
         elif label.startswith("Where to?"):
             value = task["destination"]
         elif label.startswith("Where else?"):
-            recent = context.get("recent_actions", [])
-            value = task["destination"] if any(
-                str(row.get("text", "")).casefold() == task["origin"].casefold()
-                for row in recent
-            ) else task["origin"]
+            # Google renames the active airport field to "Where else?" while
+            # its multi-airport popup is open. Infer which top-level field is
+            # active from the most recent field action. Merely typing origin
+            # does not mean the next "Where else?" belongs to destination; the
+            # autocomplete suggestion may still need to be selected first.
+            value = task["origin"]
+            for row in reversed(context.get("recent_actions", [])):
+                action = str(row.get("action", "")).strip()
+                if action.startswith(("Where to?", "Open Where to?")):
+                    value = task["destination"]
+                    break
+                if action.startswith(("Where from?", "Open Where from?")):
+                    value = task["origin"]
+                    break
+                text = str(row.get("text", "")).casefold()
+                if task["destination"].casefold() in text:
+                    value = task["destination"]
+                    break
+                if task["origin"].casefold() in text:
+                    value = task["origin"]
+                    break
         else:
             raise ValueError(f"No city text value for field: {label}")
         return value, {
@@ -95,17 +110,103 @@ def verify(page: dict, task: dict, history: list[dict]) -> dict:
     return {"passed": all(checks.values()), "checks": checks, "visible_flights": flights[:5]}
 
 
-def run(task: dict, config, calendar_model: str, output: Path, max_seconds: float, max_actions: int):
+def set_initial_ticket_type(agent, ticket_type: str) -> dict:
+    """Create a controlled pre-task ticket state without adding policy actions.
+
+    This is an evaluation setup operation: it runs before the agent timer and
+    history begin so a round-trip policy can be tested from an explicitly
+    incorrect One way state. The model must still notice and repair that state.
+    """
+    expected = ticket_type.strip().casefold()
+    if expected not in {"one way", "round trip"}:
+        raise ValueError(f"Unsupported initial ticket type: {ticket_type}")
+
+    page = agent.state["page"]
+    selector = next(
+        (
+            action
+            for action in page.get("actions", [])
+            if action.get("label", "").strip().startswith("Change ticket type.")
+        ),
+        None,
+    )
+    if selector is None:
+        raise RuntimeError("Google Flights ticket-type selector was not observable")
+    current = str(selector.get("value", "")).strip().casefold()
+    if current != expected:
+        agent.browser.act(selector, page)
+        page = agent.browser.observe(screenshot=agent.screenshots)
+        option = next(
+            (
+                action
+                for action in page.get("actions", [])
+                if action.get("label", "").strip().casefold() == expected
+                and action.get("kind") == "click"
+            ),
+            None,
+        )
+        if option is None:
+            raise RuntimeError(f"Ticket-type option {ticket_type!r} was not observable")
+        agent.browser.act(option, page)
+        page = agent.browser.observe(screenshot=agent.screenshots)
+
+    agent.state["page"] = page
+    selected = next(
+        (
+            action
+            for action in page.get("actions", [])
+            if action.get("label", "").strip().startswith("Change ticket type.")
+        ),
+        {},
+    )
+    actual = str(selected.get("value", "")).strip()
+    if actual.casefold() != expected:
+        raise RuntimeError(f"Expected initial {ticket_type!r} state; observed {actual!r}")
+    return {"requested": ticket_type, "observed": actual, "outside_policy_history": True}
+
+
+def run(
+    task: dict,
+    config,
+    calendar_model: str,
+    output: Path,
+    max_seconds: float,
+    max_actions: int,
+    *,
+    unified: bool = False,
+    initial_ticket_type: str | None = None,
+    goal_conditioned_trip_type: bool = False,
+    trip_type_context_all_form: bool = False,
+    autocomplete_match_mode: bool = False,
+):
     from jev_ultrafast import agent as agent_module
 
-    chooser = make_stable_joint_action_chooser(config, DEFAULT_PROMPTS)
-    chooser = make_calendar_composite_chooser(
+    chooser = make_stable_joint_action_chooser(
         config,
-        calendar_model,
         DEFAULT_PROMPTS,
-        preemptive=True,
-        base_choose=chooser,
+        goal_conditioned_trip_type=goal_conditioned_trip_type,
+        trip_type_context_all_form=trip_type_context_all_form,
+        autocomplete_match_mode=autocomplete_match_mode,
     )
+    if unified:
+        from .calendar_multitask_composite import make_calendar_multitask_composite_chooser
+
+        chooser = make_calendar_multitask_composite_chooser(
+            config,
+            calendar_model,
+            DEFAULT_PROMPTS,
+            base_choose=chooser,
+        )
+    else:
+        from .calendar_composite import make_calendar_composite_chooser
+
+        chooser = make_calendar_composite_chooser(
+            config,
+            calendar_model,
+            DEFAULT_PROMPTS,
+            preemptive=True,
+            base_choose=chooser,
+        )
     original_choose = agent_module.choose
     original_field_text = agent_module.field_text
     agent_module.choose = chooser
@@ -113,10 +214,17 @@ def run(task: dict, config, calendar_model: str, output: Path, max_seconds: floa
     cleanup_context = None
     agent = None
     error = None
+    cleanup_errors = []
+    initial_setup = None
     wall_started = time.perf_counter()
     try:
         cleanup_context = _install_isolated_browser_context()
         agent = agent_module.Agent(FLIGHTS_URL, goal(task))
+        initial_setup = (
+            set_initial_ticket_type(agent, initial_ticket_type)
+            if initial_ticket_type
+            else None
+        )
         for state in agent.run():
             last = state["history"][-1] if state["history"] else {}
             print(state["elapsed_ms"], state["status"], last.get("action", ""), flush=True)
@@ -149,10 +257,12 @@ def run(task: dict, config, calendar_model: str, output: Path, max_seconds: floa
         "success": verification["passed"],
         "verification": verification,
         "error": error,
+        "cleanup_errors": cleanup_errors,
         "controls": {
             "text": "exact city values only, after model-selected TYPE_TEXT field",
             "dates": "learned CLM choices; no deterministic date controller or date text helper",
             "browser": "fresh isolated context",
+            "initial_ticket_type": initial_setup,
         },
         "metrics": {
             "decision_count": len(latencies),
@@ -169,9 +279,15 @@ def run(task: dict, config, calendar_model: str, output: Path, max_seconds: floa
         "harness_hashes": _core_hashes(),
     }
     if agent:
-        agent.close()
+        try:
+            agent.close()
+        except Exception as exc:
+            cleanup_errors.append(f"agent.close: {type(exc).__name__}: {exc}")
     if cleanup_context:
-        cleanup_context()
+        try:
+            cleanup_context()
+        except Exception as exc:
+            cleanup_errors.append(f"browser context: {type(exc).__name__}: {exc}")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2))
     return result
@@ -186,13 +302,46 @@ def main() -> None:
     parser.add_argument("--clm-url", default="http://127.0.0.1:8091")
     parser.add_argument("--clm-model", default="clm-browser-stable-incremental-r73")
     parser.add_argument("--calendar-model", default="clm-calendar-structured-v1")
+    parser.add_argument(
+        "--unified-flight-model",
+        help=(
+            "Use one conditional CLM checkpoint for both the stable general policy "
+            "and multitask calendar policy"
+        ),
+    )
     parser.add_argument("--max-seconds", type=float, default=90)
     parser.add_argument("--max-actions", type=int, default=50)
+    parser.add_argument(
+        "--start-one-way",
+        action="store_true",
+        help=(
+            "Initialize Google Flights to One way before timing/history, then require "
+            "the learned policy to switch it back to Round trip"
+        ),
+    )
+    parser.add_argument(
+        "--goal-conditioned-trip-type",
+        action="store_true",
+        help="Bind the goal to candidates on ticket-type states for a matched policy",
+    )
+    parser.add_argument(
+        "--trip-type-context-all-form",
+        action="store_true",
+        help="Apply matched trip-type context throughout the pre-search form",
+    )
+    parser.add_argument(
+        "--autocomplete-match-mode",
+        action="store_true",
+        help="Use a checkpoint's autocomplete adapter on visible location options",
+    )
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if date.fromisoformat(args.return_date) <= date.fromisoformat(args.departure):
         parser.error("return date must be after departure")
+    if args.unified_flight_model:
+        args.clm_model = args.unified_flight_model
+        args.calendar_model = args.unified_flight_model
     load_env(args.env_file)
     task = {
         "id": "manual-roundtrip",
@@ -203,7 +352,19 @@ def main() -> None:
         "return": args.return_date,
     }
     config = model_config("clm", args.clm_url, args.clm_model)
-    result = run(task, config, args.calendar_model, args.output, args.max_seconds, args.max_actions)
+    result = run(
+        task,
+        config,
+        args.calendar_model,
+        args.output,
+        args.max_seconds,
+        args.max_actions,
+        unified=bool(args.unified_flight_model),
+        initial_ticket_type="One way" if args.start_one_way else None,
+        goal_conditioned_trip_type=args.goal_conditioned_trip_type,
+        trip_type_context_all_form=args.trip_type_context_all_form,
+        autocomplete_match_mode=args.autocomplete_match_mode,
+    )
     print(json.dumps({
         "success": result["success"],
         "verification": result["verification"],

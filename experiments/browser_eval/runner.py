@@ -425,6 +425,26 @@ def main():
         action="store_true",
         help="Use the normalized Flights state representation with a joint CLM policy",
     )
+    parser.add_argument(
+        "--goal-conditioned-trip-type",
+        action="store_true",
+        help="Bind the goal to candidates on ticket-type states for a matched policy",
+    )
+    parser.add_argument(
+        "--trip-type-context-all-form",
+        action="store_true",
+        help="Apply matched trip-type context throughout the pre-search form",
+    )
+    parser.add_argument(
+        "--autocomplete-match-status",
+        action="store_true",
+        help="Add query-relative status to visible autocomplete option candidates",
+    )
+    parser.add_argument(
+        "--autocomplete-match-mode",
+        action="store_true",
+        help="Use a checkpoint's autocomplete adapter on visible location options",
+    )
     parser.add_argument("--openai-url", default="https://api.openai.com/v1/decisions")
     parser.add_argument("--openai-model", default="gpt-6-luna")
     parser.add_argument(
@@ -533,7 +553,14 @@ def main():
             parser.error("choose only one of --clm-joint-action or --stable-flight-state")
         from .stable_flight_state import make_stable_joint_action_chooser
 
-        chooser_override = make_stable_joint_action_chooser(config, prompts)
+        chooser_override = make_stable_joint_action_chooser(
+            config,
+            prompts,
+            goal_conditioned_trip_type=args.goal_conditioned_trip_type,
+            trip_type_context_all_form=args.trip_type_context_all_form,
+            autocomplete_match_status=args.autocomplete_match_status,
+            autocomplete_match_mode=args.autocomplete_match_mode,
+        )
     if args.clm_form_stage_model:
         if args.model != "clm":
             parser.error("--clm-form-stage-model requires CLM")

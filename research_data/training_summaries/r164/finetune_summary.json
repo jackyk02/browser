@@ -1,0 +1,78 @@
+{
+ "best_epoch": 7,
+ "selection_split": "val",
+ "selection_metric": "row_exact",
+ "selection_score": 0.9285714285714286,
+ "val": {
+  "acc": 0.9285714285714286,
+  "soft_ce": 0.4341039803444541,
+  "row_exact": 0.9285714285714286,
+  "task_exact": 0.9285714285714286,
+  "per_question": {
+   "autocomplete_action": 0.9286
+  }
+ },
+ "test": {
+  "acc": 0.9166666666666666,
+  "soft_ce": 0.24602459367209426,
+  "row_exact": 0.9166666666666666,
+  "task_exact": 0.8333333333333334,
+  "per_question": {
+   "autocomplete_action": 0.9167
+  }
+ },
+ "init_test": {
+  "acc": 0.08333333333333333,
+  "soft_ce": 3.1356616417566934,
+  "row_exact": 0.08333333333333333,
+  "task_exact": 0.0,
+  "per_question": {
+   "autocomplete_action": 0.0833
+  }
+ },
+ "majority_val": 0.9285714285714286,
+ "majority_test": 1.0,
+ "train_questions": 130,
+ "minutes": 0.22,
+ "args": {
+  "task": "choice",
+  "out_dir": "/root/clm-runtime/runs/browser-autocomplete-mode-r164",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "/root/clm-runtime/data/browser/r164-autocomplete-mode-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "/root/clm-runtime/runs/browser-autocomplete-match-r163/embeddings",
+  "init_ckpt": "/root/clm-runtime/runs/browser-trip-type-r160-progression/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 50,
+  "batch": 32,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 10,
+  "seed": 164,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "val",
+  "choice_select_metric": "row_exact"
+ }
+}

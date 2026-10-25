@@ -64,12 +64,34 @@ fresh routes. The systems remain distinct internally: r73 + calendar loads two
 full checkpoints, while r132 loads one checkpoint with two request modes.
 
 A later failure-driven micro-update produced **r134**, the current recommended
-checkpoint. Vienna–Hamburg exposed r132 opening Departure while the destination
+one-way checkpoint. Vienna–Hamburg exposed r132 opening Departure while the destination
 was empty. A large repair fixed that state but regressed Oslo autocomplete, so
 it was rejected. The accepted update used one conservative epoch over two
 destination-before-calendar rows and two counterbalanced Search rows. It kept
 fixed general held-out accuracy at 93.20% and retained the same calendar
 adapter.
+
+For mixed ticket types, **r166** is the selected checkpoint. It keeps r160's
+general and learned-calendar weights and adds a small autocomplete adapter to
+distinguish exact location matches from nearby or duplicate options. On a
+contemporary rerun of six one-way routes, r166 passed **18/18**, versus 15/18
+for r160 and 13/18 for r134 on the same current Google UI. It also passed 5/5
+newly composed one-way routes.
+
+A separate five-route round-trip pilot started every page in One way, requiring
+the learned policy to switch the ticket type before filling the route and both
+dates. r166 produced the correct round-trip query on **5/5** routes and passed
+strictly on **4/5**. The remaining Zurich–London run submitted the correct trip
+type, route, departure, and return date, but ended before visible result cards
+appeared; a repeat had the same outcome. Weighted decision latency was 114.6 ms
+and mean end-to-end time was 10.32 seconds. See the
+[r166 report](docs/research/reports/google-flights-autocomplete-r166.md).
+
+| Current r166 check | Strict completion | Correct query | Decision latency | Task time |
+| --- | ---: | ---: | ---: | ---: |
+| Matched one-way rerun | **18/18** | **18/18** | 59.6 ms | 7.86 s |
+| Newly composed one-way routes | **5/5** | **5/5** | — | — |
+| Round-trip pilot | **4/5** | **5/5** | 114.6 ms | 10.32 s |
 
 For a cleaner regression check, the repair route was removed. On the other five
 routes, r134 preserved r132's completion while reducing deployed decision and
@@ -221,21 +243,28 @@ uv run ruff check .
 
 The offline test suite does not call paid APIs.
 
-For the strongest current one-checkpoint Google Flights policy, start a browser
-and use unified r134:
+For one checkpoint that supports both One way and Round trip, start a browser
+and use r166:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8103 \
-  --unified-flight-model clm-browser-unified-r134 \
+  --clm-url http://127.0.0.1:8119 \
+  --unified-flight-model clm-browser-triptype-r166 \
+  --stable-flight-state --clm-joint-action \
+  --goal-conditioned-trip-type --autocomplete-match-mode \
   --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/clm-zurich-london
+  --output artifacts/manual/clm-r166-zurich-london
 ```
+
+Use `experiments.browser_eval.manual_roundtrip` with the same endpoint, alias,
+`--goal-conditioned-trip-type`, and `--autocomplete-match-mode` for round
+trips. r134 remains the strongest historical one-way-only regression
+checkpoint.
 
 To reproduce the previous two-checkpoint policy, use port `8094` and replace
 the model configuration block with:
