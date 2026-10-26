@@ -78,12 +78,15 @@ These are small research pilots, not claims of broad browser-agent reliability.
 
 ## Recommended entry points
 
-- Use **r166** for current live Google Flights experiments. It is the only
-  selected checkpoint in this repository that covers both ticket types and the
-  repaired autocomplete behavior.
-- Use **r134** to reproduce the final one-way-only milestone and its ablations.
-  Its original 18/18 development regression remains useful historical evidence,
-  but r166 was stronger in the later matched rerun on the current UI.
+- Use **r134 for one-way flight searches**. It is the final checkpoint from the
+  dedicated one-way development line and has the simpler base-plus-calendar
+  design.
+- Use **r166 for round-trip searches or mixed one-way/round-trip evaluations**.
+  It adds learned ticket-type conditioning and autocomplete repair while
+  retaining one-way capability.
+- Treat these as complementary endpoints. In the contemporary one-way rerun,
+  r134 was slightly faster per decision, while r166 completed more runs on the
+  changed Google UI. The matched figures remain in `RESULTS.md`.
 - Read [`RESULTS.md`](RESULTS.md) for matched numbers, then the
   [r166](reports/google-flights-autocomplete-r166.md) or
   [r134](reports/google-flights-unified-r134.md) report for protocol details.
@@ -96,8 +99,8 @@ menu. It is not another language model or another network request.
 ## What is learned and what is controlled
 
 The policies are fine-tuned CLM projection heads over a frozen Qwen3-8B encoder.
-The mixed-ticket checkpoint, `clm-browser-triptype-r166`, and the one-way
-regression checkpoint, `clm-browser-unified-r134`, each use a retained general
+The one-way checkpoint, `clm-browser-unified-r134`, and the mixed-ticket
+checkpoint, `clm-browser-triptype-r166`, each use a retained general
 path for ordinary actions and a conditional rank-128 calendar adapter for
 calendar stages and exact dates. r166 also contains a rank-16 autocomplete
 adapter selected only for visible location menus. The older two-checkpoint reference loads

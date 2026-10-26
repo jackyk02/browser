@@ -55,7 +55,7 @@ uv run --env-file .env python -m experiments.browser_eval.manual_flight \
   --output artifacts/manual/jev-zurich-london
 ```
 
-## Google Flights: recommended single-checkpoint policy
+## Google Flights: selected one-way policy
 
 ```bash
 uv run python -m experiments.browser_eval.manual_flight \
@@ -74,21 +74,7 @@ with a retained general path and a conditional low-rank calendar adapter. The
 compact calendar request format determines the scoring mode; CLM still chooses
 the calendar action and exact date.
 
-## Google Flights: current mixed-ticket model
-
-One way:
-
-```bash
-uv run python -m experiments.browser_eval.manual_flight \
-  --model clm \
-  --clm-url http://127.0.0.1:8119 \
-  --unified-flight-model clm-browser-triptype-r166 \
-  --stable-flight-state --clm-joint-action \
-  --goal-conditioned-trip-type --autocomplete-match-mode \
-  --preemptive-calendar --exact-task-text-helper \
-  --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/r166-oneway-zurich-london
-```
+## Google Flights: selected round-trip and mixed-ticket policy
 
 Round trip from a controlled One way start:
 

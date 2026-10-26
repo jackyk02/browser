@@ -58,22 +58,23 @@ curl http://127.0.0.1:8096/health
 curl http://127.0.0.1:8097/health
 ```
 
-Then run the mixed-ticket Google example from the repository:
+Then run the selected one-way Google example from the repository:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8119 \
-  --unified-flight-model clm-browser-triptype-r166 \
-  --stable-flight-state --clm-joint-action \
-  --goal-conditioned-trip-type --autocomplete-match-mode \
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
   --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/clm-r166-zurich-london
+  --output artifacts/manual/clm-r134-zurich-london
 ```
+
+For round-trip or mixed-ticket experiments, use port `8119`, alias
+`clm-browser-triptype-r166`, and the command in [`REPRODUCE.md`](REPRODUCE.md).
 
 ## Start the services on a GPU host
 

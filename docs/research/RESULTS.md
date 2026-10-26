@@ -4,14 +4,14 @@
 
 ### Current result
 
-`clm-browser-triptype-r166` is the current mixed-ticket Google Flights
-checkpoint. It supports One way and Round trip in one checkpoint file, with a
-retained general scoring path plus conditional calendar and autocomplete
-adapters. `clm-browser-unified-r134` remains the strongest historical one-way
-development regression. The browser harness selects the request format from
-the observed UI state; CLM still chooses every operation, target element,
-ticket type, autocomplete option, calendar movement, exact date, Search, WAIT,
-and DONE.
+The two selected endpoints have complementary scopes. Use
+`clm-browser-unified-r134` for one-way searches and
+`clm-browser-triptype-r166` for round trips or mixed-ticket evaluations. r134
+is the final dedicated one-way checkpoint; r166 adds learned ticket-type
+conditioning and autocomplete repair while retaining one-way support. The
+browser harness selects the request format from the observed UI state; CLM
+still chooses every operation, target element, ticket type, autocomplete
+option, calendar movement, exact date, Search, WAIT, and DONE.
 
 The principal learned-calendar suite uses six route/date pairs with three
 fresh-browser attempts per route. All policies received the same browser state

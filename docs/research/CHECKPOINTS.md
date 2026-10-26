@@ -4,18 +4,18 @@ Model weights are not committed to this repository. They were trained and served
 from the CLM runtime on the GPU host. The aliases below are the names expected by
 the experiment runners.
 
-For new Google Flights runs, use `clm-browser-triptype-r166`. Use
-`clm-browser-unified-r134` only when reproducing the final one-way-only
-development milestone. “Single checkpoint” means one saved and served model
-artifact; conditional adapters inside that artifact are small learned scoring
-updates, not separately served LLMs.
+Use `clm-browser-unified-r134` for one-way searches. Use
+`clm-browser-triptype-r166` for round trips or evaluations that mix both ticket
+types. “Single checkpoint” means one saved and served model artifact;
+conditional adapters inside that artifact are small learned scoring updates,
+not separately served LLMs.
 
 | Alias | Role | Status |
 | --- | --- | --- |
 | `clm-raw` | Released CLM baseline | Baseline only; often chose `BLOCKED` immediately on Flights |
+| `clm-browser-unified-r134` | Final one-way Google Flights policy | Selected for one-way searches; 18/18 on its original six-route development regression, with lower decision latency than r166 in the later matched one-way rerun |
 | `clm-browser-triptype-r166` | Mixed one-way/round-trip Google Flights policy with autocomplete repair | Current recommendation when both ticket types are required; 18/18 on the current matched one-way rerun, 5/5 new one-way routes, and 4/5 strict round trips with 5/5 correct submitted queries |
 | `clm-browser-triptype-r160` | Mixed one-way/round-trip Google Flights policy | Predecessor to r166; one checkpoint file with the learned calendar mode; its remaining autocomplete failures motivated r166 |
-| `clm-browser-unified-r134` | Final one-way-only Google Flights development policy | Historical one-way baseline; 18/18 on its six-route development regression, retained for reproduction and ablations |
 | `clm-browser-roundtrip-r138` | Experimental round-trip Google Flights policy | Historical split-deployment experiment: 6/6 matched pilot and 7/8 first-pass ordinary routes when initialized to One way; superseded by the mixed-ticket line |
 | `clm-browser-unified-r132` | Complete Google Flights policy | Predecessor; 17/18 on the fresh learned-calendar promotion set |
 | `clm-browser-unified-r128` | Fully shared Google Flights policy | Historical one-head ablation; 8/18 on the same promotion set |

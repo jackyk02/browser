@@ -31,13 +31,15 @@ research questions:
 
 | Checkpoint | Use it for | Why it is retained |
 | --- | --- | --- |
-| **`clm-browser-triptype-r166`** | **Default for live Google Flights work, including One way and Round trip** | Best result on the current UI: 18/18 matched one-way runs, 5/5 newly composed one-way routes, and 5/5 correct round-trip queries (4/5 strict completion) |
-| `clm-browser-unified-r134` | Reproducing the final one-way-only development milestone or comparing against the earlier architecture | Strongest historical one-way regression: 18/18 in its original development run, with a simpler base-plus-calendar design |
+| **`clm-browser-unified-r134`** | **One-way flight searches** | Final one-way checkpoint: 18/18 in its original development regression, with the simpler base-plus-calendar design |
+| **`clm-browser-triptype-r166`** | **Round-trip searches, or experiments that mix both ticket types** | Learns the ticket-type choice and both dates; produced 5/5 correct round-trip queries (4/5 strict completion) and also retains one-way support |
 
-In practical terms, **start with r166**. Use r134 when the experiment needs the
-frozen one-way baseline reported earlier in the project. r134 is not a better
-current deployment choice: when all three policies were rerun on the same
-current Google UI, r166 scored 18/18, r160 scored 15/18, and r134 scored 13/18.
+Choose by task: **r134 for One way; r166 for Round trip or a mixed-ticket
+evaluation**. This is a scope distinction rather than an overall ranking. In
+the contemporary one-way rerun, r134 was modestly faster per decision than r166
+(51.9 ms versus 59.6 ms) and had nearly identical mean task time (7.80 versus
+7.86 seconds), while r166 was more accurate on that changed UI (18/18 versus
+13/18). Both sets of numbers remain in the results so the tradeoff is visible.
 
 Both aliases refer to one served checkpoint file, rather than a chain of LLMs.
 Each file contains the main CLM scoring weights plus small conditional
@@ -273,28 +275,25 @@ uv run ruff check .
 
 The offline test suite does not call paid APIs.
 
-For one checkpoint that supports both One way and Round trip, start a browser
-and use r166:
+For a one-way search, start a browser and use r134:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8119 \
-  --unified-flight-model clm-browser-triptype-r166 \
-  --stable-flight-state --clm-joint-action \
-  --goal-conditioned-trip-type --autocomplete-match-mode \
+  --clm-url http://127.0.0.1:8103 \
+  --unified-flight-model clm-browser-unified-r134 \
   --preemptive-calendar \
   --exact-task-text-helper \
   --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/clm-r166-zurich-london
+  --output artifacts/manual/clm-r134-zurich-london
 ```
 
-Use `experiments.browser_eval.manual_roundtrip` with the same endpoint, alias,
-`--goal-conditioned-trip-type`, and `--autocomplete-match-mode` for round
-trips. r134 remains the strongest historical one-way-only regression
-checkpoint.
+For a round trip, use `experiments.browser_eval.manual_roundtrip` with the r166
+endpoint (`8119`), alias `clm-browser-triptype-r166`,
+`--goal-conditioned-trip-type`, and `--autocomplete-match-mode`. Full commands
+for both paths are in the [reproduction guide](docs/research/REPRODUCE.md).
 
 To reproduce the previous two-checkpoint policy, use port `8094` and replace
 the model configuration block with:
