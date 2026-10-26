@@ -24,6 +24,36 @@ Start with the [research guide](docs/research/README.md). The
 [checkpoint registry](docs/research/CHECKPOINTS.md) contain the concise record
 of the experiments.
 
+## Which checkpoint should I use?
+
+There are two final Google Flights checkpoints because they answer different
+research questions:
+
+| Checkpoint | Use it for | Why it is retained |
+| --- | --- | --- |
+| **`clm-browser-triptype-r166`** | **Default for live Google Flights work, including One way and Round trip** | Best result on the current UI: 18/18 matched one-way runs, 5/5 newly composed one-way routes, and 5/5 correct round-trip queries (4/5 strict completion) |
+| `clm-browser-unified-r134` | Reproducing the final one-way-only development milestone or comparing against the earlier architecture | Strongest historical one-way regression: 18/18 in its original development run, with a simpler base-plus-calendar design |
+
+In practical terms, **start with r166**. Use r134 when the experiment needs the
+frozen one-way baseline reported earlier in the project. r134 is not a better
+current deployment choice: when all three policies were rerun on the same
+current Google UI, r166 scored 18/18, r160 scored 15/18, and r134 scored 13/18.
+
+Both aliases refer to one served checkpoint file, rather than a chain of LLMs.
+Each file contains the main CLM scoring weights plus small conditional
+**adapters**. An adapter is a lightweight learned adjustment used for a
+particular kind of state. r134 uses one for calendars; r166 retains that
+calendar behavior and adds one for location autocomplete. The harness decides
+which request format matches the visible UI, while CLM still chooses the
+discrete action. No rule chooses the ticket type, airport option, calendar
+movement, or date.
+
+The reported browser evaluations do use one explicit control: after CLM chooses
+`TYPE_TEXT` and the correct field, an exact-text helper supplies the city named
+in the task. CLM then chooses the autocomplete option. This separates action
+selection from free-form text generation and is applied consistently across
+the compared checkpoints.
+
 ## Main findings
 
 ### Google Flights
@@ -63,8 +93,8 @@ It matches the previous two-checkpoint policy's 17/18 completion on the same
 fresh routes. The systems remain distinct internally: r73 + calendar loads two
 full checkpoints, while r132 loads one checkpoint with two request modes.
 
-A later failure-driven micro-update produced **r134**, the current recommended
-one-way checkpoint. Vienna–Hamburg exposed r132 opening Departure while the destination
+A later failure-driven micro-update produced **r134**, the final one-way-only
+development checkpoint. Vienna–Hamburg exposed r132 opening Departure while the destination
 was empty. A large repair fixed that state but regressed Oslo autocomplete, so
 it was rejected. The accepted update used one conservative epoch over two
 destination-before-calendar rows and two counterbalanced Search rows. It kept

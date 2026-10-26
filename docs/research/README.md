@@ -23,8 +23,10 @@ local customer-support workflow, and Mind2Web are transfer tests.
   strict miss had the correct submitted query but no visible result cards when
   verification ran. Mean round-trip decision latency was 114.6 ms and mean
   end-to-end time was 10.32 seconds.
-- `clm-browser-unified-r134` is the current recommended checkpoint. A four-row
-  conservative repair fixed r132's destination-before-calendar failure. It
+- `clm-browser-unified-r134` is the final one-way-only development checkpoint.
+  It is retained as the frozen historical baseline, rather than the current
+  default deployment. A four-row conservative repair fixed r132's
+  destination-before-calendar failure. It
   completed **18/18** development regressions on the six-route suite at 44.1 ms
   weighted decision latency and 7.44 seconds mean task time. Because one route
   supplied the repair rows, this is a regression result rather than a sealed-
@@ -73,6 +75,23 @@ local customer-support workflow, and Mind2Web are transfer tests.
   reliably improve end-to-end completion. This negative result is retained.
 
 These are small research pilots, not claims of broad browser-agent reliability.
+
+## Recommended entry points
+
+- Use **r166** for current live Google Flights experiments. It is the only
+  selected checkpoint in this repository that covers both ticket types and the
+  repaired autocomplete behavior.
+- Use **r134** to reproduce the final one-way-only milestone and its ablations.
+  Its original 18/18 development regression remains useful historical evidence,
+  but r166 was stronger in the later matched rerun on the current UI.
+- Read [`RESULTS.md`](RESULTS.md) for matched numbers, then the
+  [r166](reports/google-flights-autocomplete-r166.md) or
+  [r134](reports/google-flights-unified-r134.md) report for protocol details.
+
+Here, a *checkpoint* is the saved set of fine-tuned CLM scoring weights. A
+conditional *adapter* is a small learned update stored inside that checkpoint
+and activated for a recognizable UI state such as a calendar or autocomplete
+menu. It is not another language model or another network request.
 
 ## What is learned and what is controlled
 
