@@ -1,0 +1,19 @@
+{
+  "checkpoint": "clm-browser-triptype-r166",
+  "evaluation": "direct live Google Flights round-trip pilot",
+  "unique_routes": 5,
+  "strict_successes": 4,
+  "correct_round_trip_queries": 5,
+  "total_decisions": 114,
+  "weighted_mean_decision_latency_ms": 114.56140350877193,
+  "mean_agent_elapsed_ms": 8087.4,
+  "mean_end_to_end_ms": 10317.0,
+  "strict_failure": {
+    "route": "Zurich to London",
+    "departure": "2026-12-08",
+    "return": "2026-12-13",
+    "model_controlled_checks_passed": true,
+    "failed_check": "visible flight results",
+    "repeat_outcome": "same correct query; no visible result cards at verification"
+  }
+}

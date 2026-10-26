@@ -152,13 +152,18 @@ clm-browser-agent-research/
   gate and were not used for retraining.
 
 Raw artifacts are intentionally excluded from Git because the local evidence
-directory is about 12 GB. The selected r73, calendar, r132-focus, r134-focus,
-r125, and r115 source datasets are included in `research_data/`; derived r128,
-r132, and r134 mixes are reproducible from those sources. Selected reports,
-checkpoint hashes, task manifests,
+directory is about 12 GB. Selected Google, trip-type, autocomplete, and
+cross-site datasets and training summaries are included in `research_data/`;
+compact headline results are included in `docs/research/evidence/`. Selected
+reports, checkpoint hashes, task manifests,
 and all code needed to regenerate them are also included. See
 [`REPRODUCE.md`](REPRODUCE.md) for the expected external model service and
 [`ARTIFACTS.md`](ARTIFACTS.md) for the local evidence and sharing policy.
+
+The fine-tuned `.pt` files are distributed separately. A recipient can inspect
+and test the repository without them, but needs the r134/r166 weights plus the
+Qwen3-8B embedding service for live reproduction. Expected filenames, byte
+sizes, and SHA-256 hashes are recorded in `research_models/MANIFEST.json`.
 
 ## Key code paths
 

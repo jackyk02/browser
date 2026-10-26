@@ -1,0 +1,75 @@
+{
+  "model": "clm-browser-triptype-r166",
+  "runs": 18,
+  "strict_successes": 18,
+  "correct_queries": 18,
+  "total_decisions": 393,
+  "weighted_mean_decision_latency_ms": 59.57760814249364,
+  "median_run_decision_latency_ms": 5.0,
+  "mean_end_to_end_ms": 7864,
+  "per_route": {
+    "vienna-hamburg": {
+      "successes": 3,
+      "runs": 3
+    },
+    "lisbon-geneva": {
+      "successes": 3,
+      "runs": 3
+    },
+    "dublin-munich": {
+      "successes": 3,
+      "runs": 3
+    },
+    "stockholm-madrid": {
+      "successes": 3,
+      "runs": 3
+    },
+    "copenhagen-rome": {
+      "successes": 3,
+      "runs": 3
+    },
+    "paris-oslo": {
+      "successes": 3,
+      "runs": 3
+    }
+  },
+  "routes": [
+    [
+      "vienna-hamburg",
+      "Vienna",
+      "Hamburg",
+      "2026-11-12"
+    ],
+    [
+      "lisbon-geneva",
+      "Lisbon",
+      "Geneva",
+      "2026-12-17"
+    ],
+    [
+      "dublin-munich",
+      "Dublin",
+      "Munich",
+      "2027-01-21"
+    ],
+    [
+      "stockholm-madrid",
+      "Stockholm",
+      "Madrid",
+      "2027-02-11"
+    ],
+    [
+      "copenhagen-rome",
+      "Copenhagen",
+      "Rome",
+      "2027-03-04"
+    ],
+    [
+      "paris-oslo",
+      "Paris",
+      "Oslo",
+      "2027-04-15"
+    ]
+  ],
+  "attempts_per_route": 3
+}

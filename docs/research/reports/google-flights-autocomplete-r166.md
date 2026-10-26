@@ -86,9 +86,9 @@ per browser decision, rather than a chain of separately served models.
   `cb217bf036177e91e0e76e7ebc6b23ca3c2988b961d3df40e175f662b3a9fbf7`
 - Local ignored backup: `artifacts/checkpoints/r166/best_head.pt`
 - Training summaries: `research_data/training_summaries/r166/`
-- Matched summary:
-  `artifacts/evaluations/2026-10-24-r166-matched-six-v1/summary.json`
-- Novel-route summary:
-  `artifacts/evaluations/2026-10-24-r166-novel-five-v1/summary.json`
-- Round-trip pilot summary:
-  `artifacts/evaluations/2026-10-24-r166-roundtrip-pilot/summary.json`
+- [Matched one-way summary](../evidence/google-flights-r166-matched-oneway.json)
+- [Newly composed one-way summary](../evidence/google-flights-r166-novel-oneway.json)
+- [Round-trip pilot summary](../evidence/google-flights-r166-roundtrip-pilot.json)
+
+The linked JSON files are compact, tracked copies of the ignored live artifact
+summaries. Raw browser traces remain outside Git under `artifacts/`.

@@ -323,11 +323,21 @@ mapping, and evaluation layer.
   summary.
 - `research_models/MANIFEST.json` records checkpoint aliases, byte sizes,
   hashes, external run names, and matching datasets.
+- Compact headline evaluation summaries are tracked in
+  `docs/research/evidence/`, including the r134 and r166 results. Raw traces
+  remain ignored because they are large and contain transient browser state.
 - Model weights, raw browser traces, Chrome profiles, and embedding caches are
   excluded from Git. The artifact policy explains how they are retained and
   shared separately.
 - Google and cross-site task manifests preserve train, development, evaluation,
   and final-evaluation splits. Dataset exporters reject held-out task IDs.
+
+A fresh clone can run the offline tests, inspect the selected datasets, rebuild
+the training mixtures, and verify the compact result evidence. Live r134/r166
+reproduction additionally requires the separately distributed `.pt` checkpoint
+files and a Qwen3-8B embedding service. Verify received weights against
+`research_models/MANIFEST.json`; the repository intentionally does not download
+or silently substitute them.
 
 See [Serving](docs/research/SERVING.md),
 [Reproduction](docs/research/REPRODUCE.md),

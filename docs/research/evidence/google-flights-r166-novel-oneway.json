@@ -1,0 +1,77 @@
+{
+  "runs": 5,
+  "strict": 5,
+  "correct_queries": 5,
+  "results": {
+    "manual-frankfurt-barcelona-2026-11-19": {
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "decision_latency_ms": 52.1875,
+      "end_to_end_ms": 5844
+    },
+    "manual-rome-amsterdam-2026-12-10": {
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "decision_latency_ms": 120.66666666666667,
+      "end_to_end_ms": 7557
+    },
+    "manual-dublin-paris-2027-01-14": {
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "decision_latency_ms": 117.42105263157895,
+      "end_to_end_ms": 8068
+    },
+    "manual-vienna-madrid-2027-02-18": {
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "decision_latency_ms": 101.47619047619048,
+      "end_to_end_ms": 8929
+    },
+    "manual-copenhagen-london-2027-03-11": {
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true
+      },
+      "decision_latency_ms": 101.20833333333333,
+      "end_to_end_ms": 9890
+    }
+  }
+}
