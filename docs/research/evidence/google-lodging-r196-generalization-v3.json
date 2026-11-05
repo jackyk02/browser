@@ -1,0 +1,45 @@
+{
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "checkpoint_sha256": "45be7f3ec5ba90d4b5192c3d87b7208f5cd12bb3ae798e95131c38f56320787d",
+  "evaluation_date": "2026-11-03",
+  "protocol": {
+    "attempts_per_task": 1,
+    "retries": 0,
+    "checkpoint_changes_after_opening": false,
+    "runtime_changes_after_opening": false,
+    "browser_and_model_colocated_on_gpu_host": true,
+    "deterministic_calendar": false,
+    "exact_task_text_helper": true
+  },
+  "result": {
+    "tasks": 12,
+    "strict_successes": 11,
+    "correct_configurations": 12,
+    "hotels": {"strict_successes": 6, "tasks": 6},
+    "vacation_rentals": {"strict_successes": 5, "tasks": 6},
+    "decision_count": 184,
+    "weighted_mean_decision_latency_ms": 39.09782608695652,
+    "weighted_mean_server_latency_ms": 35.296195652173914,
+    "mean_agent_elapsed_ms": 19898.416666666668,
+    "mean_end_to_end_ms": 25175.166666666668
+  },
+  "tasks": [
+    {"id":"v3-eval-hotels-mendoza-plain","surface":"hotels","location":"Mendoza, Argentina","strict":true},
+    {"id":"v3-eval-hotels-windhoek-pool","surface":"hotels","location":"Windhoek, Namibia","strict":true},
+    {"id":"v3-eval-hotels-kochi-wifi","surface":"hotels","location":"Kochi, India","strict":true},
+    {"id":"v3-eval-hotels-christchurch-rating","surface":"hotels","location":"Christchurch, New Zealand","strict":true},
+    {"id":"v3-eval-hotels-bratislava-plain","surface":"hotels","location":"Bratislava, Slovakia","strict":true},
+    {"id":"v3-eval-hotels-nairobi-pool","surface":"hotels","location":"Nairobi, Kenya","strict":true},
+    {"id":"v3-eval-rentals-montevideo-plain","surface":"vacation_rentals","location":"Montevideo, Uruguay","strict":true},
+    {"id":"v3-eval-rentals-cebu-pool","surface":"vacation_rentals","location":"Cebu, Philippines","strict":true},
+    {"id":"v3-eval-rentals-puebla-rating","surface":"vacation_rentals","location":"Puebla, Mexico","strict":true},
+    {"id":"v3-eval-rentals-rabat-wifi","surface":"vacation_rentals","location":"Rabat, Morocco","strict":true},
+    {"id":"v3-eval-rentals-da-nang-plain","surface":"vacation_rentals","location":"Da Nang, Vietnam","strict":true},
+    {"id":"v3-eval-rentals-dushanbe-pool","surface":"vacation_rentals","location":"Dushanbe, Tajikistan","strict":false,"correct_configuration":true,"failed_check":"visible_results"}
+  ],
+  "runtime_sha256": {
+    "state.py": "f807edfff65a7a478e8a301aa7e83b1d17641ee411d184232745b930d7eaf761",
+    "runner.py": "4dbaacabcd7c6b08a3fea06f965f07cd2bc58f4c7a94c4988b951cb03bbb90df",
+    "manifest": "47d5197878624cf070da3e53b982b23afbfb7eadbf699f1f07aa526fb3c42495"
+  }
+}

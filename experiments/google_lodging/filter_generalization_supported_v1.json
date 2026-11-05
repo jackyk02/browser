@@ -1,0 +1,107 @@
+{
+  "description": "Current-UI supported subset of the frozen v1 generalization study. Membership is based only on whether Google exposes the requested control, not on model outcome. The set combines the five valid original slots with the five predeclared replacements.",
+  "frozen_at": "2026-11-02",
+  "selection_policy": "Five Hotels and five Vacation Rentals tasks, ten training-absent locations, and nine distinct amenity values. Used only for repeatability checks after the availability audit; the first-attempt evidence remains separate.",
+  "tasks": [
+    {
+      "id": "filtergen1-hotels-zagreb-spa-2026-12-02",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Zagreb, Croatia",
+      "check_in": "2026-12-02",
+      "check_out": "2026-12-05",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Spa"}]
+    },
+    {
+      "id": "filtergen1-hotels-innsbruck-parking-2027-01-13",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Innsbruck, Austria",
+      "check_in": "2027-01-13",
+      "check_out": "2027-01-16",
+      "adults": 1,
+      "filters": [{"kind": "amenity", "value": "Parking"}]
+    },
+    {
+      "id": "filtergen1r-hotels-granada-free-breakfast-2027-02-17",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Granada, Spain",
+      "check_in": "2027-02-17",
+      "check_out": "2027-02-20",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Free breakfast"}]
+    },
+    {
+      "id": "filtergen1-hotels-ghent-fitness-2027-03-10",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Ghent, Belgium",
+      "check_in": "2027-03-10",
+      "check_out": "2027-03-13",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Fitness center"}]
+    },
+    {
+      "id": "filtergen1r-hotels-turin-indoor-pool-2027-04-14",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Turin, Italy",
+      "check_in": "2027-04-14",
+      "check_out": "2027-04-17",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Indoor pool"}]
+    },
+    {
+      "id": "filtergen1r-rentals-charleston-hot-tub-2026-12-09",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Charleston, South Carolina",
+      "check_in": "2026-12-09",
+      "check_out": "2026-12-12",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Hot tub"}]
+    },
+    {
+      "id": "filtergen1r-rentals-palm-springs-patio-2027-01-20",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Palm Springs, California",
+      "check_in": "2027-01-20",
+      "check_out": "2027-01-23",
+      "adults": 1,
+      "filters": [{"kind": "amenity", "value": "Patio or deck"}]
+    },
+    {
+      "id": "filtergen1r-rentals-santorini-outdoor-grill-2027-02-24",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Santorini, Greece",
+      "check_in": "2027-02-24",
+      "check_out": "2027-02-27",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Outdoor grill"}]
+    },
+    {
+      "id": "filtergen1-rentals-gold-coast-fitness-2027-03-17",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Gold Coast, Australia",
+      "check_in": "2027-03-17",
+      "check_out": "2027-03-20",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Fitness center"}]
+    },
+    {
+      "id": "filtergen1-rentals-cancun-kitchen-2027-04-21",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Cancun, Mexico",
+      "check_in": "2027-04-21",
+      "check_out": "2027-04-24",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Kitchen"}]
+    }
+  ]
+}

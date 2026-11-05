@@ -1,0 +1,67 @@
+{
+  "description": "Frozen 2026-10-28 promotion manifest using only guest-rating and amenity controls exposed on both current Google lodging surfaces. Locations are absent from lodging training; the sealed eval split remains unopened.",
+  "frozen_at": "2026-10-28",
+  "selection_policy": "Three Hotels and three Vacation Rentals tasks; distinct locations and dates; one each of 4+ guest rating, Pool, and Free Wi-Fi per surface; property-type controls excluded because the current Google UI removed or emptied those selectors.",
+  "tasks": [
+    {
+      "id": "promotion2-hotels-cape-town-rating-2026-11-18",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Cape Town, South Africa",
+      "check_in": "2026-11-18",
+      "check_out": "2026-11-21",
+      "adults": 2,
+      "filters": [{"kind": "guest_rating", "value": "4+"}]
+    },
+    {
+      "id": "promotion2-hotels-buenos-aires-pool-2026-12-09",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Buenos Aires, Argentina",
+      "check_in": "2026-12-09",
+      "check_out": "2026-12-13",
+      "adults": 1,
+      "filters": [{"kind": "amenity", "value": "Pool"}]
+    },
+    {
+      "id": "promotion2-hotels-seoul-wifi-2027-01-13",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Seoul, South Korea",
+      "check_in": "2027-01-13",
+      "check_out": "2027-01-16",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Free Wi-Fi"}]
+    },
+    {
+      "id": "promotion2-rentals-savannah-rating-2026-11-10",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Savannah, Georgia",
+      "check_in": "2026-11-10",
+      "check_out": "2026-11-14",
+      "adults": 2,
+      "filters": [{"kind": "guest_rating", "value": "4+"}]
+    },
+    {
+      "id": "promotion2-rentals-tulum-pool-2026-12-16",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Tulum, Mexico",
+      "check_in": "2026-12-16",
+      "check_out": "2026-12-20",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Pool"}]
+    },
+    {
+      "id": "promotion2-rentals-queenstown-wifi-2027-01-20",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Queenstown, New Zealand",
+      "check_in": "2027-01-20",
+      "check_out": "2027-01-24",
+      "adults": 1,
+      "filters": [{"kind": "amenity", "value": "Free Wi-Fi"}]
+    }
+  ]
+}

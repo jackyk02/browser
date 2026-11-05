@@ -1,0 +1,12 @@
+{
+  "policy": "synthetic semantic-kind curriculum; train/dev locations disjoint; sealed lodging eval locations excluded",
+  "question_id": "lodging_autocomplete",
+  "train_locations": 30,
+  "dev_locations": 6,
+  "train_rows": 1920,
+  "dev_rows": 48,
+  "train_copies": 8,
+  "train_sha256": "6849bfb9aab7dcc6eff73adbb214864ac2a4ed3a7ba96d36513a2cb7583d2e79",
+  "dev_sha256": "6b48741b2732eb09094358ee6479faf39c90810ee604be053de92011095661ec",
+  "eval_split_opened": false
+}

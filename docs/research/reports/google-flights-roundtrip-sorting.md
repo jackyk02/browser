@@ -108,7 +108,8 @@ expanding the evidence to four verified corrections across two routes. The r143
 follow-up still corrected only 2/4 focus states. Blends through alpha 0.5 kept
 the 93.20% fixed holdout, while stronger blends reduced it to 90.29% without
 fixing additional focus states. r143 was therefore rejected as well, and r138
-remains the selected round-trip checkpoint. A separate Nashville–Boston 1×
+remained the selected round-trip checkpoint for this historical experiment. It
+was later superseded by r166 and unified r206. A separate Nashville–Boston 1×
 recording starts visibly in One way and shows r138 selecting Round trip and
 finishing successfully in 5.53 seconds of agent time.
 

@@ -2,6 +2,7 @@ import json
 
 from experiments.browser_eval.build_stable_joint_dataset import transform
 from experiments.browser_eval.stable_flight_state import (
+    gate_search_completion_on_visible_results,
     normalize_joint_body,
     normalize_price_free_calendar_body,
 )
@@ -92,6 +93,29 @@ def test_normalizer_preserves_only_result_readiness_signal():
     assert normalize_joint_body(ready)["state"]["page"]["text"].startswith(
         "flight results: visible"
     )
+
+
+def test_results_evidence_gate_masks_premature_done_and_form_actions():
+    loading = _body(
+        {"index": "22", "role": "button", "label": "Reload", "operations": ["CLICK"]},
+        {"CLICK:22": "click button Reload"},
+    )
+    loading["state"]["page"].update(
+        url="https://www.google.com/travel/flights/search?tfs=abc",
+        text="Search results",
+    )
+    gated = gate_search_completion_on_visible_results(loading)
+    assert set(gated["questions"]["action"]["criteria"]) == {"CLICK:22", "WAIT"}
+
+
+def test_results_evidence_gate_keeps_done_after_cards_are_visible():
+    ready = _body()
+    ready["state"]["page"].update(
+        url="https://www.google.com/travel/flights/search?tfs=abc",
+        text="Top flights\nSelect flight",
+    )
+    gated = gate_search_completion_on_visible_results(ready)
+    assert "DONE" in gated["questions"]["action"]["criteria"]
 
 
 def test_calendar_prices_normalize_to_the_same_state_and_candidate():

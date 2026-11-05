@@ -1,0 +1,32 @@
+{
+  "checkpoint": "clm-flights-unified-r206",
+  "evaluation_date": "2026-11-03",
+  "protocol": {
+    "results_evidence_gate": true,
+    "deterministic_calendar": false,
+    "sealed_attempts_per_task": 1,
+    "sealed_retries": 0
+  },
+  "development": {
+    "tasks": 6,
+    "strict_successes": 5,
+    "correct_route_and_date": 6,
+    "decision_count": 243,
+    "weighted_mean_decision_latency_ms": 76.51851851851852,
+    "mean_end_to_end_ms": 13589.666666666666
+  },
+  "sealed_diagnostic": {
+    "tasks": 6,
+    "strict_successes": 2,
+    "correct_route_and_date": 2,
+    "decision_count": 307,
+    "weighted_mean_decision_latency_ms": 40.36482084690554,
+    "mean_end_to_end_ms": 19043.5,
+    "failure_mode": "four calendar navigation loops before Search"
+  },
+  "runtime_hashes_at_opening": {
+    "stable_flight_state": "8d9387f695257ae40e2f5dfe9672ad6b3c78b2efa122f48e8254ad475545114f",
+    "runner": "df50ce6226bc36c795b3993d2d86d68f09bf03ee0989c93c5ead1d8809f04668",
+    "manifest": "fdcb7f39bc2c04d45da01062979ab04c2937d95659e4dfd724a34d7f378eb901"
+  }
+}

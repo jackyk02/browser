@@ -1,0 +1,9 @@
+{
+  "source": "artifacts/eval/flight-constraints-jev-dev6",
+  "output": "artifacts/eval/flight-constraints-jev-dev6/verified-trajectories.jsonl",
+  "verified_successes": 6,
+  "rejected": [],
+  "steps": 122,
+  "sha256": "fcf5e962b377a7984adf2aef12cacbc21b347081b43760f2290060f441548025",
+  "policy": "Only independently verified end-to-end successes are exported."
+}

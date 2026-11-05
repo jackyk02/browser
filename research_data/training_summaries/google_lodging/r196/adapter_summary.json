@@ -1,0 +1,132 @@
+{
+  "base_checkpoint": "/root/clm-runtime/runs/google-flights-lodging-r194/best_head.pt",
+  "target_checkpoint": "/root/clm-runtime/runs/google-lodging-filter-target-r196-final/best_head.pt",
+  "data": "/root/clm-runtime/data/google-lodging-filter-v1-parquet",
+  "embedding_cache": "/root/clm-runtime/runs/google-lodging-filter-target-r196-final/embeddings/choice_Qwen_Qwen3-8B_8192.npz",
+  "mode": "lodging_filter",
+  "question_ids": [
+    "lodging_filter"
+  ],
+  "best": {
+    "rank": 4,
+    "adapter_parameters": 99328,
+    "val": {
+      "accuracy": 1.0,
+      "count": 115,
+      "per_question": {
+        "lodging_filter": {
+          "accuracy": 1.0,
+          "count": 115
+        }
+      }
+    },
+    "test": {
+      "accuracy": 1.0,
+      "count": 192,
+      "per_question": {
+        "lodging_filter": {
+          "accuracy": 1.0,
+          "count": 192
+        }
+      }
+    }
+  },
+  "sweep": [
+    {
+      "rank": 4,
+      "adapter_parameters": 99328,
+      "val": {
+        "accuracy": 1.0,
+        "count": 115,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 115
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 192,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 192
+          }
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "adapter_parameters": 185344,
+      "val": {
+        "accuracy": 1.0,
+        "count": 115,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 115
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 192,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 192
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "adapter_parameters": 357376,
+      "val": {
+        "accuracy": 1.0,
+        "count": 115,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 115
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 192,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 192
+          }
+        }
+      }
+    },
+    {
+      "rank": 32,
+      "adapter_parameters": 701440,
+      "val": {
+        "accuracy": 1.0,
+        "count": 115,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 115
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 192,
+        "per_question": {
+          "lodging_filter": {
+            "accuracy": 1.0,
+            "count": 192
+          }
+        }
+      }
+    }
+  ]
+}

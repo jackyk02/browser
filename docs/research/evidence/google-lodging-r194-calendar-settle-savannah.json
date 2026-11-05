@@ -1,0 +1,99 @@
+{
+  "task": {
+    "id": "probe-rentals-savannah-2027-05-12",
+    "split": "probe",
+    "surface": "vacation_rentals",
+    "location": "Savannah, Georgia",
+    "check_in": "2027-05-12",
+    "check_out": "2027-05-16",
+    "adults": 2,
+    "location_query_style": "full"
+  },
+  "goal": "Find vacation rentals in Savannah, Georgia. Check in on May 12, 2027 and check out on May 16, 2027 for 2 adults. Stop when matching vacation rentals are visible. Do not open or book a property.",
+  "model": {
+    "name": "clm-flights-lodging-r194",
+    "endpoint": "http://127.0.0.1:8122/v1/systemone"
+  },
+  "success": true,
+  "verification": {
+    "passed": true,
+    "checks": {
+      "result_page": true,
+      "surface": true,
+      "location": true,
+      "check_in": true,
+      "check_out": true,
+      "exact_date_years": true,
+      "adults": true,
+      "filters": true,
+      "visible_results": true
+    },
+    "observed": {
+      "location": "savannah georgia rentals",
+      "check_in": "Wed, May 12",
+      "check_out": "Sun, May 16",
+      "traveler_control": "Number of travelers. Current number of travelers is 2.",
+      "filters": {},
+      "clicked_dates": [
+        "2027-05-12",
+        "2027-05-16"
+      ]
+    },
+    "url": "https://www.google.com/travel/search?q=savannah%20georgia%20rentals&qs=CAEgASgAOA1IAA&hl=en&gl=us&curr=USD&ved=0CAAQ5JsGahcKEwjYkMPD-OeXAxUAAAAAHQAAAAAQMg&ts=CAISCgoCCAMKAggDEAAaUwo1EjEyJTB4ODhmYjc1ZmM3OGYyMDY1OToweDRlMGM2NzUxMDM2MDIwYmM6CFNhdmFubmFoGgASGhIUCgcI6w8QBRgMEgcI6w8QBRgQGAQyAggBKgkKBToDQ1pLGgA&ictx=3&ap=MAE"
+  },
+  "failure_categories": [],
+  "error": null,
+  "controls": {
+    "surface_setup": {
+      "surface": "Vacation rentals",
+      "google_defaults_retained": true,
+      "note": "location, dates, and guests remain for the model to correct",
+      "restored_after_entity_redirect": false,
+      "result_wait_verified": true
+    },
+    "surface_observation": {
+      "url": "https://www.google.com/travel/search?q=savannah%20georgia%20rentals&qs=CAEgASgAOA1IAA&hl=en&gl=us&curr=USD&ved=0CAAQ5JsGahcKEwjYkMPD-OeXAxUAAAAAHQAAAAAQMg&ts=CAISCgoCCAMKAggDEAAaUwo1EjEyJTB4ODhmYjc1ZmM3OGYyMDY1OToweDRlMGM2NzUxMDM2MDIwYmM6CFNhdmFubmFoGgASGhIUCgcI6w8QBRgMEgcI6w8QBRgQGAQyAggBKgkKBToDQ1pLGgA&ictx=3&ap=MAE",
+      "selected_surface": "Vacation rentals",
+      "tabs": [
+        {
+          "label": "Hotels",
+          "ariaCurrent": "false"
+        },
+        {
+          "label": "Vacation rentals",
+          "ariaCurrent": "true"
+        },
+        {
+          "label": "Hotels",
+          "ariaCurrent": null
+        }
+      ]
+    },
+    "filter_dialog_observation": null,
+    "text_helper": "exact task location after model-selected location field",
+    "dates": "learned lodging-stage choice plus retained learned r166 exact-date choice",
+    "guests": "model controlled; no deterministic guest controller",
+    "browser": "fresh isolated context per trial",
+    "representation": "lodging form only; sponsored/listing cards removed from candidates",
+    "policy": "matched lodging evaluation with clm-flights-lodging-r194"
+  },
+  "metrics": {
+    "decision_count": 13,
+    "action_count": 11,
+    "mean_decision_latency_ms": 22.384615384615383,
+    "median_decision_latency_ms": 9.0,
+    "mean_server_latency_ms": 17.138461538461538,
+    "agent_elapsed_ms": 11154,
+    "end_to_end_ms": 15162
+  },
+  "prompt_sha256": "0b1304282e36a2f8c7e5797903de8b4cd218f1a003084b6ed62d806b7502f5fe",
+  "harness_hashes": {
+    "__init__.py": "60f025b8d24465e2c0f7a3547d43b8020fd8843de7b6cb3f892ef63f5548cf63",
+    "agent.py": "aaf8b271cb0ee6643fe7beb525328ab80de8568c7ac044d02b9c6721161e7c8b",
+    "browser.py": "42477909af6d553691f30d3263e0b1cb8b50db99ac41ef4c93ead6a0b0b98ff7",
+    "demo.py": "a0cfb10909b370efb284cbbe16bdb4b7e7e06ba6385827404169027645a1d8a4",
+    "model.py": "a85ada8458d23642c5c8a4095acf0565e6268f81dcda26f6308942b653e9c9f3",
+    "questions.py": "66a7054b85040b949e1757311257ea0c5a843c635f9a40c99f6d15ad660fb422",
+    "snapshot.js": "e50473501c8fb8e70f3b21866d987393e3f2315c639d638bd477d170e81ed78d"
+  }
+}

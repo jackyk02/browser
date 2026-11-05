@@ -1,0 +1,96 @@
+{
+  "checkpoint": "clm-flights-lodging-r194",
+  "date": "2026-10-28",
+  "sealed_evaluation_opened": false,
+  "surface_verifier": "The selected Hotels/Vacation rentals navigation control must expose aria-current=true; ictx=3 in the URL is not sufficient.",
+  "strict_hotel_probe_sets": [
+    {
+      "manifest": "experiments/google_lodging/probe_tasks.json",
+      "successes": 6,
+      "trials": 6,
+      "decisions": 63,
+      "actions": 63,
+      "weighted_client_decision_ms": 61.94,
+      "weighted_server_decision_ms": 56.17,
+      "mean_agent_seconds": 8.93,
+      "mean_end_to_end_seconds": 13.46
+    },
+    {
+      "manifest": "experiments/google_lodging/extended_probe_tasks.json",
+      "successes": 8,
+      "trials": 8,
+      "decisions": 123,
+      "actions": 123,
+      "weighted_client_decision_ms": 58.04,
+      "weighted_server_decision_ms": 51.98,
+      "mean_agent_seconds": 12.98,
+      "mean_end_to_end_seconds": 17.19
+    }
+  ],
+  "rental_probe_sets": [
+    {
+      "manifest": "experiments/google_lodging/rental_probe_tasks.json",
+      "status": "warm repeat after verifier correction",
+      "successes": 6,
+      "trials": 6,
+      "decisions": 101,
+      "actions": 100,
+      "weighted_client_decision_ms": 12.04,
+      "weighted_server_decision_ms": 6.16,
+      "mean_agent_seconds": 12.33,
+      "mean_end_to_end_seconds": 16.82,
+      "task_ids": [
+        "probe-rentals-savannah-2027-05-12",
+        "probe-rentals-tulum-2027-06-16",
+        "probe-rentals-queenstown-2027-07-14",
+        "probe-rentals-banff-2027-08-11",
+        "probe-rentals-ubud-2027-09-08",
+        "probe-rentals-galway-2027-09-22"
+      ]
+    },
+    {
+      "manifest": "experiments/google_lodging/extended_rental_probe_tasks.json",
+      "status": "first run; locations absent from serialized lodging training rows and earlier manifests",
+      "successes": 4,
+      "trials": 4,
+      "decisions": 69,
+      "actions": 64,
+      "weighted_client_decision_ms": 57.17,
+      "weighted_server_decision_ms": 50.4,
+      "mean_agent_seconds": 14.75,
+      "mean_end_to_end_seconds": 19.95,
+      "task_ids": [
+        "probe2-rentals-sedona-2027-04-07",
+        "probe2-rentals-sorrento-2027-05-26",
+        "probe2-rentals-hoi-an-2027-07-28",
+        "probe2-rentals-rotorua-2027-09-15"
+      ]
+    }
+  ],
+  "strict_mixed_dev_rerun": {
+    "manifest": "experiments/google_lodging/tasks.json",
+    "successes": 6,
+    "trials": 6,
+    "decisions": 68,
+    "weighted_client_decision_ms": 61.46,
+    "weighted_server_decision_ms": 57.08,
+    "mean_agent_seconds": 10.81,
+    "mean_end_to_end_seconds": 15.77
+  },
+  "post_run_embedding_cache": {
+    "device": "cpu",
+    "hit_rate": 0.9233,
+    "entries": 579,
+    "hits": 6971,
+    "misses": 579,
+    "evictions": 0,
+    "note": "Service-wide snapshot after Hotels and Vacation Rentals experiments; use the fresh-versus-warm matched rows for causal latency interpretation."
+  },
+  "controls": {
+    "surface_selection": "Initial Hotels/Vacation Rentals tab setup is unscored. If Google changes to Hotels after autocomplete, the runner preserves Google's opaque ts form state and explicitly restores the requested Vacation Rentals query/surface.",
+    "location_text": "Exact task location is supplied only after CLM chooses the location field.",
+    "calendar": "CLM chooses opening, month navigation, both observed date cells, confirmation, and waits. Date candidates use the cacheable relation exact requested date or other date.",
+    "guests": "CLM chooses the guest control and increment/decrement actions.",
+    "success": "Independent verifier requires selected surface, location, both exact dates and years, guest count, result page, and visible property results."
+  }
+}

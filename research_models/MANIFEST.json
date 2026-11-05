@@ -3,6 +3,177 @@
   "weights_in_source_archive": false,
   "checkpoints": [
     {
+      "alias": "clm-flights-unified-r212",
+      "role": "Experimental r206 checkpoint with a route-independent long-horizon learned calendar mode",
+      "local_backup": null,
+      "bytes": 378503627,
+      "sha256": "2d5baba74020c52fe4e4504ada54ec223b85aaee555379e3f53b8ead1acdb157",
+      "external_run": "google-flights-unified-r212",
+      "base_checkpoint": "clm-flights-unified-r206",
+      "composed_source_checkpoint": "clm-calendar-horizon-r211",
+      "dataset": "No new combined training data; exact replacement of only r206's calendar mode with r211's abstract long-horizon calendar mode",
+      "dataset_builders": [
+        "experiments/browser_eval/augment_calendar_long_horizon.py",
+        "experiments/browser_eval/replace_checkpoint_mode.py"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/google_calendar/r211-finetune-summary.json",
+        "research_data/training_summaries/google_calendar/r212-composition-summary.json",
+        "docs/research/reports/google-flights-r212-calendar-generalization.md",
+        "docs/research/evidence/google-flights-r212-calendar-generalization.json"
+      ]
+    },
+    {
+      "alias": "clm-flights-unified-r206",
+      "role": "Selected unified Google Flights checkpoint for one-way, round-trip, and implemented result constraints",
+      "local_backup": null,
+      "bytes": 308485643,
+      "sha256": "711069dec6a16d915e610b9f32257c7a34bc97b1964f1f3542824be5cf1e7be7",
+      "external_run": "google-flights-unified-r206",
+      "base_checkpoint": "clm-browser-triptype-r166",
+      "composed_source_checkpoint": "clm-flights-constraints-r205",
+      "dataset": "No new training data; exact checkpoint composition retaining r166 calendar/autocomplete modes and rebasing effective r205 constraint modes onto the r166 base",
+      "dataset_builders": [
+        "experiments/browser_eval/compose_unified_flights_checkpoint.py"
+      ],
+      "training_summaries": [
+        "docs/research/reports/google-flights-unified-r206.md",
+        "docs/research/evidence/google-flights-unified-r206.json",
+        "docs/research/reports/google-flights-r206-sealed-evaluation.md",
+        "docs/research/evidence/google-flights-r206-sealed-evaluation.json"
+      ]
+    },
+    {
+      "alias": "clm-flights-constraints-r205",
+      "role": "Experimental r204 extension with latest-departure boundary discrimination",
+      "local_backup": null,
+      "bytes": 88829643,
+      "sha256": "d5c3611d6f905664306b90bf0f3151a1f21339fe7fb499c5cd971a9407c0493c",
+      "external_run": "google-flights-constraints-r205",
+      "base_checkpoint": "clm-flights-constraints-r204",
+      "dataset": "External google-flight-constraint-v5-time curriculum; live hours 12 and 18 excluded from train and offline test",
+      "dataset_builders": [
+        "experiments.google_flight_constraints.build_time_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "docs/research/reports/filter-generalization-r204.md"
+      ]
+    },
+    {
+      "alias": "clm-flights-constraints-r204",
+      "role": "Experimental r203 extension with an exact-airline conditional adapter",
+      "local_backup": null,
+      "bytes": 88313547,
+      "sha256": "d92ade0a2aae8d900f41ee911d34a376aff7ea12615873f23f337be03892ba13",
+      "external_run": "google-flights-constraints-r204",
+      "base_checkpoint": "clm-flights-constraints-r203",
+      "dataset": "External google-flight-constraint-v4-airline curriculum with held-out airline names and retained nonstop/price rows",
+      "dataset_builders": [
+        "experiments.google_flight_constraints.build_extended_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "docs/research/reports/filter-generalization-r204.md"
+      ]
+    },
+    {
+      "alias": "clm-flights-constraints-r203",
+      "role": "r202 plus a validation-selected compact Google Flights form-stage adapter",
+      "local_backup": null,
+      "bytes": 88107915,
+      "sha256": "08ff8d6dc301798fcbf47b8906a44876d56e4b5042913e629f19a2719a506ea8",
+      "external_run": "google-flights-constraints-r203",
+      "base_checkpoint": "clm-flights-constraints-r202",
+      "dataset": "Curated browser choice form-stage v2 rows with grouped validation and test splits",
+      "dataset_builders": [
+        "experiments.browser_eval.build_form_stage_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/google_flight_constraints/r203/adapter_summary.json",
+        "research_data/training_summaries/google_flight_constraints/r202/finetune_summary.json",
+        "research_data/training_summaries/google_flight_constraints/r202/adapter_summary.json"
+      ]
+    },
+    {
+      "alias": "clm-flights-constraints-r202",
+      "role": "r196 plus a conditional nonstop and maximum-price Google Flights adapter",
+      "local_backup": null,
+      "bytes": 85321867,
+      "sha256": "b0cc7ea9bcdc983284ea22eccd1f529f3acd4d27fc549144cd245645eb23bf5f",
+      "external_run": "google-flights-constraints-r202",
+      "base_checkpoint": "clm-flights-lodging-filters-r196",
+      "dataset": "research_data/google_flight_constraints/constraint-v3 with route-step-aware price choices, stop-option relations, and result-error recovery",
+      "dataset_builders": [
+        "experiments.google_flight_constraints.build_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "research_data/google_flight_constraints/constraint-v3/manifest.json",
+        "research_data/training_summaries/google_flight_constraints/r202/finetune_summary.json",
+        "research_data/training_summaries/google_flight_constraints/r202/adapter_summary.json"
+      ]
+    },
+    {
+      "alias": "clm-flights-lodging-filters-r196",
+      "role": "Selected current lodging policy: r194 plus guest-rating, amenity, and property-type adapter",
+      "local_backup": null,
+      "bytes": 84600139,
+      "sha256": "45be7f3ec5ba90d4b5192c3d87b7208f5cd12bb3ae798e95131c38f56320787d",
+      "external_run": "google-flights-lodging-filters-r196-final",
+      "base_checkpoint": "clm-flights-lodging-r194",
+      "dataset": "research_data/google_lodging/filter-v1 requested-option choices with same-category hard negatives",
+      "dataset_builders": [
+        "experiments.google_lodging.build_filter_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/google_lodging/r196/dataset_manifest.json",
+        "research_data/training_summaries/google_lodging/r196/finetune_summary.json",
+        "research_data/training_summaries/google_lodging/r196/adapter_summary.json",
+        "docs/research/reports/google-lodging-r196-generalization-v3.md",
+        "docs/research/evidence/google-lodging-r196-generalization-v3.json"
+      ]
+    },
+    {
+      "alias": "clm-flights-lodging-r194",
+      "role": "Selected Flights-retaining Google Hotels and Vacation Rentals policy with long-horizon lodging navigation",
+      "local_backup": "artifacts/checkpoints/r194/best_head.pt",
+      "bytes": 84393995,
+      "sha256": "e5150b6232a8bb0a81be8aa44da6924d0b11f74a5518893159784ce08563f358",
+      "external_run": "google-flights-lodging-r194",
+      "base_checkpoint": "clm-flights-lodging-r189",
+      "dataset": "Synthetic year/state-disjoint lodging-calendar direction relations with opposite-direction and WAIT hard negatives",
+      "dataset_builders": [
+        "experiments.google_lodging.build_navigation_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/google_lodging/r194/dataset_manifest.json",
+        "research_data/training_summaries/google_lodging/r194/navigation_finetune_summary.json",
+        "research_data/training_summaries/google_lodging/r194/adapter_summary.json"
+      ]
+    },
+    {
+      "alias": "clm-flights-lodging-r189",
+      "role": "Flights-retaining Google Hotels and Vacation Rentals policy with lodging form, calendar, and autocomplete modes",
+      "local_backup": "artifacts/checkpoints/r189/best_head.pt",
+      "bytes": 84188427,
+      "sha256": "a7bee3fac32a314ec2f21dad40f74fbae5a1d6a24f9a173d31a79cf99f9e4fc0",
+      "external_run": "google-flights-lodging-r189",
+      "base_checkpoint": "clm-flights-lodging-r185",
+      "dataset": "research_data/google_lodging/autocomplete-v2 with retained r185 Flights and lodging modes",
+      "dataset_builders": [
+        "experiments.google_lodging.build_autocomplete_dataset",
+        "experiments.browser_eval.sweep_mode_lora"
+      ],
+      "training_summaries": [
+        "research_data/training_summaries/google_lodging/r188/finetune_summary.json",
+        "research_data/training_summaries/google_lodging/r189/adapter_summary.json"
+      ]
+    },
+    {
       "alias": "clm-browser-triptype-r166",
       "role": "Mixed one-way/round-trip Google Flights policy with learned calendar and autocomplete adapters",
       "local_backup": "artifacts/checkpoints/r166/best_head.pt",

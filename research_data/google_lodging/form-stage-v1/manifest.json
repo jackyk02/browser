@@ -1,0 +1,12 @@
+{
+  "policy": "semantic lodging stages derived only from independently verified successful trajectories",
+  "question_id": "lodging_stage",
+  "train_rows": 1088,
+  "dev_rows": 53,
+  "train_tasks": 8,
+  "dev_tasks": 6,
+  "train_copies": 16,
+  "train_sha256": "9c4b7f38ffc952c70255bbde360278b038a19c1ff3bddaa2621e4a8926fb2bcd",
+  "dev_sha256": "13fd4e0a5ac8ccae28fb4db48cc0534bc5fd3973118acb1a53fd29a8221dbd9e",
+  "eval_split_opened": false
+}

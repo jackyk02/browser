@@ -1,0 +1,10 @@
+{
+  "source": "/Users/jatin/Documents/New project/clm-browser-agent-research/research_data/google_lodging/cotrain-v1/flights_lodging/all",
+  "factor": 64,
+  "unique_initial_states": 8,
+  "added_rows": 512,
+  "train_rows": 2559,
+  "test_rows": 151,
+  "train_sha256": "332b04d9572ede2a336bb118828afb002f3a1de0fb2013ad0097766a7bf26b24",
+  "test_sha256": "6f28c7a0dabb50f3bdbce346e8794aa260b9b142a2396f2320ea8a5f8952763c"
+}

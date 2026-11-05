@@ -1,0 +1,11 @@
+{
+  "policy": "Synthetic semantic navigation relations; opposite calendar direction is a hard negative; WAIT is retained as a matched live hard negative; live 2026-10 to 2027-08 failure states excluded.",
+  "question_id": "lodging_calendar_navigation",
+  "train_unique_rows": 320,
+  "train_rows": 2560,
+  "test_rows": 128,
+  "train_copies": 8,
+  "train_sha256": "61d0d25b05c5b701b8ccc019571e804b7ceb0407525e0d8e3c024c081cbd819b",
+  "test_sha256": "7d082c7c9b1e87c9f191517c707448a1de38a17ca5012f0eae2be070c70a7a3e",
+  "eval_split_opened": false
+}

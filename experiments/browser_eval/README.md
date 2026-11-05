@@ -23,14 +23,25 @@ collection, verification, dataset export, and offline replay outside the small
   repair without changing the held-out set.
 - `build_grouped_focus_curriculum.py`: adds r134's four focused repair rows
   while keeping repeated copies in the same train/validation group.
+- `compose_unified_flights_checkpoint.py`: creates r206 by retaining r166's
+  ordinary/calendar/autocomplete behavior and exactly rebasing r205's learned
+  constraint modes onto that base.
+- `augment_calendar_long_horizon.py`: creates grouped, task-disjoint
+  long-horizon calendar curricula without route-specific labels.
+- `replace_checkpoint_mode.py`: creates r212 by exactly replacing only r206's
+  learned calendar mode with the selected r211 calendar weights.
 - `start_browser.py`: starts the dedicated local Chrome profile.
 
-The recommended Google configuration is `clm-browser-unified-r134`: one served
-checkpoint with a retained general path and a conditional low-rank calendar
-adapter. It requires no deterministic calendar controller and completed 18/18
-development regressions on the six-route suite after repairing r132's missing-
-destination failure. The original fresh promotion was 17/18 for both r132 and
-the two-checkpoint r73 + calendar reference.
+The recommended Google configuration is `clm-flights-unified-r206`: one served
+checkpoint covering one-way, round-trip, and the implemented result
+constraints. It requires no deterministic calendar controller and passed
+18/18 matched one-way runs, 5/5 strict round trips, and 8/8 frozen constraint
+tasks. r134, r166, and r205 remain frozen reference checkpoints.
+The experimental `clm-flights-unified-r212` checkpoint keeps every non-calendar
+r206 mode unchanged and improves late-date one-way behavior. It scored 6/6
+correct route/date and 5/6 strict on a fresh sealed set 298–328 days ahead.
+Use it with `--abstract-calendar-stage-state`; r206 remains the broad default
+until mixed-ticket and constraint regressions are complete.
 The historical r128 configuration used one completely shared projection and
 scored 8/18 on the same routes.
 
@@ -56,10 +67,12 @@ They are not imported by the supported runtime unless explicitly selected.
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
-  --model clm --clm-url http://127.0.0.1:8103 \
-  --unified-flight-model clm-browser-unified-r134 \
-  --preemptive-calendar \
+  --model clm --clm-url http://127.0.0.1:8131 \
+  --unified-flight-model clm-flights-unified-r206 \
   --exact-task-text-helper \
+  --goal-conditioned-trip-type \
+  --autocomplete-match-status \
+  --autocomplete-match-mode \
   --origin Zurich --destination London --date 2026-11-14 \
   --output artifacts/manual/clm-zurich-london
 ```

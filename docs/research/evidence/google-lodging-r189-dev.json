@@ -1,0 +1,17 @@
+{
+  "checkpoint": "clm-flights-lodging-r189",
+  "split": "dev",
+  "protocol": "one uninterrupted location-disjoint development run; warm co-located endpoint; independent end-state verification",
+  "trials": 6,
+  "successes": 6,
+  "task_success_rate": 1.0,
+  "hotels": {"trials": 3, "successes": 3},
+  "vacation_rentals": {"trials": 3, "successes": 3},
+  "decision_count": 116,
+  "weighted_mean_decision_latency_ms": 7.7069,
+  "median_task_decision_median_ms": 3.0,
+  "mean_agent_elapsed_ms": 7046.17,
+  "mean_end_to_end_ms": 11974.67,
+  "checkpoint_sha256": "a7bee3fac32a314ec2f21dad40f74fbae5a1d6a24f9a173d31a79cf99f9e4fc0",
+  "sealed_evaluation_opened": false
+}

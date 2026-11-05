@@ -1,0 +1,12 @@
+{
+  "mode": "calendar",
+  "questions": [
+    "calendar_stage",
+    "click_target"
+  ],
+  "base_checkpoint": "/root/clm-runtime/runs/google-flights-unified-r206/best_head.pt",
+  "target_checkpoint": "/root/clm-runtime/runs/browser-choice-calendar-abstract-r211/best_head.pt",
+  "max_effective_tensor_error": 2.9802322387695312e-08,
+  "output": "/root/clm-runtime/runs/google-flights-unified-r212/best_head.pt",
+  "bytes": 378503627
+}

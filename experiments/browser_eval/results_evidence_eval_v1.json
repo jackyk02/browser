@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "description": "Frozen post-r206 evaluation of verifier-aligned result evidence gating. Development routes may be used for runtime selection; evaluation routes must be opened once after the gate is frozen.",
+  "frozen_at": "2026-11-03",
+  "tasks": [
+    {"id":"results-dev-glasgow-munich","split":"dev","kind":"google_flights","origin":"Glasgow","destination":"Munich","date":"2027-07-15"},
+    {"id":"results-dev-valencia-stockholm","split":"dev","kind":"google_flights","origin":"Valencia","destination":"Stockholm","date":"2027-07-22"},
+    {"id":"results-dev-dresden-budapest","split":"dev","kind":"google_flights","origin":"Dresden","destination":"Budapest","date":"2027-07-29"},
+    {"id":"results-dev-nantes-naples","split":"dev","kind":"google_flights","origin":"Nantes","destination":"Naples","date":"2027-08-05"},
+    {"id":"results-dev-ljubljana-madrid","split":"dev","kind":"google_flights","origin":"Ljubljana","destination":"Madrid","date":"2027-08-12"},
+    {"id":"results-dev-cork-berlin","split":"dev","kind":"google_flights","origin":"Cork","destination":"Berlin","date":"2027-08-19"},
+
+    {"id":"results-eval-rotterdam-rome","split":"eval","kind":"google_flights","origin":"Rotterdam","destination":"Rome","date":"2027-08-26"},
+    {"id":"results-eval-gothenburg-paris","split":"eval","kind":"google_flights","origin":"Gothenburg","destination":"Paris","date":"2027-09-02"},
+    {"id":"results-eval-seville-vienna","split":"eval","kind":"google_flights","origin":"Seville","destination":"Vienna","date":"2027-09-09"},
+    {"id":"results-eval-stuttgart-lisbon","split":"eval","kind":"google_flights","origin":"Stuttgart","destination":"Lisbon","date":"2027-09-16"},
+    {"id":"results-eval-reykjavik-prague","split":"eval","kind":"google_flights","origin":"Reykjavik","destination":"Prague","date":"2027-09-23"},
+    {"id":"results-eval-manchester-oslo","split":"eval","kind":"google_flights","origin":"Manchester","destination":"Oslo","date":"2027-09-30"}
+  ]
+}

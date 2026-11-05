@@ -1,0 +1,24 @@
+{
+  "description": "Two frozen development tasks probing zero-shot transfer to Google's Latest departure slider. The sealed evaluation split remains unopened.",
+  "frozen_at": "2026-11-02",
+  "tasks": [
+    {
+      "id": "time-smoke-porto-geneva-before-noon",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Porto",
+      "destination": "Geneva",
+      "date": "2026-12-08",
+      "constraints": {"departure_before_hour": 12}
+    },
+    {
+      "id": "time-smoke-valencia-rome-before-six",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Valencia",
+      "destination": "Rome",
+      "date": "2026-12-15",
+      "constraints": {"departure_before_hour": 18}
+    }
+  ]
+}

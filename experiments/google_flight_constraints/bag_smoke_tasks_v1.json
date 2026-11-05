@@ -1,0 +1,24 @@
+{
+  "description": "Two frozen development tasks probing whether the relation-based extended constraint policy transfers to Google's carry-on bag filter without bag-specific fine-tuning.",
+  "frozen_at": "2026-11-02",
+  "tasks": [
+    {
+      "id": "bag-smoke-porto-geneva-one-carry-on",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Porto",
+      "destination": "Geneva",
+      "date": "2026-12-08",
+      "constraints": {"carry_on_bags": 1}
+    },
+    {
+      "id": "bag-smoke-valencia-rome-one-carry-on",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Valencia",
+      "destination": "Rome",
+      "date": "2026-12-15",
+      "constraints": {"carry_on_bags": 1}
+    }
+  ]
+}

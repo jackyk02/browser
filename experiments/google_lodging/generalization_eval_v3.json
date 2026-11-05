@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "description": "Fresh post-fix lodging evaluation. The runtime, r196 checkpoint, task list, and verifier were frozen before opening this split. All locations were absent from serialized lodging training data and earlier lodging task manifests at freeze time.",
+  "frozen_at": "2026-11-03",
+  "tasks": [
+    {"id":"v3-eval-hotels-mendoza-plain","split":"eval","surface":"hotels","location":"Mendoza, Argentina","check_in":"2027-02-02","check_out":"2027-02-06","adults":2,"filters":[]},
+    {"id":"v3-eval-hotels-windhoek-pool","split":"eval","surface":"hotels","location":"Windhoek, Namibia","check_in":"2027-03-02","check_out":"2027-03-06","adults":1,"filters":[{"kind":"amenity","value":"Pool"}]},
+    {"id":"v3-eval-hotels-kochi-wifi","split":"eval","surface":"hotels","location":"Kochi, India","check_in":"2027-04-06","check_out":"2027-04-10","adults":3,"filters":[{"kind":"amenity","value":"Free Wi-Fi"}]},
+    {"id":"v3-eval-hotels-christchurch-rating","split":"eval","surface":"hotels","location":"Christchurch, New Zealand","check_in":"2027-05-04","check_out":"2027-05-08","adults":2,"filters":[{"kind":"guest_rating","value":"4+"}]},
+    {"id":"v3-eval-hotels-bratislava-plain","split":"eval","surface":"hotels","location":"Bratislava, Slovakia","check_in":"2027-06-01","check_out":"2027-06-05","adults":1,"filters":[]},
+    {"id":"v3-eval-hotels-nairobi-pool","split":"eval","surface":"hotels","location":"Nairobi, Kenya","check_in":"2027-07-06","check_out":"2027-07-10","adults":3,"filters":[{"kind":"amenity","value":"Pool"}]},
+    {"id":"v3-eval-rentals-montevideo-plain","split":"eval","surface":"vacation_rentals","location":"Montevideo, Uruguay","check_in":"2027-02-16","check_out":"2027-02-20","adults":1,"filters":[]},
+    {"id":"v3-eval-rentals-cebu-pool","split":"eval","surface":"vacation_rentals","location":"Cebu, Philippines","check_in":"2027-03-16","check_out":"2027-03-20","adults":2,"filters":[{"kind":"amenity","value":"Pool"}]},
+    {"id":"v3-eval-rentals-puebla-rating","split":"eval","surface":"vacation_rentals","location":"Puebla, Mexico","check_in":"2027-04-20","check_out":"2027-04-24","adults":3,"filters":[{"kind":"guest_rating","value":"4+"}]},
+    {"id":"v3-eval-rentals-rabat-wifi","split":"eval","surface":"vacation_rentals","location":"Rabat, Morocco","check_in":"2027-05-18","check_out":"2027-05-22","adults":1,"filters":[{"kind":"amenity","value":"Free Wi-Fi"}]},
+    {"id":"v3-eval-rentals-da-nang-plain","split":"eval","surface":"vacation_rentals","location":"Da Nang, Vietnam","check_in":"2027-06-15","check_out":"2027-06-19","adults":2,"filters":[]},
+    {"id":"v3-eval-rentals-dushanbe-pool","split":"eval","surface":"vacation_rentals","location":"Dushanbe, Tajikistan","check_in":"2027-07-20","check_out":"2027-07-24","adults":3,"filters":[{"kind":"amenity","value":"Pool"}]}
+  ]
+}

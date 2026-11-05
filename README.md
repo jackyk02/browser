@@ -24,31 +24,60 @@ Start with the [research guide](docs/research/README.md). The
 [checkpoint registry](docs/research/CHECKPOINTS.md) contain the concise record
 of the experiments.
 
+Latest regression status: the selected r206 Flights checkpoint passes the
+balanced suite **18/18 strictly**, and the selected r196 lodging checkpoint
+passes the Hotels/Vacation Rentals suite **12/12 strictly**. These November 5
+results follow generic runtime/verifier repairs after the earlier misses were
+inspected; they are regression evidence, not fresh sealed-holdout claims. See
+the [full report](docs/research/reports/perfect-regression-20261105.md).
+
 ## Which checkpoint should I use?
 
-There are two final Google Flights checkpoints because they answer different
-research questions:
+Use one checkpoint for the current Google Flights surface:
 
 | Checkpoint | Use it for | Why it is retained |
 | --- | --- | --- |
-| **`clm-browser-unified-r134`** | **One-way flight searches** | Final one-way checkpoint: 18/18 in its original development regression, with the simpler base-plus-calendar design |
-| **`clm-browser-triptype-r166`** | **Round-trip searches, or experiments that mix both ticket types** | Learns the ticket-type choice and both dates; produced 5/5 correct round-trip queries (4/5 strict completion) and also retains one-way support |
+| **`clm-flights-unified-r206`** | **One-way, round-trip, and implemented result constraints** | Selected unified checkpoint: 18/18 matched one-way, 5/5 strict round trip, 8/8 frozen constraint audit, and 18/18 balanced post-diagnosis regression |
+| `clm-flights-unified-r212` | Experimental long-horizon one-way searches | Replaces only r206's calendar mode; 6/6 exact route/date and 5/6 strict on a fresh sealed stress set 298–328 days ahead |
+| `clm-browser-unified-r134` | Frozen one-way reference | 18/18 in its original development regression, with the simpler base-plus-calendar design |
+| `clm-browser-triptype-r166` | Frozen mixed-ticket reference | Supplies r206's exact ordinary Flights base; 18/18 matched one-way and 5/5 correct round-trip queries |
+| **`clm-flights-constraints-r203`** | **Experimental one-way searches with nonstop-only and/or a maximum price** | Extends r202 with a compact form-stage adapter; 6/6 on the established development routes and 5/6 strict on six fresh probes, with all six fresh routes configured correctly |
+| `clm-flights-constraints-r205` | Frozen constraint-source reference | Passed 5/5 round trips and 7/8 frozen constraint tasks, but reached only 15/18 on ordinary one-way |
 
-Choose by task: **r134 for One way; r166 for Round trip or a mixed-ticket
-evaluation**. This is a scope distinction rather than an overall ranking. In
-the contemporary one-way rerun, r134 was modestly faster per decision than r166
-(51.9 ms versus 59.6 ms) and had nearly identical mean task time (7.80 versus
-7.86 seconds), while r166 was more accurate on that changed UI (18/18 versus
-13/18). Both sets of numbers remain in the results so the tradeoff is visible.
+**r206 is now the default Flights model.** It restores r166's ordinary base
+exactly and rebases r205's already-trained constraint modes into the same
+artifact. The resulting checkpoint passed all three promotion gates: 18/18
+matched one-way runs, 5/5 strict round trips, and 8/8 frozen constraint tasks.
+See the [r206 report](docs/research/reports/google-flights-unified-r206.md).
+r134, r166, r203, and r205 remain available as frozen references so the
+experimental lineage is auditable.
 
-Both aliases refer to one served checkpoint file, rather than a chain of LLMs.
-Each file contains the main CLM scoring weights plus small conditional
+After checkpoint selection, r206 was run once on all 18 remaining sealed
+Flights tasks. It produced the correct route/date/filter configuration on
+**18/18** and passed strict visible-results verification on **13/18**. Every
+strict miss had the correct submitted query but no visible result cards at the
+verification boundary; no task was retried. See the
+[sealed evaluation report](docs/research/reports/google-flights-r206-sealed-evaluation.md).
+
+A later calendar-specific stress test exposed that r206 could confuse Next and
+Previous on dates many months beyond the visible window. The experimental
+`clm-flights-unified-r212` checkpoint replaces only the learned calendar mode
+with a route-independent requested-date relation representation. On a fresh
+sealed six-route set 298–328 days ahead, it submitted the correct route and
+exact date on **6/6** and passed strict visible-results verification on **5/6**.
+Calendar decisions averaged 6.8 ms and 128/133 required no new encoder tokens.
+See the [r212 report](docs/research/reports/google-flights-r212-calendar-generalization.md).
+r206 remains the broad default until r212 completes mixed-ticket and constraint
+regressions.
+
+The r206 alias refers to one served checkpoint file, rather than a chain of
+LLMs. It contains the main CLM scoring weights plus small conditional
 **adapters**. An adapter is a lightweight learned adjustment used for a
-particular kind of state. r134 uses one for calendars; r166 retains that
-calendar behavior and adds one for location autocomplete. The harness decides
+particular kind of state. r206 retains r166's calendar and location-autocomplete
+adapters and adds r205's form and constraint adapters. The harness decides
 which request format matches the visible UI, while CLM still chooses the
 discrete action. No rule chooses the ticket type, airport option, calendar
-movement, or date.
+movement, date, or result filter.
 
 The reported browser evaluations do use one explicit control: after CLM chooses
 `TYPE_TEXT` and the correct field, an exact-text helper supplies the city named
@@ -103,7 +132,8 @@ destination-before-calendar rows and two counterbalanced Search rows. It kept
 fixed general held-out accuracy at 93.20% and retained the same calendar
 adapter.
 
-For mixed ticket types, **r166** is the selected checkpoint. It keeps r160's
+For mixed ticket types, **r166** was the selected predecessor and now supplies
+r206's ordinary Flights base. It keeps r160's
 general and learned-calendar weights and adds a small autocomplete adapter to
 distinguish exact location matches from nearby or duplicate options. On a
 contemporary rerun of six one-way routes, r166 passed **18/18**, versus 15/18
@@ -125,6 +155,15 @@ and mean end-to-end time was 10.32 seconds. See the
 | Newly composed one-way routes | **5/5** | **5/5** | — | — |
 | Round-trip pilot | **4/5** | **5/5** | 114.6 ms | 10.32 s |
 
+The later **r206 unified checkpoint** preserves r166's ordinary policy exactly
+while adding the effective r205 constraint modes to the same file. In its
+promotion gate it passed **18/18** matched one-way runs at 61.9 ms per decision
+and 6.76 seconds per task, **5/5** strict round trips at 121.5 ms and 9.22
+seconds, and **8/8** tasks in the frozen post-training constraint audit at
+83.3 ms and 8.71 seconds. It is therefore the current deployment recommendation
+for all implemented Flights tasks. These remain development/regression and
+frozen-audit results, not a sealed final evaluation.
+
 For a cleaner regression check, the repair route was removed. On the other five
 routes, r134 preserved r132's completion while reducing deployed decision and
 task latency:
@@ -139,7 +178,8 @@ task latency:
 A separate, previously unused immediately-visible-date route was run three
 times per policy in rotated order. r73 passed 3/3 in 4.97 seconds on average,
 r132 passed 1/3 in 8.04 seconds, and r134 passed 3/3 in 5.00 seconds. These are
-development/regression results; the final evaluation remains sealed.
+development/regression results. The final slices were later opened once with
+frozen r206 and are reported separately.
 
 An earlier milestone used an exact calendar controller to isolate the general
 browser policy; it produced 7/18 for r71, 16/18 for r73, and 18/18 for Jev.
@@ -159,6 +199,57 @@ the fully shared ablation and why its small pilot did not generalize.
 Prices are removed from date labels before scoring. Stable date candidates can
 therefore reuse cached embeddings across routes without replacing the learned
 calendar decision with a deterministic controller.
+
+### Extended result constraints
+
+The selected **r203** checkpoint preserves r202's general and constraint
+weights, then adds a compact conditional adapter for the pre-filter flight
+form. On the established six-route development set, released r196 completed
+0/6, r202 completed 5/6, r203 completed **6/6**, and Jev completed 6/6. On the
+five routes already completed by r202, r203 reduced weighted decision latency
+from 106.9 to 83.7 ms and mean end-to-end time from 9.34 to 7.76 seconds.
+
+Six additional development probes used new route/date combinations. r203
+passed **5/6 strictly** and configured the requested route, date, nonstop, and
+price settings on **6/6**. The remaining $450 Glasgow–Berlin run exposed no
+qualifying result cards, so it failed the strict visible-results check rather
+than choosing the wrong controls. The final split was still sealed at this
+model-selection stage and was later opened once with frozen r206.
+
+Maximum-price steps are derived from the live slider. If an exact requested
+amount is unavailable, CLM chooses the highest selectable value that does not
+exceed it (for example, $480 for a $500 request on a $30-step route). The v3
+curriculum includes same-control hard negatives, requested-option relations,
+and Reload recovery states. At runtime, the price candidate set is bounded to
+the live endpoints and the requested threshold's local neighborhood. This cut
+the typical price question from 31 to 7 candidates and reduced its cold-trace
+mean from 226.7 to 152.8 ms while leaving CLM responsible for the choice. See
+the [r203 report](docs/research/reports/google-flight-constraints-r203.md).
+
+r204 then added exact-airline selection and transferred without bag-specific
+training to Google's carry-on counter. r205 repaired the observed
+latest-departure error: r204 opened the right Times dialog but selected the
+adjacent hour on both fixed probes, while r205 passed those probes 2/2 and then
+2/2 on a warm repeat. The requested hours, 12 and 18, were excluded from both
+training and offline-test rows. It also retained 2/2 airline, 2/2 carry-on, and
+2/2 airline-plus-nonstop-plus-price checks. The constraint split was still
+sealed at this model-selection stage and was later opened once with frozen
+r206; see the
+[r204/r205 report](docs/research/reports/filter-generalization-r204.md).
+
+### Verified r203 constraint demonstrations
+
+![Porto to Geneva: nonstop only](docs/research/media/r203-porto-geneva-nonstop.jpg)
+
+**Porto → Geneva, nonstop only.** GPU-local r203 completed the learned flow in
+4.12 seconds of agent time. Raw recordings are retained outside Git.
+
+![Bristol to Amsterdam: price and nonstop](docs/research/media/r203-bristol-amsterdam-both.jpg)
+
+**Bristol → Amsterdam, nonstop and at most $500.** The live slider exposed $30
+steps, so CLM selected $480, the highest available value below the request,
+then selected nonstop. Agent time was 5.53 seconds. Raw recordings are retained
+outside Git.
 
 ### Verified r134 demonstrations
 
@@ -211,6 +302,87 @@ general browser reliability.
 
 See [Results at a glance](docs/research/RESULTS.md) for the full interpretation
 and links to the individual reports.
+
+### Google Hotels and Vacation Rentals
+
+The base Flights-retaining lodging checkpoint is
+`clm-flights-lodging-r194`. It completed two Hotels-only development probes
+(**14/14** locations total), completed two Vacation Rentals-only probes
+(**10/10** training-absent locations), retained **6/6** on a stricter rerun of
+the original mixed Hotels/Vacation Rentals development set, and passed a valid
+r166-style Flights smoke test. The sealed lodging evaluation set remains
+unopened at this historical r194 selection point.
+
+r194 adds a small conditional adapter for long-horizon lodging-calendar
+navigation. Stable exact-date candidates use a cacheable equality relation;
+CLM still selects the observed action, but this is structured preprocessing,
+not evidence that raw independent date embeddings learned arbitrary equality.
+The strict fourteen-route Hotels rerun averaged roughly 58–62 ms per decision.
+The fresh four-location rental probe averaged 57.2 ms
+client-side and 50.4 ms inside CLM; a warm six-location rental repeat averaged
+12.0 ms and 6.2 ms. The rental verifier checks the visibly selected tab rather
+than trusting Google's URL flag. See the
+[r194 report](docs/research/reports/google-lodging-transfer-r194.md) for
+evidence and verified 1× demos.
+
+A later systems-only pass aligned lodging recording with the Flights
+continuous screencast and stopped serializing calendar actions behind property
+card loading. The same r194 weights retained the checked routes: learned action
+execution took 2.17 seconds for Cape Town Hotels and 3.15 seconds for a
+nearby-date Savannah Vacation Rentals run; their verified 1× videos finish at
+3.88 and 5.56 seconds. Ambiguous hotel/resort suggestions remain slower because
+Google may redirect Vacation Rentals back to Hotels after selection.
+
+A further effect-based calendar settle waits for the visible finite date set
+rather than Google's whole mutation stream. On three cache-matched,
+long-horizon Hotels routes, it retained 3/3 completion while reducing mean
+agent time from 10.79 to 9.38 seconds and end-to-end time from 15.05 to 13.18
+seconds. The full warm six-route Hotels regression passed 6/6 at 7.78 seconds
+mean agent time. A representative final frame is retained in the lodging report;
+raw recordings remain outside Git.
+
+The `clm-flights-lodging-filters-r196` extension adds learned guest-rating and
+amenity selection while retaining r194 for plain lodging searches. After the
+original 12/18 negative gate, shared location/calendar/filter observation
+races were repaired and a new current-UI manifest was frozen. r196 reached
+**16/18 raw scheduled trials** (two zero-decision infrastructure failures),
+**18/18 valid policy trials** after replacing only those invalid slots, and
+**6/6** on the ordinary lodging regression. The matched r194 control passed
+5/6. Property type was excluded before the new gate because Google had removed
+or emptied that selector. See the
+[r196 report](docs/research/reports/google-lodging-filters-r196.md).
+
+The latest already-opened post-training audit covers ten explicit Hotels and
+Vacation Rentals tasks: four plain searches, a cross-year calendar, 1–3
+adults, and Spa, Free breakfast, Hot tub, Kitchen, and 4+ rating filters. With
+the checkpoint unchanged and generic stale-node/form-settling races repaired,
+r196 passed **10/10 strict**. This is development evidence rather than the
+later frozen evaluation. See the
+[task-by-task audit](docs/research/reports/google-lodging-r196-posttrain-audit-v2.md).
+
+The original six-task sealed evaluation was then opened once. r196 passed
+**5/6** overall: Hotels 3/3 and Vacation Rentals 2/3. A broader second manifest
+was frozen after generic autocomplete fixes were developed on different
+locations. Its development gate passed 6/6 and its fresh final split passed
+**11/12**: Hotels 6/6 and Vacation Rentals 5/6. The only final miss selected the
+search suggestion `baku azerbaijan continent` instead of the real geographic
+option; Google's anti-bot page then triggered the surface guard. See the
+[original sealed report](docs/research/reports/google-lodging-r196-sealed-evaluation.md)
+and [broader generalization report](docs/research/reports/google-lodging-r196-generalization-v2.md).
+After the score was frozen, the candidate classifier was tightened generically;
+an explicitly post-evaluation Baku rerun and two fresh, training-absent rental
+probes passed. The sealed score remains 11/12.
+
+A new post-fix manifest was then frozen before opening. On twelve entirely new
+locations, r196 configured the requested surface, location, exact dates,
+adults, and filters on **12/12** and passed strict visible-results verification
+on **11/12** (Hotels 6/6, Vacation Rentals 5/6). The sole strict miss had the
+correct Dushanbe configuration; audit later found `Dushanbe · 1 result`, which
+the plural-only verifier rejected. After correcting that generic regex, the
+unchanged checkpoint passed the complete live regression **12/12 strict**. See the
+[post-fix lodging evaluation](docs/research/reports/google-lodging-r196-generalization-v3.md).
+For current lodging development, use **r196 for both plain and filtered
+searches**; retain r194 as the simpler frozen ablation.
 
 ## How the browser policy works
 
@@ -275,23 +447,26 @@ uv run ruff check .
 
 The offline test suite does not call paid APIs.
 
-For a one-way search, start a browser and use r134:
+For a one-way search, start a browser and use the unified r206 endpoint:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
-  --clm-url http://127.0.0.1:8103 \
-  --unified-flight-model clm-browser-unified-r134 \
-  --preemptive-calendar \
+  --clm-url http://127.0.0.1:8131 \
+  --unified-flight-model clm-flights-unified-r206 \
   --exact-task-text-helper \
+  --goal-conditioned-trip-type \
+  --autocomplete-match-status \
+  --autocomplete-match-mode \
+  --results-evidence-gate \
   --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/clm-r134-zurich-london
+  --output artifacts/manual/clm-r206-zurich-london
 ```
 
-For a round trip, use `experiments.browser_eval.manual_roundtrip` with the r166
-endpoint (`8119`), alias `clm-browser-triptype-r166`,
+For a round trip, use `experiments.browser_eval.manual_roundtrip` with the same
+r206 endpoint (`8131`) and alias,
 `--goal-conditioned-trip-type`, and `--autocomplete-match-mode`. Full commands
 for both paths are in the [reproduction guide](docs/research/REPRODUCE.md).
 

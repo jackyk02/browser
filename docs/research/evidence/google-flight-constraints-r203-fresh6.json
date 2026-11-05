@@ -1,0 +1,163 @@
+{
+  "checkpoint": "clm-flights-constraints-r203",
+  "split": "dev",
+  "trials": 6,
+  "successes": 5,
+  "task_success_rate": 0.8333333333333334,
+  "results": [
+    {
+      "task_id": "constraint-probe-manchester-brussels-nonstop",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true,
+        "nonstop_filter_active": true,
+        "visible_results_nonstop": true
+      },
+      "metrics": {
+        "decision_count": 25,
+        "action_count": 21,
+        "mean_decision_latency_ms": 64.72,
+        "median_decision_latency_ms": 47,
+        "mean_server_latency_ms": 61.16,
+        "agent_elapsed_ms": 7296,
+        "end_to_end_ms": 9011
+      },
+      "error": null
+    },
+    {
+      "task_id": "constraint-probe-edinburgh-barcelona-price",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true,
+        "price_filter_active": true,
+        "visible_results_within_price": true
+      },
+      "metrics": {
+        "decision_count": 22,
+        "action_count": 19,
+        "mean_decision_latency_ms": 81.68181818181819,
+        "median_decision_latency_ms": 45.0,
+        "mean_server_latency_ms": 78.2090909090909,
+        "agent_elapsed_ms": 7608,
+        "end_to_end_ms": 9346
+      },
+      "error": null
+    },
+    {
+      "task_id": "constraint-probe-seville-paris-both",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true,
+        "nonstop_filter_active": true,
+        "visible_results_nonstop": true,
+        "price_filter_active": true,
+        "visible_results_within_price": true
+      },
+      "metrics": {
+        "decision_count": 32,
+        "action_count": 26,
+        "mean_decision_latency_ms": 71.375,
+        "median_decision_latency_ms": 47.0,
+        "mean_server_latency_ms": 68.265625,
+        "agent_elapsed_ms": 10479,
+        "end_to_end_ms": 11967
+      },
+      "error": null
+    },
+    {
+      "task_id": "constraint-probe-hamburg-vienna-nonstop",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true,
+        "nonstop_filter_active": true,
+        "visible_results_nonstop": true
+      },
+      "metrics": {
+        "decision_count": 25,
+        "action_count": 22,
+        "mean_decision_latency_ms": 56.28,
+        "median_decision_latency_ms": 42,
+        "mean_server_latency_ms": 53.104,
+        "agent_elapsed_ms": 8443,
+        "end_to_end_ms": 10083
+      },
+      "error": null
+    },
+    {
+      "task_id": "constraint-probe-budapest-copenhagen-price",
+      "success": true,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": true,
+        "price_filter_active": true,
+        "visible_results_within_price": true
+      },
+      "metrics": {
+        "decision_count": 27,
+        "action_count": 23,
+        "mean_decision_latency_ms": 69.55555555555556,
+        "median_decision_latency_ms": 43,
+        "mean_server_latency_ms": 65.52592592592593,
+        "agent_elapsed_ms": 9181,
+        "end_to_end_ms": 10735
+      },
+      "error": null
+    },
+    {
+      "task_id": "constraint-probe-glasgow-berlin-both",
+      "success": false,
+      "checks": {
+        "search_page": true,
+        "one_way": true,
+        "origin": true,
+        "destination": true,
+        "date": true,
+        "year": true,
+        "results": false,
+        "nonstop_filter_active": true,
+        "visible_results_nonstop": false,
+        "price_filter_active": true,
+        "visible_results_within_price": false
+      },
+      "metrics": {
+        "decision_count": 32,
+        "action_count": 26,
+        "mean_decision_latency_ms": 70.6875,
+        "median_decision_latency_ms": 46.0,
+        "mean_server_latency_ms": 67.559375,
+        "agent_elapsed_ms": 16040,
+        "end_to_end_ms": 23615
+      },
+      "error": null
+    }
+  ]
+}

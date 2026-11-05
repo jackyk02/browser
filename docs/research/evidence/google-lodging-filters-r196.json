@@ -1,0 +1,36 @@
+{
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "checkpoint_sha256": "45be7f3ec5ba90d4b5192c3d87b7208f5cd12bb3ae798e95131c38f56320787d",
+  "split": "held-out filter probe; sealed lodging evaluation unopened",
+  "protocol": "Six fresh-browser Hotels/Vacation Rentals tasks covering guest rating, amenity, and property type. Filter target values were excluded as requested labels from the synthetic training set. CLM chose every scored action; the existing exact-location text helper remained an experiment control.",
+  "first_pass": {
+    "trials": 6,
+    "successes": 5,
+    "task_success_rate": 0.8333333333333334,
+    "successful_decisions": 76,
+    "successful_actions": 68,
+    "weighted_client_decision_ms": 33.9078947368421,
+    "weighted_server_decision_ms": 31.373684210526317,
+    "mean_successful_agent_seconds": 5.74,
+    "mean_successful_end_to_end_seconds": 10.1054,
+    "failure": "The Cape Town Hotels 4+ task clicked the correct check-in date, then Google's transient calendar state exposed only WAIT until the 30-action budget. No filter action had yet been attempted."
+  },
+  "retry": {
+    "task_id": "filter-hotels-cape-town-rating-2026-11-18",
+    "success": true,
+    "decisions": 8,
+    "actions": 7,
+    "mean_client_decision_ms": 14.375,
+    "mean_server_decision_ms": 10.7375,
+    "agent_seconds": 2.826,
+    "end_to_end_seconds": 8.321
+  },
+  "results": [
+    {"task_id": "filter-hotels-cape-town-rating-2026-11-18", "filter": "guest rating 4+", "first_pass": false, "retry": true},
+    {"task_id": "filter-hotels-cape-town-pool-2026-11-18", "filter": "amenity Pool", "first_pass": true},
+    {"task_id": "filter-hotels-cape-town-hostel-2026-11-18", "filter": "property type Hostel", "first_pass": true},
+    {"task_id": "filter-rentals-savannah-rating-2026-11-10", "filter": "guest rating 4+", "first_pass": true},
+    {"task_id": "filter-rentals-savannah-pool-2026-11-10", "filter": "amenity Pool", "first_pass": true},
+    {"task_id": "filter-rentals-savannah-type-2026-11-10", "filter": "property type Apartment", "first_pass": true}
+  ]
+}

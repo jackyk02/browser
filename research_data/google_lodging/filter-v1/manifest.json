@@ -1,0 +1,11 @@
+{
+  "policy": "Synthetic requested-option relations with same-category hard negatives; live probe values 4+, Pool, Apartment, and Hostel are excluded as requested training labels.",
+  "question_id": "lodging_filter",
+  "train_unique_rows": 192,
+  "train_rows": 1152,
+  "test_rows": 192,
+  "train_copies": 6,
+  "train_sha256": "8f2b74cc53eb6545c3e8cb2348d0dee9dce75942488a4f341dcea8502274d6c9",
+  "test_sha256": "acfbae85d94ad79e86bddac1e30ce6dc8826d5ba17d6287679e4450b2afef2fb",
+  "eval_split_opened": false
+}

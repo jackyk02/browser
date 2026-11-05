@@ -1,0 +1,80 @@
+{
+ "best_epoch": 13,
+ "selection_split": "test",
+ "selection_metric": "row_exact",
+ "selection_score": 0.7291666666666666,
+ "val": {
+  "acc": 0.7346938775510204,
+  "soft_ce": 0.8516708058970315,
+  "row_exact": 0.7346938775510204,
+  "task_exact": 0.25,
+  "per_question": {
+   "lodging_action": 0.7347
+  }
+ },
+ "test": {
+  "acc": 0.7291666666666666,
+  "soft_ce": 1.1035048230393538,
+  "row_exact": 0.7291666666666666,
+  "task_exact": 0.0,
+  "per_question": {
+   "lodging_action": 0.7292
+  }
+ },
+ "init_test": {
+  "acc": 0.4583333333333333,
+  "soft_ce": 2.6704933280949867,
+  "row_exact": 0.4583333333333333,
+  "task_exact": 0.0,
+  "per_question": {
+   "lodging_action": 0.4583
+  }
+ },
+ "majority_val": 0.25510204081632654,
+ "majority_test": 0.22916666666666666,
+ "train_questions": 878,
+ "minutes": 1.09,
+ "args": {
+  "task": "choice",
+  "out_dir": "runs/google-lodging-action-target-r180",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "data/google-lodging-action-mode-v1-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "runs/google-lodging-action-target-r180/embeddings",
+  "init_ckpt": "runs/google-flights-lodging-r173-initial-composed/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 20,
+  "batch": 64,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 8,
+  "seed": 180,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "preserve_questions": "",
+  "preserve_weight": 0.0,
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "test",
+  "choice_select_metric": "row_exact"
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "policy": "verified trajectories only; three canonical learned calendar stages per task",
+  "question_id": "lodging_calendar_stage",
+  "train_tasks": 8,
+  "dev_tasks": 6,
+  "train_rows": 768,
+  "dev_rows": 18,
+  "train_copies": 32,
+  "train_sha256": "19ffd34666783b31228bd816dcf01fa7ab55786a3fe9603b7527fa6626c1f84b",
+  "dev_sha256": "021ea973d50874fd26da2c063f147727864fbd6066e7ec72448f6afdc4fa35ba",
+  "eval_split_opened": false
+}

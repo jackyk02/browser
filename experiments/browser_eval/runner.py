@@ -396,9 +396,14 @@ def model_config(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=("jev", "clm", "openai-decisions"), required=True)
+    parser.add_argument(
+        "--model",
+        choices=("jev", "clm", "qwen", "openai-decisions"),
+        required=True,
+    )
     parser.add_argument("--split", choices=("train", "dev", "eval", "final_eval"), default="dev")
     parser.add_argument("--task-id", action="append")
+    parser.add_argument("--tasks-path", type=Path, default=TASKS_PATH)
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--max-seconds", type=float)
     parser.add_argument("--max-actions", type=int)
@@ -426,6 +431,11 @@ def main():
         help="Use the normalized Flights state representation with a joint CLM policy",
     )
     parser.add_argument(
+        "--results-evidence-gate",
+        action="store_true",
+        help="Keep DONE invalid on a submitted Flights page until result cards are visible",
+    )
+    parser.add_argument(
         "--goal-conditioned-trip-type",
         action="store_true",
         help="Bind the goal to candidates on ticket-type states for a matched policy",
@@ -447,6 +457,11 @@ def main():
     )
     parser.add_argument("--openai-url", default="https://api.openai.com/v1/decisions")
     parser.add_argument("--openai-model", default="gpt-6-luna")
+    parser.add_argument("--qwen-url", default="http://127.0.0.1:8000/v1")
+    parser.add_argument("--qwen-model", default="qwen3-8b-generate")
+    parser.add_argument("--qwen-api-key-env", default="QWEN_API_KEY")
+    parser.add_argument("--qwen-reasoning-effort", default="medium")
+    parser.add_argument("--qwen-max-tokens", type=int, default=192)
     parser.add_argument(
         "--clm-calendar-model",
         help="Optional compact date specialist; the general CLM still handles all other decisions",
@@ -458,6 +473,14 @@ def main():
     parser.add_argument(
         "--clm-calendar-multitask-model",
         help="Optional one-checkpoint calendar policy for stage and exact-date questions",
+    )
+    parser.add_argument(
+        "--abstract-calendar-stage-state",
+        action="store_true",
+        help=(
+            "Use the learned calendar checkpoint's compact before/visible/after "
+            "request format; requires a checkpoint trained on that format"
+        ),
     )
     parser.add_argument(
         "--clm-form-stage-model",
@@ -523,20 +546,40 @@ def main():
         parser.error("final_eval is sealed; pass --allow-final-eval only after the fine-tuning recipe is locked")
     load_env(args.env_file)
     prompts = json.loads(args.prompt_file.read_text()) if args.prompt_file else DEFAULT_PROMPTS
-    tasks = [task for task in load_tasks() if task["split"] == args.split]
+    tasks = [task for task in load_tasks(args.tasks_path) if task["split"] == args.split]
     if args.task_id:
         tasks = [task for task in tasks if task["id"] in set(args.task_id)]
     if not tasks:
         parser.error("no matching tasks")
-    config = model_config(
-        args.model,
-        args.clm_url,
-        args.clm_model,
-        args.openai_url,
-        args.openai_model,
-    )
+    qwen_config = None
+    if args.model == "qwen":
+        from .qwen_teacher import QwenTeacherConfig
+
+        qwen_config = QwenTeacherConfig(
+            endpoint=args.qwen_url,
+            model=args.qwen_model,
+            api_key=os.getenv(args.qwen_api_key_env, ""),
+            reasoning_effort=args.qwen_reasoning_effort,
+            max_tokens=args.qwen_max_tokens,
+        )
+        config = ModelConfig(
+            name=args.qwen_model,
+            endpoint=args.qwen_url.rstrip("/") + "/chat/completions",
+        )
+    else:
+        config = model_config(
+            args.model,
+            args.clm_url,
+            args.clm_model,
+            args.openai_url,
+            args.openai_model,
+        )
     chooser_override = None
-    if args.model == "openai-decisions":
+    if qwen_config is not None:
+        from .qwen_teacher import make_qwen_chooser
+
+        chooser_override = make_qwen_chooser(qwen_config, prompts)
+    elif args.model == "openai-decisions":
         from .openai_decisions import make_openai_decisions_chooser
 
         chooser_override = make_openai_decisions_chooser(config, prompts)
@@ -560,6 +603,7 @@ def main():
             trip_type_context_all_form=args.trip_type_context_all_form,
             autocomplete_match_status=args.autocomplete_match_status,
             autocomplete_match_mode=args.autocomplete_match_mode,
+            results_evidence_gate=args.results_evidence_gate,
         )
     if args.clm_form_stage_model:
         if args.model != "clm":
@@ -585,6 +629,7 @@ def main():
             args.clm_calendar_multitask_model,
             prompts,
             base_choose=chooser_override or make_chooser(config, prompts),
+            abstract_calendar_stage_state=args.abstract_calendar_stage_state,
         )
     elif args.clm_calendar_stage_model:
         if args.model != "clm" or not args.clm_calendar_model:

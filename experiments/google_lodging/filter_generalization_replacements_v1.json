@@ -1,0 +1,57 @@
+{
+  "description": "Predeclared replacements for the five invalid or non-canonical slots in filter_generalization_tasks_v1. Each replacement keeps the original surface, location, dates, and guest count while requesting an option observed in the corresponding current Google filter sheet.",
+  "frozen_at": "2026-11-02",
+  "selection_policy": "Breakfast is replaced by Google's canonical Free breakfast label. The four options absent from their surface are replaced using current-UI controls fixed from the failed traces before these replacement tasks were run. No successful v1 task is repeated here.",
+  "tasks": [
+    {
+      "id": "filtergen1r-hotels-granada-free-breakfast-2027-02-17",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Granada, Spain",
+      "check_in": "2027-02-17",
+      "check_out": "2027-02-20",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Free breakfast"}]
+    },
+    {
+      "id": "filtergen1r-hotels-turin-indoor-pool-2027-04-14",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Turin, Italy",
+      "check_in": "2027-04-14",
+      "check_out": "2027-04-17",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Indoor pool"}]
+    },
+    {
+      "id": "filtergen1r-rentals-charleston-hot-tub-2026-12-09",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Charleston, South Carolina",
+      "check_in": "2026-12-09",
+      "check_out": "2026-12-12",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Hot tub"}]
+    },
+    {
+      "id": "filtergen1r-rentals-palm-springs-patio-2027-01-20",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Palm Springs, California",
+      "check_in": "2027-01-20",
+      "check_out": "2027-01-23",
+      "adults": 1,
+      "filters": [{"kind": "amenity", "value": "Patio or deck"}]
+    },
+    {
+      "id": "filtergen1r-rentals-santorini-outdoor-grill-2027-02-24",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Santorini, Greece",
+      "check_in": "2027-02-24",
+      "check_out": "2027-02-27",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Outdoor grill"}]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Unseen Hotels-only generalization and cache probes; excluded from training and the sealed evaluation split.",
+  "tasks": [
+    {"id":"probe-hotels-cape-town-2026-11-18","split":"probe","surface":"hotels","location":"Cape Town, South Africa","check_in":"2026-11-18","check_out":"2026-11-21","adults":2},
+    {"id":"probe-hotels-buenos-aires-2026-12-09","split":"probe","surface":"hotels","location":"Buenos Aires, Argentina","check_in":"2026-12-09","check_out":"2026-12-13","adults":1},
+    {"id":"probe-hotels-seoul-2027-01-13","split":"probe","surface":"hotels","location":"Seoul, South Korea","check_in":"2027-01-13","check_out":"2027-01-16","adults":3},
+    {"id":"probe-hotels-oaxaca-2027-02-17","split":"probe","surface":"hotels","location":"Oaxaca, Mexico","check_in":"2027-02-17","check_out":"2027-02-21","adults":2},
+    {"id":"probe-hotels-auckland-2027-03-22","split":"probe","surface":"hotels","location":"Auckland, New Zealand","check_in":"2027-03-22","check_out":"2027-03-25","adults":1},
+    {"id":"probe-hotels-ljubljana-2027-04-14","split":"probe","surface":"hotels","location":"Ljubljana, Slovenia","check_in":"2027-04-14","check_out":"2027-04-18","adults":3}
+  ]
+}

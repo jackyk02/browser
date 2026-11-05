@@ -1,0 +1,30 @@
+{
+  "policy": "verified successful trajectories only; calendar-grid rows excluded; at most one WAIT per task",
+  "splits": {
+    "train": {
+      "tasks": 8,
+      "rows": 69,
+      "operation_counts": {
+        "CLICK": 45,
+        "DONE": 8,
+        "TYPE_TEXT": 8,
+        "WAIT": 8
+      }
+    },
+    "dev": {
+      "tasks": 6,
+      "rows": 54,
+      "operation_counts": {
+        "CLICK": 36,
+        "DONE": 6,
+        "TYPE_TEXT": 6,
+        "WAIT": 6
+      }
+    }
+  },
+  "sha256": {
+    "train": "7efb9da6490256f1175b9a02123a45e67d3f64f8891abb1536fc87b2402d944f",
+    "dev": "3770840abc3ba477a1345e8eea28cae6f1078779458b20d3b7f026143dc7be49"
+  },
+  "eval_split_opened": false
+}

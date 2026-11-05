@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "description": "Frozen evaluation of learned long-horizon calendar navigation. Development routes may be used for integration checks; evaluation routes remain sealed until the selected recipe is fixed. Dates were audited against Google's live selectable horizon before opening the evaluation split.",
+  "frozen_at": "2026-11-03",
+  "tasks": [
+    {"id":"calendar-horizon-dev-aberdeen-marseille","split":"dev","kind":"google_flights","origin":"Aberdeen","destination":"Marseille","date":"2027-08-31"},
+    {"id":"calendar-horizon-dev-bilbao-helsinki","split":"dev","kind":"google_flights","origin":"Bilbao","destination":"Helsinki","date":"2027-09-07"},
+    {"id":"calendar-horizon-dev-bologna-hamburg","split":"dev","kind":"google_flights","origin":"Bologna","destination":"Hamburg","date":"2027-09-14"},
+    {"id":"calendar-horizon-dev-bordeaux-krakow","split":"dev","kind":"google_flights","origin":"Bordeaux","destination":"Krakow","date":"2027-09-21"},
+    {"id":"calendar-horizon-dev-cardiff-turin","split":"dev","kind":"google_flights","origin":"Cardiff","destination":"Turin","date":"2027-09-28"},
+    {"id":"calendar-horizon-dev-cologne-zagreb","split":"dev","kind":"google_flights","origin":"Cologne","destination":"Zagreb","date":"2027-09-27"},
+
+    {"id":"calendar-horizon-eval-edinburgh-lyon","split":"eval","kind":"google_flights","origin":"Edinburgh","destination":"Lyon","date":"2027-08-28"},
+    {"id":"calendar-horizon-eval-florence-brussels","split":"eval","kind":"google_flights","origin":"Florence","destination":"Brussels","date":"2027-09-04"},
+    {"id":"calendar-horizon-eval-genoa-copenhagen","split":"eval","kind":"google_flights","origin":"Genoa","destination":"Copenhagen","date":"2027-09-11"},
+    {"id":"calendar-horizon-eval-innsbruck-barcelona","split":"eval","kind":"google_flights","origin":"Innsbruck","destination":"Barcelona","date":"2027-09-18"},
+    {"id":"calendar-horizon-eval-leeds-porto","split":"eval","kind":"google_flights","origin":"Leeds","destination":"Porto","date":"2027-09-25"},
+    {"id":"calendar-horizon-eval-luxembourg-valencia","split":"eval","kind":"google_flights","origin":"Luxembourg","destination":"Valencia","date":"2027-09-27"}
+  ]
+}

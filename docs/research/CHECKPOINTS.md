@@ -4,17 +4,28 @@ Model weights are not committed to this repository. They were trained and served
 from the CLM runtime on the GPU host. The aliases below are the names expected by
 the experiment runners.
 
-Use `clm-browser-unified-r134` for one-way searches. Use
-`clm-browser-triptype-r166` for round trips or evaluations that mix both ticket
-types. “Single checkpoint” means one saved and served model artifact;
+Use `clm-flights-unified-r206` for current one-way, round-trip, and implemented
+constraint evaluations. Use r212 for the long-horizon one-way calendar
+experiment. Keep r134, r166, and r205 as frozen references.
+“Single checkpoint” means one saved and served model artifact;
 conditional adapters inside that artifact are small learned scoring updates,
 not separately served LLMs.
 
 | Alias | Role | Status |
 | --- | --- | --- |
+| `clm-flights-unified-r212` | r206 with exact replacement of only the learned calendar mode | **Experimental long-horizon candidate**: 6/6 correct route/date and 5/6 strict on a fresh sealed set 298–328 days ahead; broad mixed-ticket and constraint regression still pending |
+| `clm-calendar-horizon-r211` | Route-independent long-horizon calendar mode used by r212 | Component checkpoint: 100% task-disjoint `calendar_stage` accuracy and 94.38% exact-date accuracy; not a standalone browser policy |
+| `clm-flights-unified-r206` | Selected unified Flights checkpoint: r166 ordinary base plus exactly rebased r205 constraint modes | **Current recommendation**: 18/18 matched one-way, 5/5 strict round trip, and 8/8 promotion constraint audit; after generic results-settling and price-slider commit repairs, 18/18 strict on the balanced regression suite |
+| `clm-flights-constraints-r205` | r204 plus latest-departure boundary adapter update | Experimental single-checkpoint coverage candidate: 15/18 ordinary one-way, 5/5 strict round trip, and 7/8 frozen constraint audit; decision speed was comparable to r166, but ordinary one-way recovery is not yet reliable enough to replace r166 |
+| `clm-flights-constraints-r204` | r203 plus exact-airline `flight_constraint_v2` adapter | Frozen extended-constraint reference: retained 6/6 on the original nonstop/price development set, 4/4 exact-airline trials, 2/2 airline+nonstop+price combinations, and 2/2 carry-on transfer probes |
+| `clm-flights-constraints-r203` | r202 plus compact Flights form-stage adapter | Frozen constraint development reference: 6/6 established development routes; 5/6 strict and 6/6 correct configuration on six fresh probes |
+| `clm-flights-constraints-r202` | r196 plus nonstop/maximum-price constraint adapter | Constraint-policy predecessor: 5/6 strict live development, 5/5 after reaching result filters, and 100% on the 528-row threshold-disjoint offline test |
+| `clm-flights-lodging-filters-r196` | r194 lodging policy plus guest-rating/amenity filter adapter | **Current lodging recommendation**: 12/12 strict on the full post-diagnosis Hotels/Vacation Rentals regression; the original frozen pass remains 11/12 because its singular-result verifier false negative is preserved historically |
+| `clm-flights-lodging-r194` | Flights-retaining Google Hotels/Vacation Rentals policy | Frozen no-filter reference; 14/14 across two unseen-Hotels probes, 10/10 across two training-absent Vacation Rentals probes under visible-tab verification, retained 6/6 strict mixed development, and passed a Flights smoke test |
+| `clm-flights-lodging-r189` | Flights-retaining lodging predecessor | First 6/6 mixed Hotels/Rentals checkpoint; long-horizon navigation failures motivated r194 |
 | `clm-raw` | Released CLM baseline | Baseline only; often chose `BLOCKED` immediately on Flights |
-| `clm-browser-unified-r134` | Final one-way Google Flights policy | Selected for one-way searches; 18/18 on its original six-route development regression, with lower decision latency than r166 in the later matched one-way rerun |
-| `clm-browser-triptype-r166` | Mixed one-way/round-trip Google Flights policy with autocomplete repair | Current recommendation when both ticket types are required; 18/18 on the current matched one-way rerun, 5/5 new one-way routes, and 4/5 strict round trips with 5/5 correct submitted queries |
+| `clm-browser-unified-r134` | Final dedicated one-way Google Flights reference | Frozen reference; 18/18 on its original six-route development regression, with lower decision latency than r166 in the later matched one-way rerun |
+| `clm-browser-triptype-r166` | Mixed one-way/round-trip Google Flights reference with autocomplete repair | Supplies r206's ordinary base; 18/18 on the matched one-way rerun, 5/5 new one-way routes, and 4/5 strict round trips with 5/5 correct submitted queries |
 | `clm-browser-triptype-r160` | Mixed one-way/round-trip Google Flights policy | Predecessor to r166; one checkpoint file with the learned calendar mode; its remaining autocomplete failures motivated r166 |
 | `clm-browser-roundtrip-r138` | Experimental round-trip Google Flights policy | Historical split-deployment experiment: 6/6 matched pilot and 7/8 first-pass ordinary routes when initialized to One way; superseded by the mixed-ticket line |
 | `clm-browser-unified-r132` | Complete Google Flights policy | Predecessor; 17/18 on the fresh learned-calendar promotion set |
@@ -28,6 +39,16 @@ not separately served LLMs.
 
 Frozen SHA-256 hashes for the selected heads:
 
+- Unified Flights r212 experimental candidate: `2d5baba74020c52fe4e4504ada54ec223b85aaee555379e3f53b8ead1acdb157`
+- Long-horizon calendar r211 component: `46977ac5ecaaab0fb721a77b06aef88efc7f25a7c839de6d90d76236a8d4521b`
+- Unified Flights r206: `711069dec6a16d915e610b9f32257c7a34bc97b1964f1f3542824be5cf1e7be7`
+- Flights constraints r205 experimental extension: `d5c3611d6f905664306b90bf0f3151a1f21339fe7fb499c5cd971a9407c0493c`
+- Flights constraints r204 experimental extension: `d92ade0a2aae8d900f41ee911d34a376aff7ea12615873f23f337be03892ba13`
+- Flights constraints r203: `08ff8d6dc301798fcbf47b8906a44876d56e4b5042913e629f19a2719a506ea8`
+- Flights constraints r202 predecessor: `b0cc7ea9bcdc983284ea22eccd1f529f3acd4d27fc549144cd245645eb23bf5f`
+- lodging filters r196: `45be7f3ec5ba90d4b5192c3d87b7208f5cd12bb3ae798e95131c38f56320787d`
+- lodging r194: `e5150b6232a8bb0a81be8aa44da6924d0b11f74a5518893159784ce08563f358`
+- lodging r189: `a7bee3fac32a314ec2f21dad40f74fbae5a1d6a24f9a173d31a79cf99f9e4fc0`
 - mixed-ticket r166: `cb217bf036177e91e0e76e7ebc6b23ca3c2988b961d3df40e175f662b3a9fbf7`
 - mixed-ticket r160: `3ad46e1a2ca1c46833a5efe83f922952af5f70c90ead1fd4f1b413f8451fb80e`
 - r134: `4aa1e1a78f20a673aba87c6b2592563f7c8a1650582397f0adec30836cf57ae4`

@@ -1,0 +1,107 @@
+{
+  "protocol": {
+    "name": "lodging-posttrain-audit-v1",
+    "frozen_before_execution": true,
+    "ordinary_checkpoint": "clm-flights-lodging-r194",
+    "filtered_checkpoint": "clm-flights-lodging-filters-r196",
+    "notes": "New locations and date tuples. Run each task once with its predeclared checkpoint and report the raw result; do not tune or retry. The sealed lodging evaluation split remains unopened."
+  },
+  "tasks": [
+    {
+      "id": "audit-v1-hotels-riga",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Riga, Latvia",
+      "check_in": "2026-12-29",
+      "check_out": "2027-01-02",
+      "adults": 2
+    },
+    {
+      "id": "audit-v1-hotels-hanoi",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Hanoi, Vietnam",
+      "check_in": "2027-01-11",
+      "check_out": "2027-01-15",
+      "adults": 1
+    },
+    {
+      "id": "audit-v1-rentals-santa-fe",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Santa Fe, New Mexico",
+      "check_in": "2027-01-18",
+      "check_out": "2027-01-22",
+      "adults": 2
+    },
+    {
+      "id": "audit-v1-rentals-split",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Split, Croatia",
+      "check_in": "2027-02-01",
+      "check_out": "2027-02-05",
+      "adults": 3
+    },
+    {
+      "id": "audit-v1-hotels-porto-spa",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Porto, Portugal",
+      "check_in": "2027-02-08",
+      "check_out": "2027-02-12",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Spa"}]
+    },
+    {
+      "id": "audit-v1-hotels-lima-breakfast",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Lima, Peru",
+      "check_in": "2027-02-15",
+      "check_out": "2027-02-19",
+      "adults": 1,
+      "filters": [{"kind": "amenity", "value": "Free breakfast"}]
+    },
+    {
+      "id": "audit-v1-hotels-cordoba-rating",
+      "split": "probe",
+      "surface": "hotels",
+      "location": "Córdoba, Argentina",
+      "check_in": "2027-02-22",
+      "check_out": "2027-02-26",
+      "adults": 2,
+      "filters": [{"kind": "guest_rating", "value": "4+"}]
+    },
+    {
+      "id": "audit-v1-rentals-lake-tahoe-hot-tub",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Lake Tahoe, California",
+      "check_in": "2027-03-01",
+      "check_out": "2027-03-05",
+      "adults": 2,
+      "filters": [{"kind": "amenity", "value": "Hot tub"}]
+    },
+    {
+      "id": "audit-v1-rentals-koh-samui-kitchen",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Koh Samui, Thailand",
+      "check_in": "2027-03-08",
+      "check_out": "2027-03-12",
+      "adults": 3,
+      "filters": [{"kind": "amenity", "value": "Kitchen"}]
+    },
+    {
+      "id": "audit-v1-rentals-punta-cana-rating",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Punta Cana, Dominican Republic",
+      "check_in": "2027-03-15",
+      "check_out": "2027-03-19",
+      "adults": 1,
+      "filters": [{"kind": "guest_rating", "value": "4+"}]
+    }
+  ]
+}

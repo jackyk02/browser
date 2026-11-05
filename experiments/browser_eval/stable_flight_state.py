@@ -319,6 +319,30 @@ def _flight_results_status(page: dict) -> str | None:
     return "visible" if RESULTS_READY.search(str(page.get("text", ""))) else "not yet visible"
 
 
+def gate_search_completion_on_visible_results(body: dict) -> dict:
+    """Mask terminal/form actions until a submitted search exposes results.
+
+    DONE is not semantically valid while the verifier-aligned result signal is
+    absent. On that transient page, preserve only WAIT and an observed Reload
+    control. The model still decides between the executable recovery actions;
+    this adapter never claims success or fabricates result evidence.
+    """
+    result = copy.deepcopy(body)
+    page = result.get("state", {}).get("page", {})
+    if _flight_results_status(page) != "not yet visible":
+        return result
+    question = result.get("questions", {}).get("action", {})
+    criteria = question.get("criteria", {})
+    gated = {
+        label: candidate
+        for label, candidate in criteria.items()
+        if label == "WAIT" or "reload" in _fold(candidate)
+    }
+    if "WAIT" in gated:
+        question["criteria"] = gated
+    return result
+
+
 def normalize_joint_body(
     body: dict,
     required_labels: set[str] | None = None,
@@ -521,6 +545,7 @@ def make_stable_joint_action_chooser(
     goal_conditioned_sort: bool = False,
     autocomplete_match_status: bool = False,
     autocomplete_match_mode: bool = False,
+    results_evidence_gate: bool = False,
 ):
     """Create the r63-style joint chooser over normalized live requests."""
     import time
@@ -533,6 +558,8 @@ def make_stable_joint_action_chooser(
         body, actions = joint_request(base, config.name)
         record_body = normalize_joint_body(body, retain_indices=True)
         body = normalize_joint_body(body)
+        if results_evidence_gate:
+            body = gate_search_completion_on_visible_results(body)
         if autocomplete_match_status or autocomplete_match_mode:
             body = annotate_autocomplete_match_body(
                 body,
@@ -619,6 +646,7 @@ def make_stable_joint_action_chooser(
             "stable_flight_state": True,
             "goal_conditioned_trip_type": goal_conditioned_trip_type,
             "goal_conditioned_sort": goal_conditioned_sort,
+            "results_evidence_gate": results_evidence_gate,
         }
 
     return choose

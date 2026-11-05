@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {"id":"constraint-dev-porto-geneva-nonstop","split":"dev","kind":"google_flights_constraint","origin":"Porto","destination":"Geneva","date":"2026-12-08","constraints":{"nonstop":true}},
+    {"id":"constraint-dev-valencia-rome-price","split":"dev","kind":"google_flights_constraint","origin":"Valencia","destination":"Rome","date":"2026-12-15","constraints":{"max_price_usd":500}},
+    {"id":"constraint-dev-bristol-amsterdam-both","split":"dev","kind":"google_flights_constraint","origin":"Bristol","destination":"Amsterdam","date":"2027-01-12","constraints":{"nonstop":true,"max_price_usd":500}},
+    {"id":"constraint-dev-lyon-madrid-nonstop","split":"dev","kind":"google_flights_constraint","origin":"Lyon","destination":"Madrid","date":"2027-01-19","constraints":{"nonstop":true}},
+    {"id":"constraint-dev-copenhagen-prague-price","split":"dev","kind":"google_flights_constraint","origin":"Copenhagen","destination":"Prague","date":"2027-02-09","constraints":{"max_price_usd":600}},
+    {"id":"constraint-dev-warsaw-stockholm-both","split":"dev","kind":"google_flights_constraint","origin":"Warsaw","destination":"Stockholm","date":"2027-02-16","constraints":{"nonstop":true,"max_price_usd":600}},
+    {"id":"constraint-eval-toulouse-lisbon-nonstop","split":"eval","kind":"google_flights_constraint","origin":"Toulouse","destination":"Lisbon","date":"2027-03-09","constraints":{"nonstop":true}},
+    {"id":"constraint-eval-bilbao-milan-price","split":"eval","kind":"google_flights_constraint","origin":"Bilbao","destination":"Milan","date":"2027-03-16","constraints":{"max_price_usd":400}},
+    {"id":"constraint-eval-marseille-athens-both","split":"eval","kind":"google_flights_constraint","origin":"Marseille","destination":"Athens","date":"2027-04-13","constraints":{"nonstop":true,"max_price_usd":700}},
+    {"id":"constraint-eval-naples-zurich-nonstop","split":"eval","kind":"google_flights_constraint","origin":"Naples","destination":"Zurich","date":"2027-04-20","constraints":{"nonstop":true}},
+    {"id":"constraint-eval-venice-berlin-price","split":"eval","kind":"google_flights_constraint","origin":"Venice","destination":"Berlin","date":"2027-05-11","constraints":{"max_price_usd":500}},
+    {"id":"constraint-eval-dublin-oslo-both","split":"eval","kind":"google_flights_constraint","origin":"Dublin","destination":"Oslo","date":"2027-05-18","constraints":{"nonstop":true,"max_price_usd":600}}
+  ]
+}

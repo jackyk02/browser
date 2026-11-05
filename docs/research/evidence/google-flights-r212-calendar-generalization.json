@@ -1,0 +1,64 @@
+{
+  "checkpoint": "clm-flights-unified-r212",
+  "checkpoint_sha256": "2d5baba74020c52fe4e4504ada54ec223b85aaee555379e3f53b8ead1acdb157",
+  "calendar_target": "browser-choice-calendar-abstract-r211",
+  "calendar_target_sha256": "46977ac5ecaaab0fb721a77b06aef88efc7f25a7c839de6d90d76236a8d4521b",
+  "evaluation_date": "2026-11-03",
+  "protocol": {
+    "attempts_per_sealed_task": 1,
+    "retries": 0,
+    "checkpoint_changes_after_opening": false,
+    "harness_changes_after_opening": false,
+    "browser_and_model_colocated_on_gpu_host": true,
+    "deterministic_calendar": false,
+    "exact_task_text_helper": true,
+    "results_evidence_gate": true,
+    "abstract_calendar_stage_state": true
+  },
+  "offline": {
+    "calendar_stage_accuracy": 1.0,
+    "exact_date_accuracy": 0.9438,
+    "combined_accuracy": 0.9748157248157249,
+    "selection_split": "val",
+    "selection_score": 1.0
+  },
+  "development": {
+    "tasks": 6,
+    "strict_successes": 5,
+    "correct_route_and_date": 6,
+    "decision_count": 270,
+    "weighted_mean_decision_latency_ms": 57.20740740740741,
+    "mean_end_to_end_ms": 14312.0
+  },
+  "sealed_evaluation": {
+    "tasks": 6,
+    "strict_successes": 5,
+    "correct_route_and_date": 6,
+    "decision_count": 266,
+    "weighted_mean_decision_latency_ms": 51.537593984962406,
+    "median_decision_latency_ms": 6.0,
+    "mean_end_to_end_ms": 14030.0,
+    "calendar_decisions": 133,
+    "calendar_mean_latency_ms": 6.7819548872180455,
+    "calendar_median_latency_ms": 5.0,
+    "calendar_mean_server_latency_ms": 2.3323308270676693,
+    "calendar_zero_encoder_token_decisions": 128,
+    "general_decisions": 133,
+    "general_mean_latency_ms": 96.29323308270676,
+    "general_median_latency_ms": 91.0
+  },
+  "tasks": [
+    {"route":"Edinburgh to Lyon","date":"2027-08-28","strict":true},
+    {"route":"Florence to Brussels","date":"2027-09-04","strict":true},
+    {"route":"Genoa to Copenhagen","date":"2027-09-11","strict":true},
+    {"route":"Innsbruck to Barcelona","date":"2027-09-18","strict":true},
+    {"route":"Leeds to Porto","date":"2027-09-25","strict":false,"failed_check":"visible results"},
+    {"route":"Luxembourg to Valencia","date":"2027-09-27","strict":true}
+  ],
+  "hashes": {
+    "dataset_manifest": "e2b91a5bc20cb5496e186c30f303fd0d034cf84fd7c2ddae8cf8a7e4310072fc",
+    "calendar_stage_runtime": "7456d7565811c3317bcf4984368df8757314b5f68e9d8963d133e9edb086ba7c",
+    "runner": "3942b6f28a87961e164357a9356a2293e153737d57ec323df5366338845aa188",
+    "evaluation_manifest": "0e2702c2f93f7aa2362e5f9191aabb4207a5562a86a9c52e625ebe769d1d9c79"
+  }
+}

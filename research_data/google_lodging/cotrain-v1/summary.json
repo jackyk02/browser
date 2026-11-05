@@ -1,0 +1,59 @@
+{
+  "lodging_repeat": 8,
+  "lodging_only": {
+    "format": "official-clm-typed-choice",
+    "policy": "Only verified lodging general-policy rows; r166 calendar/autocomplete adapters remain fixed. Train repetitions preserve a matched lodging exposure budget.",
+    "train": {
+      "rows": 488,
+      "tasks": 8,
+      "sources": {
+        "lodging_verified_train": 488
+      },
+      "questions": {
+        "action": 488
+      }
+    },
+    "test": {
+      "rows": 48,
+      "tasks": 6,
+      "sources": {
+        "lodging_location_disjoint_dev": 48
+      },
+      "questions": {
+        "action": 48
+      }
+    },
+    "train_sha256": "960c2fdd892b0f6099aedd1ee689654aec7f3eefa2cc9bcbb8a365bc772d75d5",
+    "test_sha256": "fc543aad81c581cba16bc9ff17b18e6bdcdae09e6aba2cd6249919006e17dd8c",
+    "lodging_eval_opened": false
+  },
+  "flights_lodging": {
+    "format": "official-clm-typed-choice",
+    "policy": "Retain all r73 Flights rehearsal rows and add the same verified lodging general-policy exposure used by lodging-only; r166 calendar/autocomplete adapters remain fixed.",
+    "train": {
+      "rows": 2047,
+      "tasks": 59,
+      "sources": {
+        "lodging_verified_train": 488,
+        "r73_flights_rehearsal": 1559
+      },
+      "questions": {
+        "action": 2047
+      }
+    },
+    "test": {
+      "rows": 151,
+      "tasks": 12,
+      "sources": {
+        "lodging_location_disjoint_dev": 48,
+        "r73_fixed_dev": 103
+      },
+      "questions": {
+        "action": 151
+      }
+    },
+    "train_sha256": "aa5234dbf92b43caa529b0749a53648af23aff42cbb9bf05d356d8f0148f52bc",
+    "test_sha256": "6f28c7a0dabb50f3bdbce346e8794aa260b9b142a2396f2320ea8a5f8952763c",
+    "lodging_eval_opened": false
+  }
+}

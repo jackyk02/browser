@@ -1,0 +1,51 @@
+{
+  "checkpoint": "clm-flights-unified-r206",
+  "checkpoint_sha256": "711069dec6a16d915e610b9f32257c7a34bc97b1964f1f3542824be5cf1e7be7",
+  "evaluation_date": "2026-11-02",
+  "deployment": "CLM and browser co-located on the GPU host",
+  "composition": {
+    "base_checkpoint": "clm-browser-triptype-r166",
+    "source_checkpoint": "clm-flights-constraints-r205",
+    "retained_base_modes": [
+      "calendar",
+      "autocomplete"
+    ],
+    "rebased_source_modes": [
+      "flight_constraint",
+      "flight_form",
+      "flight_constraint_v2"
+    ],
+    "new_training": false
+  },
+  "results": {
+    "matched_one_way": {
+      "strict_successes": 18,
+      "attempts": 18,
+      "routes": 6,
+      "attempts_per_route": 3,
+      "weighted_mean_decision_latency_ms": 61.934285714285714,
+      "mean_end_to_end_ms": 6759.5
+    },
+    "round_trip": {
+      "strict_successes": 5,
+      "attempts": 5,
+      "routes": 5,
+      "weighted_mean_decision_latency_ms": 121.5,
+      "mean_end_to_end_ms": 9217.4
+    },
+    "frozen_constraint_audit": {
+      "strict_successes": 8,
+      "attempts": 8,
+      "weighted_mean_decision_latency_ms": 83.3352,
+      "mean_end_to_end_ms": 8707.25
+    }
+  },
+  "controls": {
+    "exact_task_text_helper": true,
+    "deterministic_calendar": false,
+    "learned_ticket_type": true,
+    "learned_autocomplete_selection": true,
+    "learned_calendar_navigation_and_dates": true,
+    "learned_result_filters": true
+  }
+}

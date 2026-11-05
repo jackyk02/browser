@@ -1,0 +1,13 @@
+{
+  "description": "Second Hotels-only generalization probe: locations absent from every serialized training row, later dates, and longer calendar navigation. Excluded from training and sealed evaluation.",
+  "tasks": [
+    {"id":"probe2-hotels-tallinn-2027-05-05","split":"probe","surface":"hotels","location":"Tallinn, Estonia","check_in":"2027-05-05","check_out":"2027-05-09","adults":2},
+    {"id":"probe2-hotels-cusco-2027-05-19","split":"probe","surface":"hotels","location":"Cusco, Peru","check_in":"2027-05-19","check_out":"2027-05-23","adults":1},
+    {"id":"probe2-hotels-marrakech-2027-06-09","split":"probe","surface":"hotels","location":"Marrakech, Morocco","check_in":"2027-06-09","check_out":"2027-06-13","adults":3},
+    {"id":"probe2-hotels-osaka-2027-06-23","split":"probe","surface":"hotels","location":"Osaka, Japan","check_in":"2027-06-23","check_out":"2027-06-26","adults":2},
+    {"id":"probe2-hotels-quebec-city-2027-07-07","split":"probe","surface":"hotels","location":"Quebec City, Canada","check_in":"2027-07-07","check_out":"2027-07-11","adults":1},
+    {"id":"probe2-hotels-dubrovnik-2027-07-21","split":"probe","surface":"hotels","location":"Dubrovnik, Croatia","check_in":"2027-07-21","check_out":"2027-07-25","adults":3},
+    {"id":"probe2-hotels-bergen-2027-08-04","split":"probe","surface":"hotels","location":"Bergen, Norway","check_in":"2027-08-04","check_out":"2027-08-08","adults":2},
+    {"id":"probe2-hotels-valletta-2027-08-18","split":"probe","surface":"hotels","location":"Valletta, Malta","check_in":"2027-08-18","check_out":"2027-08-22","adults":1}
+  ]
+}

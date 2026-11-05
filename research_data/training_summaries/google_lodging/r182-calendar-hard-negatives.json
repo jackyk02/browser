@@ -1,0 +1,80 @@
+{
+ "best_epoch": 4,
+ "selection_split": "test",
+ "selection_metric": "row_exact",
+ "selection_score": 1.0,
+ "val": {
+  "acc": 1.0,
+  "soft_ce": 0.08138611912727356,
+  "row_exact": 1.0,
+  "task_exact": 1.0,
+  "per_question": {
+   "lodging_calendar_stage": 1.0
+  }
+ },
+ "test": {
+  "acc": 1.0,
+  "soft_ce": 0.13641964064704049,
+  "row_exact": 1.0,
+  "task_exact": 1.0,
+  "per_question": {
+   "lodging_calendar_stage": 1.0
+  }
+ },
+ "init_test": {
+  "acc": 0.16666666666666666,
+  "soft_ce": 2.3196923997667103,
+  "row_exact": 0.16666666666666666,
+  "task_exact": 0.0,
+  "per_question": {
+   "lodging_calendar_stage": 0.1667
+  }
+ },
+ "majority_val": 0.8,
+ "majority_test": 0.6666666666666666,
+ "train_questions": 1376,
+ "minutes": 0.37,
+ "args": {
+  "task": "choice",
+  "out_dir": "runs/google-lodging-calendar-stage-target-r182",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "data/google-lodging-calendar-stage-v3-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": "runs/google-lodging-calendar-stage-target-r182/embeddings",
+  "init_ckpt": "runs/google-flights-lodging-r173-initial-composed/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 15,
+  "batch": 64,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 6,
+  "seed": 182,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "preserve_questions": "",
+  "preserve_weight": 0.0,
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "test",
+  "choice_select_metric": "row_exact"
+ }
+}

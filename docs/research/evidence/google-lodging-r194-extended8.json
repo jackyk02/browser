@@ -1,0 +1,211 @@
+{
+  "checkpoint": "clm-flights-lodging-r194",
+  "split": "probe",
+  "protocol": "matched lodging development evaluation; same representation, helper, and verifier; all scored form/calendar choices are learned; eval split unopened",
+  "trials": 8,
+  "successes": 8,
+  "task_success_rate": 1.0,
+  "failure_counts": {},
+  "results": [
+    {
+      "task_id": "probe2-hotels-tallinn-2027-05-05",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 12,
+        "action_count": 12,
+        "mean_decision_latency_ms": 8.333333333333334,
+        "median_decision_latency_ms": 9.0,
+        "mean_server_latency_ms": 2.2416666666666667,
+        "agent_elapsed_ms": 7751,
+        "end_to_end_ms": 11732
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-cusco-2027-05-19",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 15,
+        "action_count": 15,
+        "mean_decision_latency_ms": 7.866666666666666,
+        "median_decision_latency_ms": 8.0,
+        "mean_server_latency_ms": 2.4133333333333336,
+        "agent_elapsed_ms": 11785,
+        "end_to_end_ms": 17506
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-marrakech-2027-06-09",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 16,
+        "action_count": 16,
+        "mean_decision_latency_ms": 7.125,
+        "median_decision_latency_ms": 7.0,
+        "mean_server_latency_ms": 2.1625,
+        "agent_elapsed_ms": 12408,
+        "end_to_end_ms": 17222
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-osaka-2027-06-23",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 13,
+        "action_count": 13,
+        "mean_decision_latency_ms": 7.846153846153846,
+        "median_decision_latency_ms": 9.0,
+        "mean_server_latency_ms": 1.5846153846153848,
+        "agent_elapsed_ms": 11679,
+        "end_to_end_ms": 16135
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-quebec-city-2027-07-07",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 17,
+        "action_count": 17,
+        "mean_decision_latency_ms": 7.411764705882353,
+        "median_decision_latency_ms": 9.0,
+        "mean_server_latency_ms": 1.7529411764705882,
+        "agent_elapsed_ms": 9183,
+        "end_to_end_ms": 13448
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-dubrovnik-2027-07-21",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 17,
+        "action_count": 17,
+        "mean_decision_latency_ms": 7.411764705882353,
+        "median_decision_latency_ms": 9.0,
+        "mean_server_latency_ms": 1.911764705882353,
+        "agent_elapsed_ms": 12758,
+        "end_to_end_ms": 17294
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-bergen-2027-08-04",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 15,
+        "action_count": 15,
+        "mean_decision_latency_ms": 8.866666666666667,
+        "median_decision_latency_ms": 9.0,
+        "mean_server_latency_ms": 2.4799999999999995,
+        "agent_elapsed_ms": 12854,
+        "end_to_end_ms": 17178
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe2-hotels-valletta-2027-08-18",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 18,
+        "action_count": 18,
+        "mean_decision_latency_ms": 7.722222222222222,
+        "median_decision_latency_ms": 9.0,
+        "mean_server_latency_ms": 1.6722222222222223,
+        "agent_elapsed_ms": 9270,
+        "end_to_end_ms": 14332
+      },
+      "error": null
+    }
+  ]
+}

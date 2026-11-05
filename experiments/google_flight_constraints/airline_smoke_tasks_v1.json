@@ -1,0 +1,24 @@
+{
+  "description": "Two-route development smoke test for the observed airline filter representation. Routes and valid airline options were fixed from read-only current-UI probes before policy execution.",
+  "frozen_at": "2026-11-02",
+  "tasks": [
+    {
+      "id": "airline-smoke-porto-geneva-klm",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Porto",
+      "destination": "Geneva",
+      "date": "2026-12-08",
+      "constraints": {"airline": "KLM"}
+    },
+    {
+      "id": "airline-smoke-bristol-amsterdam-easyjet",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Bristol",
+      "destination": "Amsterdam",
+      "date": "2027-01-12",
+      "constraints": {"airline": "easyJet"}
+    }
+  ]
+}

@@ -1376,6 +1376,18 @@ def test_calendar_stage_request_uses_small_stable_candidates():
     }
     assert targets["select_date"] == "8"
 
+    abstract, _ = calendar_stage_request(
+        request,
+        "calendar-stage",
+        [],
+        abstract_state=True,
+    )
+    assert abstract["state"] == {
+        "requested_date_position": "visible",
+        "requested_date_selected": False,
+        "last_calendar_action": "none",
+    }
+
 
 def test_calendar_stage_request_marks_recent_navigation_for_learned_wait():
     criteria = {

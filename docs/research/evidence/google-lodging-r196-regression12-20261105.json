@@ -1,0 +1,323 @@
+{
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "split": "eval",
+  "protocol": "matched lodging evaluation (split=eval); same observed candidate actions, helper, browser setup, verifier, and timing boundary; provider-native request representation; all scored form/calendar choices are learned",
+  "trials": 12,
+  "successes": 12,
+  "task_success_rate": 1.0,
+  "failure_counts": {},
+  "results": [
+    {
+      "task_id": "v3-eval-hotels-mendoza-plain",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 8,
+        "action_count": 8,
+        "mean_decision_latency_ms": 5.5,
+        "median_decision_latency_ms": 5.5,
+        "mean_server_latency_ms": 1.375,
+        "agent_elapsed_ms": 6377,
+        "end_to_end_ms": 10729
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-hotels-windhoek-pool",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 13,
+        "action_count": 13,
+        "mean_decision_latency_ms": 5.0,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 1.0846153846153845,
+        "agent_elapsed_ms": 7962,
+        "end_to_end_ms": 13459
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-hotels-kochi-wifi",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 23,
+        "action_count": 23,
+        "mean_decision_latency_ms": 11.304347826086957,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 7.773913043478261,
+        "agent_elapsed_ms": 16967,
+        "end_to_end_ms": 22466
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-hotels-christchurch-rating",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 15,
+        "action_count": 15,
+        "mean_decision_latency_ms": 8.266666666666667,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 4.386666666666667,
+        "agent_elapsed_ms": 10656,
+        "end_to_end_ms": 16202
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-hotels-bratislava-plain",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 16,
+        "action_count": 15,
+        "mean_decision_latency_ms": 8.8125,
+        "median_decision_latency_ms": 5.5,
+        "mean_server_latency_ms": 3.875,
+        "agent_elapsed_ms": 10036,
+        "end_to_end_ms": 14569
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-hotels-nairobi-pool",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 17,
+        "action_count": 17,
+        "mean_decision_latency_ms": 5.823529411764706,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 1.011764705882353,
+        "agent_elapsed_ms": 12011,
+        "end_to_end_ms": 16102
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-rentals-montevideo-plain",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 13,
+        "action_count": 13,
+        "mean_decision_latency_ms": 8.076923076923077,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 4.853846153846154,
+        "agent_elapsed_ms": 10115,
+        "end_to_end_ms": 14538
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-rentals-cebu-pool",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 13,
+        "action_count": 12,
+        "mean_decision_latency_ms": 4.769230769230769,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 0.9461538461538462,
+        "agent_elapsed_ms": 11359,
+        "end_to_end_ms": 15428
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-rentals-puebla-rating",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 16,
+        "action_count": 16,
+        "mean_decision_latency_ms": 5.125,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 1.025,
+        "agent_elapsed_ms": 12705,
+        "end_to_end_ms": 16808
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-rentals-rabat-wifi",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 18,
+        "action_count": 18,
+        "mean_decision_latency_ms": 10.88888888888889,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 7.144444444444444,
+        "agent_elapsed_ms": 11496,
+        "end_to_end_ms": 15470
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-rentals-da-nang-plain",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 12,
+        "action_count": 12,
+        "mean_decision_latency_ms": 6.0,
+        "median_decision_latency_ms": 5.5,
+        "mean_server_latency_ms": 1.0250000000000001,
+        "agent_elapsed_ms": 12474,
+        "end_to_end_ms": 18691
+      },
+      "error": null
+    },
+    {
+      "task_id": "v3-eval-rentals-dushanbe-pool",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 23,
+        "action_count": 22,
+        "mean_decision_latency_ms": 7.304347826086956,
+        "median_decision_latency_ms": 3.0,
+        "mean_server_latency_ms": 3.4,
+        "agent_elapsed_ms": 30200,
+        "end_to_end_ms": 33607
+      },
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "date": "2026-10-28",
+  "manifest": {
+    "path": "experiments/google_lodging/filter_promotion_tasks_v2.json",
+    "sha256": "887348a08c0e141c0bedf05820c7167acdddaf15391e1d5e8968a48b764b59a1",
+    "frozen_before_results": true,
+    "tasks": 6,
+    "surfaces": ["hotels", "vacation_rentals"],
+    "filters": ["4+ guest rating", "Pool", "Free Wi-Fi"],
+    "note": "Property-type probes were excluded before execution because the current Google UI had removed or emptied those selectors."
+  },
+  "raw_three_pass_gate": {
+    "pass_successes": [6, 5, 5],
+    "trials": 18,
+    "successes": 16,
+    "rate": 0.8889,
+    "invalid_before_policy_decision": [
+      {
+        "task": "promotion2-hotels-buenos-aires-pool-2026-12-09",
+        "error": "Google lodging form did not become observable",
+        "decision_count": 0
+      },
+      {
+        "task": "promotion2-hotels-seoul-wifi-2027-01-13",
+        "error": "Model connection failed; no action executed",
+        "decision_count": 0
+      }
+    ]
+  },
+  "valid_trial_gate": {
+    "policy": "Retain the raw 16/18 result and replace only trials that failed before any model decision; do not replace model or browser-policy failures.",
+    "valid_original_trials": 16,
+    "valid_original_successes": 16,
+    "replacement_trials": 2,
+    "replacement_successes": 2,
+    "total_valid_trials": 18,
+    "total_valid_successes": 18,
+    "rate": 1.0,
+    "decision_count": 247,
+    "weighted_client_decision_latency_ms": 388.87,
+    "weighted_clm_server_latency_ms": 2.38,
+    "mean_agent_elapsed_ms": 13244.8,
+    "mean_end_to_end_ms": 16151.3,
+    "cache_note": "The CLM action cache was warm; client latency includes the Mac-to-GPU SSH path, while server latency is reported by the CLM service."
+  },
+  "matched_r194_control": {
+    "trials": 6,
+    "successes": 5,
+    "rate": 0.8333,
+    "failure": "Savannah Vacation Rentals repeatedly reopened Guest rating and timed out without choosing 4.0+.",
+    "weighted_client_decision_latency_ms_on_successes": 365.5,
+    "mean_end_to_end_ms_on_successes": 17266.8
+  },
+  "ordinary_lodging_regression": {
+    "manifest": "experiments/google_lodging/tasks.json",
+    "split": "dev",
+    "trials": 6,
+    "successes": 6,
+    "rate": 1.0,
+    "decision_count": 69,
+    "weighted_client_decision_latency_ms": 464.4,
+    "mean_agent_elapsed_ms": 17077.3,
+    "mean_end_to_end_ms": 19945.0
+  },
+  "retained_runtime_fixes": [
+    "Wait for Google's asynchronous location-results refresh before opening the next control.",
+    "Rebind only an already model-selected exact ISO date when React replaces its DOM node between scoring and execution.",
+    "Keep a compact calendar state in the learned exact-date router when only the next requested date is visible.",
+    "Use a smaller filter-sheet scroll step so compact options cannot be skipped."
+  ],
+  "learned_action_boundary": "CLM still selects location/autocomplete, calendar direction, exact dates, guests, filters, WAIT, and completion. No requested date or filter target is chosen deterministically.",
+  "core_harness_changed": false,
+  "sealed_lodging_eval_opened": false,
+  "artifacts": {
+    "passes": [
+      "artifacts/eval/r196-filter-promotion-v2/fixed-pass-1/summary.json",
+      "artifacts/eval/r196-filter-promotion-v2/fixed-pass-2/summary.json",
+      "artifacts/eval/r196-filter-promotion-v2/fixed-pass-3/summary.json"
+    ],
+    "infra_replacements": "artifacts/eval/r196-filter-promotion-v2/infra-replacements/summary.json",
+    "ordinary_regression": "artifacts/eval/r196-filter-promotion-v2/ordinary-dev-regression/summary.json",
+    "r194_control": "artifacts/eval/r194-filter-promotion-v2/matched-pass-1/summary.json"
+  }
+}

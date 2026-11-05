@@ -1,0 +1,132 @@
+{
+  "base_checkpoint": "/root/clm-runtime/runs/google-flights-lodging-r189/best_head.pt",
+  "target_checkpoint": "/root/clm-runtime/runs/google-lodging-navigation-target-r193/best_head.pt",
+  "data": "/root/clm-runtime/data/google-lodging-navigation-v2-parquet",
+  "embedding_cache": "/root/clm-runtime/runs/google-lodging-navigation-target-r193/embeddings/choice_Qwen_Qwen3-8B_8192.npz",
+  "mode": "lodging_navigation",
+  "question_ids": [
+    "lodging_calendar_navigation"
+  ],
+  "best": {
+    "rank": 4,
+    "adapter_parameters": 99328,
+    "val": {
+      "accuracy": 1.0,
+      "count": 256,
+      "per_question": {
+        "lodging_calendar_navigation": {
+          "accuracy": 1.0,
+          "count": 256
+        }
+      }
+    },
+    "test": {
+      "accuracy": 1.0,
+      "count": 128,
+      "per_question": {
+        "lodging_calendar_navigation": {
+          "accuracy": 1.0,
+          "count": 128
+        }
+      }
+    }
+  },
+  "sweep": [
+    {
+      "rank": 4,
+      "adapter_parameters": 99328,
+      "val": {
+        "accuracy": 1.0,
+        "count": 256,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 256
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 128,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 128
+          }
+        }
+      }
+    },
+    {
+      "rank": 8,
+      "adapter_parameters": 185344,
+      "val": {
+        "accuracy": 1.0,
+        "count": 256,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 256
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 128,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 128
+          }
+        }
+      }
+    },
+    {
+      "rank": 16,
+      "adapter_parameters": 357376,
+      "val": {
+        "accuracy": 1.0,
+        "count": 256,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 256
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 128,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 128
+          }
+        }
+      }
+    },
+    {
+      "rank": 32,
+      "adapter_parameters": 701440,
+      "val": {
+        "accuracy": 1.0,
+        "count": 256,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 256
+          }
+        }
+      },
+      "test": {
+        "accuracy": 1.0,
+        "count": 128,
+        "per_question": {
+          "lodging_calendar_navigation": {
+            "accuracy": 1.0,
+            "count": 128
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "policy": "verified trajectories plus counterfactual wrong-selection and settling states derived from each verified date grid",
+  "question_id": "lodging_calendar_stage",
+  "train_tasks": 8,
+  "dev_tasks": 6,
+  "train_rows": 1536,
+  "dev_rows": 36,
+  "train_copies": 32,
+  "train_sha256": "9d2a7861a17dc2f2ef7f529a20dab3e8e9e7ce9984e45143d7dd02780d40a82f",
+  "dev_sha256": "a965bf95b3dd1f4ad30ece180fd73c0fb6a204aebed4bf9acd1b9423f0edc829",
+  "eval_split_opened": false
+}

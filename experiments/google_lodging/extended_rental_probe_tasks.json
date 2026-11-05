@@ -1,0 +1,9 @@
+{
+  "description": "Second Vacation Rentals-only transfer probe: new locations absent from serialized lodging training data and all earlier manifests. Excluded from training and sealed evaluation.",
+  "tasks": [
+    {"id":"probe2-rentals-sedona-2027-04-07","split":"probe","surface":"vacation_rentals","location":"Sedona, Arizona","check_in":"2027-04-07","check_out":"2027-04-11","adults":2},
+    {"id":"probe2-rentals-sorrento-2027-05-26","split":"probe","surface":"vacation_rentals","location":"Sorrento, Italy","check_in":"2027-05-26","check_out":"2027-05-30","adults":1},
+    {"id":"probe2-rentals-hoi-an-2027-07-28","split":"probe","surface":"vacation_rentals","location":"Hoi An, Vietnam","check_in":"2027-07-28","check_out":"2027-08-01","adults":3},
+    {"id":"probe2-rentals-rotorua-2027-09-15","split":"probe","surface":"vacation_rentals","location":"Rotorua, New Zealand","check_in":"2027-09-15","check_out":"2027-09-19","adults":2}
+  ]
+}

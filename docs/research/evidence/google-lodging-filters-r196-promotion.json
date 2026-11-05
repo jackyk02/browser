@@ -1,0 +1,36 @@
+{
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "date": "2026-10-28",
+  "status": "not promoted",
+  "sealed_eval_opened": false,
+  "filter_gate": {
+    "protocol": "Six held-out filter tasks, three fresh-browser passes per task, warm shared embedding cache",
+    "trials": 18,
+    "successes": 12,
+    "success_rate": 0.6666666666666666,
+    "pass_successes": [5, 4, 3],
+    "successful_decisions": 143,
+    "weighted_client_decision_ms": 6.300699300699301,
+    "weighted_server_decision_ms": 3.791608391608392,
+    "mean_successful_agent_seconds": 4.565916666666667,
+    "mean_successful_end_to_end_seconds": 8.880083333333333,
+    "failure_pattern": "Six action-budget failures followed browser-state stalls: hidden/stale calendar transitions, a transient filter popover, or an All filters scroll path that stopped exposing the requested option. The requested filter choice was correct whenever the option was exposed."
+  },
+  "ordinary_lodging_regression": {
+    "trials": 6,
+    "successes": 4,
+    "failed_tasks": [
+      "hotels-seattle-2026-12-15",
+      "rentals-orlando-2027-02-02"
+    ],
+    "control": "The accepted r194 baseline reproduced the Seattle failure on the same current UI, so that task does not isolate an r196 weight regression. An immediate r196 Orlando retry passed."
+  },
+  "post_gate_diagnostics": {
+    "changes": [
+      "Ignore a mounted calendar after it is no longer visibly on top.",
+      "Require a date node to be topmost before accepting a semantic click.",
+      "Require an actually visible calendar grid when settling an Open Check-in action."
+    ],
+    "spot_checks": "Previously failed Hotels Pool, Hotels Hostel, Rentals Apartment, and Rentals Orlando tasks each passed at least one fresh diagnostic rerun. A subsequent six-task pass still reached only 4/6, so the checkpoint remains unpromoted."
+  }
+}

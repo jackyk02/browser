@@ -1,0 +1,161 @@
+{
+  "checkpoint": "clm-flights-lodging-r194",
+  "split": "dev",
+  "protocol": "matched lodging development evaluation; same representation, helper, and verifier; all scored form/calendar choices are learned; eval split unopened",
+  "trials": 6,
+  "successes": 6,
+  "task_success_rate": 1.0,
+  "failure_counts": {},
+  "results": [
+    {
+      "task_id": "hotels-seattle-2026-12-15",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 7,
+        "action_count": 7,
+        "mean_decision_latency_ms": 94.0,
+        "median_decision_latency_ms": 94.0,
+        "mean_server_latency_ms": 88.55714285714285,
+        "agent_elapsed_ms": 6109,
+        "end_to_end_ms": 10752
+      },
+      "error": null
+    },
+    {
+      "task_id": "hotels-barcelona-2027-01-26",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 11,
+        "action_count": 11,
+        "mean_decision_latency_ms": 81.18181818181819,
+        "median_decision_latency_ms": 53.0,
+        "mean_server_latency_ms": 73.69090909090909,
+        "agent_elapsed_ms": 11498,
+        "end_to_end_ms": 16351
+      },
+      "error": null
+    },
+    {
+      "task_id": "hotels-toronto-2027-03-02",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 13,
+        "action_count": 13,
+        "mean_decision_latency_ms": 73.76923076923077,
+        "median_decision_latency_ms": 52.0,
+        "mean_server_latency_ms": 68.33846153846153,
+        "agent_elapsed_ms": 12499,
+        "end_to_end_ms": 16763
+      },
+      "error": null
+    },
+    {
+      "task_id": "rentals-nashville-2026-12-20",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 8,
+        "action_count": 7,
+        "mean_decision_latency_ms": 81.375,
+        "median_decision_latency_ms": 50.5,
+        "mean_server_latency_ms": 77.5,
+        "agent_elapsed_ms": 6787,
+        "end_to_end_ms": 11464
+      },
+      "error": null
+    },
+    {
+      "task_id": "rentals-orlando-2027-02-02",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 14,
+        "action_count": 13,
+        "mean_decision_latency_ms": 70.14285714285714,
+        "median_decision_latency_ms": 48.5,
+        "mean_server_latency_ms": 65.15714285714286,
+        "agent_elapsed_ms": 10803,
+        "end_to_end_ms": 15412
+      },
+      "error": null
+    },
+    {
+      "task_id": "rentals-san-diego-2027-03-09",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 17,
+        "action_count": 16,
+        "mean_decision_latency_ms": 62.05882352941177,
+        "median_decision_latency_ms": 51.0,
+        "mean_server_latency_ms": 57.794117647058826,
+        "agent_elapsed_ms": 19756,
+        "end_to_end_ms": 25983
+      },
+      "error": null
+    }
+  ]
+}

@@ -20,7 +20,7 @@ This repository supplies the browser integration, datasets, checkpoint aliases,
 and evaluation code; the official CLM project supplies `clm-serve` and
 `train/finetune_distillation.py`.
 
-r166, r160, r134, and r132 checkpoints contain a conditional adapter field that is not
+r212, r206, r205, r204, r203, r196, r194, r166, r160, r134, and r132 checkpoints contain a conditional adapter field that is not
 supported by the released CLM runtime. The checked-in patch was produced against upstream
 CLM commit `bb42c6c5bf914fd449bed2f6ca65be80602cb1f7`. Check out that revision,
 then apply the exact small loader/routing patch from the root of the official
@@ -35,16 +35,83 @@ mode-separated cache namespaces, and the documented embedding batch flag. r73,
 r128, raw CLM, and ordinary checkpoints continue to use the base path.
 
 The expected endpoint aliases and exact service commands are in
-[`SERVING.md`](SERVING.md). The current mixed-ticket r166 service uses port
-`8119`, its r160 predecessor uses `8116`, the one-way r134 service uses `8103`,
-r132 uses `8101`, the two-checkpoint Google reference uses `8094`,
-historical r128 uses `8096`, and Booking/Expedia uses `8097`.
+[`SERVING.md`](SERVING.md). The selected unified r206 service uses port `8131`,
+the experimental long-horizon r212 service uses port `8134`,
+the mixed-ticket r166 reference uses port `8119`, the latest time-aware
+constraint reference uses `8130`, the earlier r203
+constraint reference uses `8128`, and the selected lodging r194 service uses
+`8122`. The r160 predecessor
+uses `8116`, the one-way r134 service uses `8103`, r132 uses `8101`, the
+two-checkpoint Google reference uses `8094`, historical r128 uses `8096`, and
+Booking/Expedia uses `8097`.
 
 Start the dedicated browser once:
 
 ```bash
 uv run python -m experiments.browser_eval.start_browser
 ```
+
+## Google Flights: selected unified policy
+
+One way:
+
+```bash
+uv run python -m experiments.browser_eval.manual_flight \
+  --model clm \
+  --clm-url http://127.0.0.1:8131 \
+  --unified-flight-model clm-flights-unified-r206 \
+  --exact-task-text-helper \
+  --goal-conditioned-trip-type \
+  --autocomplete-match-status \
+  --autocomplete-match-mode \
+  --results-evidence-gate \
+  --origin Zurich --destination London --date 2026-11-14 \
+  --output artifacts/manual/r206-zurich-london
+```
+
+Round trip from a controlled One way start:
+
+```bash
+uv run python -m experiments.browser_eval.manual_roundtrip \
+  --clm-url http://127.0.0.1:8131 \
+  --unified-flight-model clm-flights-unified-r206 \
+  --goal-conditioned-trip-type \
+  --autocomplete-match-mode \
+  --start-one-way \
+  --origin Seattle --destination "San Diego" \
+  --departure 2027-01-12 --return-date 2027-01-16 \
+  --output artifacts/manual/r206-roundtrip-seattle-san-diego.json
+```
+
+The same alias is used by the constraint runner. r206 is one checkpoint and
+one endpoint; the observed UI/request format activates a learned conditional
+mode inside that artifact. No deterministic calendar controller is used.
+
+## Google Flights: long-horizon calendar candidate
+
+Run the frozen long-horizon manifest against r212 with:
+
+```bash
+uv run python -m experiments.browser_eval.runner \
+  --model clm \
+  --split dev \
+  --tasks-path experiments/browser_eval/calendar_horizon_eval_v1.json \
+  --clm-url http://127.0.0.1:8134 \
+  --unified-flight-model clm-flights-unified-r212 \
+  --exact-task-text-helper \
+  --goal-conditioned-trip-type \
+  --autocomplete-match-status \
+  --autocomplete-match-mode \
+  --abstract-calendar-stage-state \
+  --output artifacts/eval/r212-calendar-horizon-dev
+```
+
+The sealed split has already been opened and must not be rerun as a fresh
+evaluation. Its one-attempt result was 6/6 correct route/date and 5/6 strict.
+Use the development split for reproduction and read the
+[r212 report](reports/google-flights-r212-calendar-generalization.md) for the
+sealed evidence. r212 is a one-way calendar candidate; r206 remains the broad
+default for round-trip and constraint work.
 
 ## Google Flights: Jev
 
@@ -55,7 +122,7 @@ uv run --env-file .env python -m experiments.browser_eval.manual_flight \
   --output artifacts/manual/jev-zurich-london
 ```
 
-## Google Flights: selected one-way policy
+## Google Flights: frozen one-way reference
 
 ```bash
 uv run python -m experiments.browser_eval.manual_flight \
@@ -74,7 +141,7 @@ with a retained general path and a conditional low-rank calendar adapter. The
 compact calendar request format determines the scoring mode; CLM still chooses
 the calendar action and exact date.
 
-## Google Flights: selected round-trip and mixed-ticket policy
+## Google Flights: frozen round-trip and mixed-ticket reference
 
 Round trip from a controlled One way start:
 
@@ -143,6 +210,32 @@ The same r128 projection weights choose general actions, calendar stages, and
 exact dates. It scored 8/18 on the fresh promotion set versus 17/18 for both
 r132 and the two-checkpoint reference.
 
+## Google Flights: extended result filters
+
+The r205 checkpoint supports the established nonstop and maximum-price filters,
+plus exact airline, one carry-on bag, and a latest-departure boundary. Run the
+two fixed time-boundary development probes with:
+
+```bash
+uv run python -m experiments.google_flight_constraints.runner \
+  --model clm \
+  --split dev \
+  --tasks-path experiments/google_flight_constraints/time_smoke_tasks_v1.json \
+  --clm-url http://127.0.0.1:8130 \
+  --clm-model clm-flights-constraints-r205 \
+  --flight-form-stage \
+  --max-seconds 90 --max-actions 55 \
+  --output artifacts/eval/flight-time-smoke-r205
+```
+
+The requested live hours, 12 and 18, are excluded from both serialized
+training and offline-test rows. r204 failed these unchanged probes 0/2 by
+choosing adjacent hours; r205 passed 2/2 and then 2/2 on a warm repeat. The
+constraint evaluation was not used in r205 selection and was later opened once
+with frozen r206. Dataset construction, live
+regressions, and the one strict UI-label retry are documented in the
+[`r204/r205 report`](reports/filter-generalization-r204.md).
+
 ## Matched Google task manifest
 
 ```bash
@@ -172,6 +265,103 @@ uv run python -m experiments.multisite_flights.runner \
 
 Use `--booking-prefill-route` for the matched Booking protocol. Fully unprefilled
 Booking is a harder diagnostic and is not yet reliable.
+
+## Google Hotels and Vacation Rentals
+
+Run the six-task, location-disjoint development set against the selected
+lodging checkpoint:
+
+```bash
+uv run python -m experiments.google_lodging.runner \
+  --split dev \
+  --clm-url http://127.0.0.1:8122 \
+  --clm-model clm-flights-lodging-r194 \
+  --max-seconds 75 --max-actions 55 \
+  --output artifacts/google-lodging/live-dev-r194
+```
+
+The runner selects Hotels versus Vacation Rentals as unscored setup, then CLM
+chooses location-field, autocomplete, calendar, exact-date, guest, wait, and
+completion actions. The exact-text helper supplies only the requested location
+after CLM selects the location field. It uses the full geographic label by
+default because that representation was both faster and less ambiguous than a
+city-only query on the matched development and unseen-Hotels probes. The
+independent verifier requires the
+actually selected surface tab, location, both exact dates and years, adults,
+and visible results. For Vacation Rentals, URL `ictx=3` alone is not accepted:
+the visible navigation control must expose `aria-current=true`. The sealed
+lodging evaluation split requires `--allow-eval` and should remain closed until
+the checkpoint and protocol are frozen.
+
+For r194, calendar direction remains a learned lodging-specific choice. Exact
+date candidates use the generic relation labels `exact requested date` and
+`other date`, which are computed from the requested date and observed calendar
+cells. CLM still chooses the indexed browser action; treat the relation label
+as structured evaluation preprocessing rather than raw date-string reasoning.
+
+Run the non-training Hotels generalization/cache probe without opening the
+sealed evaluation split:
+
+```bash
+uv run python -m experiments.google_lodging.runner \
+  --tasks-path experiments/google_lodging/probe_tasks.json \
+  --split probe \
+  --clm-url http://127.0.0.1:8122 \
+  --clm-model clm-flights-lodging-r194 \
+  --max-seconds 60 --max-actions 45 \
+  --output artifacts/google-lodging/probe-r194
+```
+
+Run the later eight-location probe, which includes long-horizon calendars:
+
+```bash
+uv run python -m experiments.google_lodging.runner \
+  --tasks-path experiments/google_lodging/extended_probe_tasks.json \
+  --split probe \
+  --clm-url http://127.0.0.1:8122 \
+  --clm-model clm-flights-lodging-r194 \
+  --max-seconds 60 --max-actions 45 \
+  --output artifacts/google-lodging/probe-r194-extended
+```
+
+Run the two Vacation Rentals-only probes without opening the sealed split:
+
+```bash
+uv run python -m experiments.google_lodging.runner \
+  --tasks-path experiments/google_lodging/rental_probe_tasks.json \
+  --split probe --surface vacation_rentals \
+  --clm-url http://127.0.0.1:8122 \
+  --clm-model clm-flights-lodging-r194 \
+  --max-seconds 75 --max-actions 45 \
+  --output artifacts/google-lodging/rental-probe-r194
+
+uv run python -m experiments.google_lodging.runner \
+  --tasks-path experiments/google_lodging/extended_rental_probe_tasks.json \
+  --split probe --surface vacation_rentals \
+  --clm-url http://127.0.0.1:8122 \
+  --clm-model clm-flights-lodging-r194 \
+  --max-seconds 75 --max-actions 45 \
+  --output artifacts/google-lodging/rental-probe-r194-extended
+```
+
+Run the frozen current-UI filter promotion manifest against r196:
+
+```bash
+uv run python -m experiments.google_lodging.runner \
+  --tasks-path experiments/google_lodging/filter_promotion_tasks_v2.json \
+  --split probe \
+  --clm-url http://127.0.0.1:8125 \
+  --clm-model clm-flights-lodging-filters-r196 \
+  --max-seconds 75 --max-actions 30 \
+  --output artifacts/google-lodging/filter-promotion-v2-r196
+```
+
+The six frozen tasks cover guest rating, Pool, and Free Wi-Fi on both surfaces.
+Property type was excluded before execution because Google's current UI had
+removed or emptied that selector. The filter target values were excluded as
+requested labels from the synthetic training rows. CLM chooses the category,
+scroll, and exact option; the runner only exposes visible semantically valid
+controls and rebinds the chosen option if React replaces its DOM node.
 
 ## Data and offline evaluation
 
@@ -282,3 +472,42 @@ uv build
 
 Live browser tests use provider websites and can change or encounter anti-bot
 pages. Offline tests make no paid API calls.
+
+## Google Flights constraints: r203
+
+Build the selected threshold-disjoint curriculum:
+
+```bash
+uv run python -m experiments.google_flight_constraints.build_dataset \
+  --output research_data/google_flight_constraints/constraint-v3
+```
+
+Run the sealed-by-default development manifest against a co-located service:
+
+```bash
+uv run python -m experiments.google_flight_constraints.runner \
+  --model clm \
+  --split dev \
+  --clm-url http://127.0.0.1:8128 \
+  --clm-model clm-flights-constraints-r203 \
+  --flight-form-stage \
+  --max-seconds 60 --max-actions 45 \
+  --output artifacts/eval/flight-constraints-r203-dev6
+```
+
+The runner refuses `--split eval` unless `--allow-eval` is explicitly supplied.
+Do not use that flag during checkpoint selection. The official trainer used
+the arguments recorded in
+`research_data/training_summaries/google_flight_constraints/r202/finetune_summary.json`;
+the constraint-adapter sweep is in the adjacent r202 `adapter_summary.json`.
+r203 preserves those weights and adds the validation-selected form adapter
+recorded in
+`research_data/training_summaries/google_flight_constraints/r203/adapter_summary.json`.
+
+Export only independently verified teacher trajectories:
+
+```bash
+uv run python -m experiments.google_flight_constraints.export_verified \
+  --source artifacts/eval/flight-constraints-jev-dev6 \
+  --output artifacts/eval/flight-constraints-jev-dev6/verified-trajectories.jsonl
+```

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Post-evaluation development probes for the generic city-qualified autocomplete classifier fix. These locations were absent from serialized lodging training and existing task manifests when this file was created. Results do not alter either sealed score.",
+  "frozen_at": "2026-11-03",
+  "tasks": [
+    {
+      "id": "posteval-rentals-tbilisi-plain",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Tbilisi, Georgia",
+      "check_in": "2027-05-04",
+      "check_out": "2027-05-08",
+      "adults": 2,
+      "filters": []
+    },
+    {
+      "id": "posteval-rentals-yerevan-pool",
+      "split": "probe",
+      "surface": "vacation_rentals",
+      "location": "Yerevan, Armenia",
+      "check_in": "2027-05-18",
+      "check_out": "2027-05-22",
+      "adults": 1,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Pool"
+        }
+      ]
+    }
+  ]
+}

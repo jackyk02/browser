@@ -1,0 +1,27 @@
+{
+  "format": "official-clm-typed-choice",
+  "policy": "Only verified lodging general-policy rows; r166 calendar/autocomplete adapters remain fixed. Train repetitions preserve a matched lodging exposure budget.",
+  "train": {
+    "rows": 488,
+    "tasks": 8,
+    "sources": {
+      "lodging_verified_train": 488
+    },
+    "questions": {
+      "action": 488
+    }
+  },
+  "test": {
+    "rows": 48,
+    "tasks": 6,
+    "sources": {
+      "lodging_location_disjoint_dev": 48
+    },
+    "questions": {
+      "action": 48
+    }
+  },
+  "train_sha256": "960c2fdd892b0f6099aedd1ee689654aec7f3eefa2cc9bcbb8a365bc772d75d5",
+  "test_sha256": "fc543aad81c581cba16bc9ff17b18e6bdcdae09e6aba2cd6249919006e17dd8c",
+  "lodging_eval_opened": false
+}

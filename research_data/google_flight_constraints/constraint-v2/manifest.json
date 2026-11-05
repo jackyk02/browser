@@ -1,0 +1,23 @@
+{
+  "policy": "Goal-conditioned flight filter choices with same-control hard negatives; test price thresholds are absent from training and live eval remains sealed.",
+  "question_id": "flight_constraint",
+  "train_price_thresholds": [
+    300,
+    500,
+    700,
+    900,
+    1100
+  ],
+  "test_price_thresholds": [
+    400,
+    600,
+    800,
+    1000
+  ],
+  "train_unique_rows": 420,
+  "train_rows": 1680,
+  "test_rows": 456,
+  "train_sha256": "8e81f08a239750155f7e87b601d182f57553294cf49fb0fa6243e41879139134",
+  "test_sha256": "3319ffc8420188adbae346bfcb1153adb306e5d40ee0b7f802e77d3673ff8ba3",
+  "eval_split_opened": false
+}

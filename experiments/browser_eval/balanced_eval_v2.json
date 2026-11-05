@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "name": "Google Flights balanced reporting evaluation v2",
+  "frozen_on": "2026-11-03",
+  "purpose": "Balance common near-date latency, long-horizon calendar navigation, and result-filter behavior without removing the historical v1 evidence.",
+  "protocol": {
+    "browser": "fresh incognito context per task",
+    "deployment": "browser and decision provider invoked from the GPU host",
+    "cache": "one exact-task primer pass before the measured pass",
+    "text_control": "exact city text only after the policy selects TYPE_TEXT and its field",
+    "calendar": "fully learned; no deterministic date controller",
+    "success": "strict independent verification, including visible result cards"
+  },
+  "slices": [
+    {
+      "name": "near_date_plain_one_way",
+      "count": 6,
+      "source": "artifacts/eval/near-date-latency-v1/tasks.json",
+      "task_ids": [
+        "latency-dubrovnik-budapest-2026-11-19",
+        "latency-valencia-lyon-2026-11-26",
+        "latency-reykjavik-copenhagen-2026-12-03",
+        "latency-gdansk-prague-2026-12-10",
+        "latency-verona-brussels-2026-12-17",
+        "latency-split-vienna-2026-12-24"
+      ]
+    },
+    {
+      "name": "long_horizon_plain_one_way",
+      "count": 6,
+      "source": "experiments/browser_eval/tasks.json#final_eval",
+      "task_ids": [
+        "flights-bergen-barcelona-2027-06-02",
+        "flights-marseille-warsaw-2027-06-09",
+        "flights-bologna-oslo-2027-06-16",
+        "flights-zagreb-amsterdam-2027-06-23",
+        "flights-tallinn-paris-2027-06-30",
+        "flights-sofia-copenhagen-2027-07-07"
+      ]
+    },
+    {
+      "name": "filtered_one_way",
+      "count": 6,
+      "source": "experiments/google_flight_constraints/tasks.json#eval",
+      "task_ids": [
+        "constraint-eval-toulouse-lisbon-nonstop",
+        "constraint-eval-bilbao-milan-price",
+        "constraint-eval-marseille-athens-both",
+        "constraint-eval-naples-zurich-nonstop",
+        "constraint-eval-venice-berlin-price",
+        "constraint-eval-dublin-oslo-both"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-03",
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "evaluation": "already-opened post-training lodging development audit",
+  "sealed_lodging_eval_opened": false,
+  "protocol": {
+    "browser_and_model_colocated": true,
+    "fresh_browser_context_per_task": true,
+    "calendar_choices_learned": true,
+    "filter_choices_learned": true,
+    "exact_location_text_helper": true,
+    "strict_independent_verifier": true,
+    "note": "This manifest had been used for diagnosis before this run. It is a development regression, not an unseen generalization claim."
+  },
+  "aggregate": {
+    "tasks": 10,
+    "successes": 10,
+    "task_success_rate": 1.0,
+    "decisions": 119,
+    "weighted_client_decision_latency_ms": 4.957983193277311,
+    "weighted_server_decision_latency_ms": 1.8176470588235298,
+    "mean_agent_elapsed_s": 13.7365,
+    "mean_end_to_end_s": 17.7136,
+    "latency_note": "Warm repeated-task measurement; useful for regression and cache-path validation, not an unseen-task latency estimate."
+  },
+  "tasks": [
+    {
+      "id": "audit-v1-hotels-riga",
+      "surface": "hotels",
+      "task": "Riga, Latvia; Dec 29, 2026 to Jan 2, 2027; 2 adults",
+      "filters": [],
+      "success": true,
+      "decisions": 7,
+      "mean_decision_latency_ms": 5.142857142857143,
+      "end_to_end_s": 14.296
+    },
+    {
+      "id": "audit-v1-hotels-hanoi",
+      "surface": "hotels",
+      "task": "Hanoi, Vietnam; Jan 11 to Jan 15, 2027; 1 adult",
+      "filters": [],
+      "success": true,
+      "decisions": 10,
+      "mean_decision_latency_ms": 3.8,
+      "end_to_end_s": 12.698
+    },
+    {
+      "id": "audit-v1-rentals-santa-fe",
+      "surface": "vacation_rentals",
+      "task": "Santa Fe, New Mexico; Jan 18 to Jan 22, 2027; 2 adults",
+      "filters": [],
+      "success": true,
+      "decisions": 9,
+      "mean_decision_latency_ms": 9.333333333333334,
+      "end_to_end_s": 22.258
+    },
+    {
+      "id": "audit-v1-rentals-split",
+      "surface": "vacation_rentals",
+      "task": "Split, Croatia; Feb 1 to Feb 5, 2027; 3 adults",
+      "filters": [],
+      "success": true,
+      "decisions": 14,
+      "mean_decision_latency_ms": 7.785714285714286,
+      "end_to_end_s": 23.547
+    },
+    {
+      "id": "audit-v1-hotels-porto-spa",
+      "surface": "hotels",
+      "task": "Porto, Portugal; Feb 8 to Feb 12, 2027; 2 adults; Spa",
+      "filters": ["Spa"],
+      "success": true,
+      "decisions": 9,
+      "mean_decision_latency_ms": 4.555555555555555,
+      "end_to_end_s": 12.774
+    },
+    {
+      "id": "audit-v1-hotels-lima-breakfast",
+      "surface": "hotels",
+      "task": "Lima, Peru; Feb 15 to Feb 19, 2027; 1 adult; Free breakfast",
+      "filters": ["Free breakfast"],
+      "success": true,
+      "decisions": 19,
+      "mean_decision_latency_ms": 3.3157894736842106,
+      "end_to_end_s": 14.849
+    },
+    {
+      "id": "audit-v1-hotels-cordoba-rating",
+      "surface": "hotels",
+      "task": "Cordoba, Argentina; Feb 22 to Feb 26, 2027; 2 adults; 4+ rating",
+      "filters": ["4+ guest rating"],
+      "success": true,
+      "decisions": 9,
+      "mean_decision_latency_ms": 4.777777777777778,
+      "end_to_end_s": 15.903
+    },
+    {
+      "id": "audit-v1-rentals-lake-tahoe-hot-tub",
+      "surface": "vacation_rentals",
+      "task": "Lake Tahoe, California; Mar 1 to Mar 5, 2027; 2 adults; Hot tub",
+      "filters": ["Hot tub"],
+      "success": true,
+      "decisions": 12,
+      "mean_decision_latency_ms": 4.75,
+      "end_to_end_s": 21.844
+    },
+    {
+      "id": "audit-v1-rentals-koh-samui-kitchen",
+      "surface": "vacation_rentals",
+      "task": "Koh Samui, Thailand; Mar 8 to Mar 12, 2027; 3 adults; Kitchen",
+      "filters": ["Kitchen"],
+      "success": true,
+      "decisions": 15,
+      "mean_decision_latency_ms": 4.066666666666666,
+      "end_to_end_s": 18.896
+    },
+    {
+      "id": "audit-v1-rentals-punta-cana-rating",
+      "surface": "vacation_rentals",
+      "task": "Punta Cana, Dominican Republic; Mar 15 to Mar 19, 2027; 1 adult; 4+ rating",
+      "filters": ["4+ guest rating"],
+      "success": true,
+      "decisions": 15,
+      "mean_decision_latency_ms": 3.8666666666666667,
+      "end_to_end_s": 20.071
+    }
+  ]
+}

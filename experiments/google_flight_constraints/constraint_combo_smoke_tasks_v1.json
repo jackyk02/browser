@@ -1,0 +1,32 @@
+{
+  "description": "Two frozen development tasks combining the new airline constraint with previously learned nonstop and maximum-price constraints. Airlines were confirmed available before execution.",
+  "frozen_at": "2026-11-02",
+  "tasks": [
+    {
+      "id": "constraint-combo-porto-geneva-easyjet",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Porto",
+      "destination": "Geneva",
+      "date": "2026-12-08",
+      "constraints": {
+        "nonstop": true,
+        "max_price_usd": 500,
+        "airline": "easyJet"
+      }
+    },
+    {
+      "id": "constraint-combo-bristol-amsterdam-easyjet",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Bristol",
+      "destination": "Amsterdam",
+      "date": "2027-01-12",
+      "constraints": {
+        "nonstop": true,
+        "max_price_usd": 500,
+        "airline": "easyJet"
+      }
+    }
+  ]
+}

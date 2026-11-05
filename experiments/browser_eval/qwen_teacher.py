@@ -120,12 +120,10 @@ def _selection_payload(
         "candidate_actions": candidates,
         "required_output": {"candidate_id": "one exact candidate_id", "reason": "brief rationale"},
     }
-    return {
+    payload = {
         "model": config.model,
         "temperature": 0,
         "max_tokens": config.max_tokens,
-        "reasoning": {"effort": config.reasoning_effort, "exclude": True},
-        "provider": {"require_parameters": True},
         "response_format": {
             "type": "json_schema",
             "json_schema": {"name": "browser_action", "strict": True, "schema": schema},
@@ -135,6 +133,15 @@ def _selection_payload(
             {"role": "user", "content": json.dumps(problem, ensure_ascii=False)},
         ],
     }
+    if "openrouter.ai" in config.endpoint:
+        payload["reasoning"] = {"effort": config.reasoning_effort, "exclude": True}
+        payload["provider"] = {"require_parameters": True}
+    else:
+        # Local vLLM does not accept OpenRouter's provider/reasoning fields.
+        # Non-thinking mode keeps this baseline focused on one constrained
+        # browser action rather than spending its budget on hidden rationale.
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
+    return payload
 
 
 def make_qwen_chooser(

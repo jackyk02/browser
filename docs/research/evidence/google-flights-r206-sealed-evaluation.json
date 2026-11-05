@@ -1,0 +1,72 @@
+{
+  "checkpoint": "clm-flights-unified-r206",
+  "checkpoint_sha256": "711069dec6a16d915e610b9f32257c7a34bc97b1964f1f3542824be5cf1e7be7",
+  "evaluation_date": "2026-11-03",
+  "protocol": {
+    "attempts_per_task": 1,
+    "retries": 0,
+    "checkpoint_changes_after_opening": false,
+    "harness_changes_after_opening": false,
+    "browser_and_model_colocated_on_gpu_host": true,
+    "deterministic_calendar": false,
+    "exact_task_text_helper": true
+  },
+  "summary": {
+    "tasks": 18,
+    "strict_successes": 13,
+    "correct_query_or_configuration": 18,
+    "decision_count": 515,
+    "weighted_mean_decision_latency_ms": 72.76504854368932,
+    "mean_end_to_end_ms": 11338.0
+  },
+  "slices": [
+    {
+      "name": "ordinary_eval",
+      "tasks": 6,
+      "strict_successes": 4,
+      "correct_queries": 6,
+      "weighted_mean_decision_latency_ms": 61.124260355029584,
+      "mean_end_to_end_ms": 10755.666666666666
+    },
+    {
+      "name": "ordinary_final_eval",
+      "tasks": 6,
+      "strict_successes": 3,
+      "correct_queries": 6,
+      "weighted_mean_decision_latency_ms": 86.18435754189944,
+      "mean_end_to_end_ms": 11818.0
+    },
+    {
+      "name": "constraint_eval",
+      "tasks": 6,
+      "strict_successes": 6,
+      "correct_configurations": 6,
+      "weighted_mean_decision_latency_ms": 70.16167664670658,
+      "mean_end_to_end_ms": 11440.333333333334
+    }
+  ],
+  "ordinary_eval_tasks": [
+    {"route": "Basel to Edinburgh", "date": "2027-04-21", "strict": true},
+    {"route": "Florence to Vienna", "date": "2027-04-28", "strict": true},
+    {"route": "Bilbao to Brussels", "date": "2027-05-05", "strict": true},
+    {"route": "Salzburg to Copenhagen", "date": "2027-05-12", "strict": false, "failed_check": "visible results"},
+    {"route": "Turin to Prague", "date": "2027-05-19", "strict": true},
+    {"route": "Luxembourg to Milan", "date": "2027-05-26", "strict": false, "failed_check": "visible results"}
+  ],
+  "ordinary_final_eval_tasks": [
+    {"route": "Bergen to Barcelona", "date": "2027-06-02", "strict": true},
+    {"route": "Marseille to Warsaw", "date": "2027-06-09", "strict": false, "failed_check": "visible results"},
+    {"route": "Bologna to Oslo", "date": "2027-06-16", "strict": false, "failed_check": "visible results"},
+    {"route": "Zagreb to Amsterdam", "date": "2027-06-23", "strict": true},
+    {"route": "Tallinn to Paris", "date": "2027-06-30", "strict": false, "failed_check": "visible results"},
+    {"route": "Sofia to Copenhagen", "date": "2027-07-07", "strict": true}
+  ],
+  "constraint_eval_tasks": [
+    {"route": "Toulouse to Lisbon", "date": "2027-03-09", "constraints": "nonstop", "strict": true},
+    {"route": "Bilbao to Milan", "date": "2027-03-16", "constraints": "maximum price $400", "strict": true},
+    {"route": "Marseille to Athens", "date": "2027-04-13", "constraints": "nonstop and maximum price $700", "strict": true},
+    {"route": "Naples to Zurich", "date": "2027-04-20", "constraints": "nonstop", "strict": true},
+    {"route": "Venice to Berlin", "date": "2027-05-11", "constraints": "maximum price $500", "strict": true},
+    {"route": "Dublin to Oslo", "date": "2027-05-18", "constraints": "nonstop and maximum price $600", "strict": true}
+  ]
+}

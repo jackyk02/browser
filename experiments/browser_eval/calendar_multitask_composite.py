@@ -13,9 +13,16 @@ def calendar_multitask_request(
     request: dict,
     calendar_model: str,
     history: list[dict],
+    *,
+    abstract_state: bool = False,
 ) -> tuple[dict, dict[str, str | None]] | None:
     """Build the stage question for the shared multitask calendar checkpoint."""
-    routed = calendar_stage_request(request, calendar_model, history)
+    routed = calendar_stage_request(
+        request,
+        calendar_model,
+        history,
+        abstract_state=abstract_state,
+    )
     if routed is None:
         return None
     body, stage_targets = routed
@@ -29,6 +36,7 @@ def make_calendar_multitask_composite_chooser(
     *,
     base_choose,
     tagged_unified_policy: bool = False,
+    abstract_calendar_stage_state: bool = False,
 ):
     """Route dense calendars to one learned checkpoint and everything else to r73."""
 
@@ -37,7 +45,12 @@ def make_calendar_multitask_composite_chooser(
         request, targets, controls, operations = build_request(
             state, goal, history, base_config.name, prompts,
         )
-        routed = calendar_multitask_request(request, calendar_model, history)
+        routed = calendar_multitask_request(
+            request,
+            calendar_model,
+            history,
+            abstract_state=abstract_calendar_stage_state,
+        )
         if routed is None:
             return base_choose(state, goal, history)
         calendar_request, stage_targets = routed

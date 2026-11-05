@@ -1,0 +1,89 @@
+{
+  "checkpoint": "clm-flights-lodging-r194",
+  "split": "probe",
+  "protocol": "matched lodging probe evaluation; same representation, helper, and verifier; all scored form/calendar choices are learned; eval split unopened",
+  "trials": 3,
+  "successes": 3,
+  "task_success_rate": 1.0,
+  "failure_counts": {},
+  "results": [
+    {
+      "task_id": "probe-hotels-seoul-2027-01-13",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 10,
+        "action_count": 10,
+        "mean_decision_latency_ms": 4.6,
+        "median_decision_latency_ms": 4.0,
+        "mean_server_latency_ms": 1.1400000000000001,
+        "agent_elapsed_ms": 6830,
+        "end_to_end_ms": 11071
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe-hotels-auckland-2027-03-22",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 12,
+        "action_count": 12,
+        "mean_decision_latency_ms": 4.916666666666667,
+        "median_decision_latency_ms": 3.5,
+        "mean_server_latency_ms": 0.975,
+        "agent_elapsed_ms": 13883,
+        "end_to_end_ms": 18204
+      },
+      "error": null
+    },
+    {
+      "task_id": "probe-hotels-ljubljana-2027-04-14",
+      "success": true,
+      "checks": {
+        "result_page": true,
+        "surface": true,
+        "location": true,
+        "check_in": true,
+        "check_out": true,
+        "exact_date_years": true,
+        "adults": true,
+        "filters": true,
+        "visible_results": true
+      },
+      "failure_categories": [],
+      "metrics": {
+        "decision_count": 13,
+        "action_count": 13,
+        "mean_decision_latency_ms": 5.538461538461538,
+        "median_decision_latency_ms": 3.0,
+        "mean_server_latency_ms": 1.0461538461538462,
+        "agent_elapsed_ms": 11669,
+        "end_to_end_ms": 15868
+      },
+      "error": null
+    }
+  ]
+}

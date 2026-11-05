@@ -1,0 +1,81 @@
+{
+ "best_epoch": 1,
+ "selection_split": "val",
+ "selection_metric": "acc",
+ "selection_score": 1.0,
+ "val": {
+  "acc": 1.0,
+  "soft_ce": 0.021468331183552476,
+  "row_exact": 1.0,
+  "task_exact": 1.0,
+  "per_question": {
+   "calendar_stage": 1.0,
+   "click_target": 1.0
+  }
+ },
+ "test": {
+  "acc": 0.9791154791154791,
+  "soft_ce": 0.07570055635252404,
+  "row_exact": 0.9791154791154791,
+  "task_exact": 0.9514824797843666,
+  "per_question": {
+   "calendar_stage": 1.0,
+   "click_target": 0.9534
+  }
+ },
+ "init_test": {
+  "acc": 0.9459459459459459,
+  "soft_ce": 0.1538274267674664,
+  "row_exact": 0.9459459459459459,
+  "task_exact": 0.9353099730458221,
+  "per_question": {
+   "calendar_stage": 0.941,
+   "click_target": 0.9521
+  }
+ },
+ "majority_val": 0.2731829573934837,
+ "majority_test": 0.171990171990172,
+ "train_questions": 32318,
+ "minutes": 3.59,
+ "args": {
+  "task": "choice",
+  "out_dir": "/root/clm-runtime/runs/browser-choice-calendar-visibility-r209",
+  "benchmark": null,
+  "emb_dir": null,
+  "hf_dataset": null,
+  "data": "/root/clm-runtime/data/browser/clm-choice-calendar-visibility-v3-parquet",
+  "workflow": "all",
+  "hf_cache": null,
+  "hf_split": null,
+  "embed_model": "Qwen/Qwen3-8B",
+  "embed_url": "http://127.0.0.1:8090/v1/embeddings",
+  "served_model_name": "qwen3-8b",
+  "max_len": 8192,
+  "gpu_mem": 0.85,
+  "embed_cache": null,
+  "init_ckpt": "/root/clm-runtime/runs/browser-choice-calendar-long-horizon-r207/best_head.pt",
+  "width": null,
+  "depth": null,
+  "proj": 512,
+  "epochs": 10,
+  "batch": 64,
+  "lr": 1e-05,
+  "weight_decay": 0.0,
+  "val_frac": 0.1,
+  "patience": 4,
+  "seed": 209,
+  "gpu": 0,
+  "holdout_folds": null,
+  "holdout_tasks": null,
+  "folds": null,
+  "fold_index": null,
+  "fold_config": null,
+  "sampler": "random",
+  "tasks_per_batch": 4,
+  "clm_select_metric": "within_task_top1",
+  "targets": "hard",
+  "loss": "softce",
+  "choice_select_split": "val",
+  "choice_select_metric": "acc"
+ }
+}

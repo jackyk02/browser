@@ -1,0 +1,12 @@
+{
+  "policy": "verified successful lodging trajectories only; train/dev locations disjoint",
+  "question_id": "lodging_action",
+  "train_tasks": 8,
+  "dev_tasks": 6,
+  "train_rows": 976,
+  "dev_rows": 48,
+  "train_copies": 16,
+  "train_sha256": "59ecd0b79392b9bd1d761712dc68e655ee523bdb9b5d28923e1793740fd01516",
+  "dev_sha256": "875b07cc0e1e792200fc93e4234feb7a1d100a2e1cc60022b30a7785e1ec81fa",
+  "eval_split_opened": false
+}

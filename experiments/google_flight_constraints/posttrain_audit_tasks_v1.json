@@ -1,0 +1,82 @@
+{
+  "protocol": {
+    "name": "r205-posttrain-audit-v1",
+    "frozen_before_execution": true,
+    "checkpoint": "clm-flights-constraints-r205",
+    "notes": "New route/date pairs and filter combinations. Run once without model or harness changes; report the raw result. The sealed evaluation split in tasks.json remains unopened."
+  },
+  "tasks": [
+    {
+      "id": "audit-v1-reykjavik-helsinki-nonstop",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Reykjavik",
+      "destination": "Helsinki",
+      "date": "2026-12-22",
+      "constraints": {"nonstop": true}
+    },
+    {
+      "id": "audit-v1-malaga-brussels-price",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Malaga",
+      "destination": "Brussels",
+      "date": "2027-01-06",
+      "constraints": {"max_price_usd": 650}
+    },
+    {
+      "id": "audit-v1-lisbon-paris-tap",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Lisbon",
+      "destination": "Paris",
+      "date": "2027-01-13",
+      "constraints": {"airline": "Tap Air Portugal"}
+    },
+    {
+      "id": "audit-v1-vienna-berlin-austrian",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Vienna",
+      "destination": "Berlin",
+      "date": "2027-01-20",
+      "constraints": {"airline": "Austrian"}
+    },
+    {
+      "id": "audit-v1-barcelona-paris-carry-on",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Barcelona",
+      "destination": "Paris",
+      "date": "2027-01-27",
+      "constraints": {"carry_on_bags": 1}
+    },
+    {
+      "id": "audit-v1-berlin-vienna-before-23",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Berlin",
+      "destination": "Vienna",
+      "date": "2027-02-03",
+      "constraints": {"departure_before_hour": 23}
+    },
+    {
+      "id": "audit-v1-madrid-lisbon-nonstop-before-12",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Madrid",
+      "destination": "Lisbon",
+      "date": "2027-02-10",
+      "constraints": {"nonstop": true, "departure_before_hour": 12}
+    },
+    {
+      "id": "audit-v1-milan-london-easyjet-price",
+      "split": "dev",
+      "kind": "google_flights_constraint",
+      "origin": "Milan",
+      "destination": "London",
+      "date": "2027-02-17",
+      "constraints": {"max_price_usd": 650, "airline": "easyJet"}
+    }
+  ]
+}

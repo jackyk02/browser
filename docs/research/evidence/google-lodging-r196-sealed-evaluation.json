@@ -1,0 +1,31 @@
+{
+  "checkpoint": "clm-flights-lodging-filters-r196",
+  "evaluation_date": "2026-11-03",
+  "protocol": {
+    "attempts_per_task": 1,
+    "retries": 0,
+    "checkpoint_changes_after_opening": false,
+    "harness_changes_after_opening": false,
+    "browser_and_model_colocated_on_gpu_host": true,
+    "deterministic_calendar": false,
+    "exact_task_text_helper": true
+  },
+  "summary": {
+    "tasks": 6,
+    "strict_successes": 5,
+    "decision_count": 57,
+    "action_count": 54,
+    "weighted_mean_decision_latency_ms": 53.1578947368421,
+    "weighted_mean_server_latency_ms": 48.82105263157895,
+    "mean_agent_elapsed_ms": 8996.166666666666,
+    "mean_end_to_end_ms": 13667.166666666666
+  },
+  "tasks": [
+    {"id":"hotels-kyoto-2027-01-05","surface":"hotels","location":"Kyoto, Japan","check_in":"2027-01-05","check_out":"2027-01-09","adults":2,"strict":true},
+    {"id":"hotels-edinburgh-2027-02-23","surface":"hotels","location":"Edinburgh, United Kingdom","check_in":"2027-02-23","check_out":"2027-02-27","adults":1,"strict":true},
+    {"id":"hotels-miami-2027-03-30","surface":"hotels","location":"Miami, Florida","check_in":"2027-03-30","check_out":"2027-04-03","adults":3,"strict":true},
+    {"id":"rentals-vancouver-2027-01-08","surface":"vacation_rentals","location":"Vancouver, Canada","check_in":"2027-01-08","check_out":"2027-01-12","adults":2,"strict":true},
+    {"id":"rentals-prague-2027-03-05","surface":"vacation_rentals","location":"Prague, Czechia","check_in":"2027-03-05","check_out":"2027-03-09","adults":1,"strict":false,"failure":"autocomplete entity not recognized"},
+    {"id":"rentals-new-orleans-2027-04-06","surface":"vacation_rentals","location":"New Orleans, Louisiana","check_in":"2027-04-06","check_out":"2027-04-10","adults":3,"strict":true}
+  ]
+}

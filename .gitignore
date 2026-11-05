@@ -8,6 +8,8 @@ __pycache__/
 .runtime/
 .DS_Store
 artifacts/
+# Raw browser recordings stay in artifacts; existing historical demos remain tracked.
+docs/research/media/*.mp4
 *.egg-info/
 *.log
 *.pt

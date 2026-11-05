@@ -34,6 +34,8 @@ def calendar_stage_request(
     request: dict,
     stage_model: str,
     history: list[dict],
+    *,
+    abstract_state: bool = False,
 ) -> tuple[dict, dict[str, str | None]] | None:
     """Create a five-way semantic stage choice for a real dense calendar."""
     question = request.get("questions", {}).get("click_target")
@@ -102,19 +104,34 @@ def calendar_stage_request(
         for stage in STAGE_TEXT
         if stage in stage_targets
     }
-    body = {
-        "model": stage_model,
-        "state": {
+    minimum = min(dates.values())
+    maximum = max(dates.values())
+    if len(exact) == 1:
+        requested_position = "visible"
+    elif requested < minimum:
+        requested_position = "before_visible_range"
+    else:
+        requested_position = "after_visible_range"
+    if abstract_state:
+        stage_state = {
+            # Stage selection only needs the requested date's relation to the
+            # observed grid.  This avoids brittle arithmetic over unseen date
+            # strings and makes these route-independent states reusable.
+            "requested_date_position": requested_position,
+            "requested_date_selected": selected == requested,
+            "last_calendar_action": last,
+        }
+    else:
+        stage_state = {
             "requested_date": requested,
-            # During Google's horizontal calendar animation, the first or last
-            # visible day can shift by a few days between snapshots.  The stage
-            # policy only needs the visible month range; bucketing the edges
-            # lets the same state embedding be reused across routes and frames.
-            "visible_date_min": _month_bucket(min(dates.values())),
-            "visible_date_max": _month_bucket(max(dates.values())),
+            "visible_date_min": _month_bucket(minimum),
+            "visible_date_max": _month_bucket(maximum),
             "selected_date": selected,
             "last_calendar_action": last,
-        },
+        }
+    body = {
+        "model": stage_model,
+        "state": stage_state,
         "questions": {
             "calendar_stage": {
                 "type": "choice",

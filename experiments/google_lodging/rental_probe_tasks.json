@@ -1,0 +1,11 @@
+{
+  "description": "Vacation Rentals-only transfer probe: locations absent from every serialized lodging training row and all declared task/probe manifests. Excluded from training and sealed evaluation.",
+  "tasks": [
+    {"id":"probe-rentals-savannah-2027-05-12","split":"probe","surface":"vacation_rentals","location":"Savannah, Georgia","check_in":"2027-05-12","check_out":"2027-05-16","adults":2},
+    {"id":"probe-rentals-tulum-2027-06-16","split":"probe","surface":"vacation_rentals","location":"Tulum, Mexico","check_in":"2027-06-16","check_out":"2027-06-20","adults":3},
+    {"id":"probe-rentals-queenstown-2027-07-14","split":"probe","surface":"vacation_rentals","location":"Queenstown, New Zealand","check_in":"2027-07-14","check_out":"2027-07-18","adults":1},
+    {"id":"probe-rentals-banff-2027-08-11","split":"probe","surface":"vacation_rentals","location":"Banff, Canada","check_in":"2027-08-11","check_out":"2027-08-15","adults":2},
+    {"id":"probe-rentals-ubud-2027-09-08","split":"probe","surface":"vacation_rentals","location":"Ubud, Indonesia","check_in":"2027-09-08","check_out":"2027-09-12","adults":3},
+    {"id":"probe-rentals-galway-2027-09-22","split":"probe","surface":"vacation_rentals","location":"Galway, Ireland","check_in":"2027-09-22","check_out":"2027-09-26","adults":1}
+  ]
+}
