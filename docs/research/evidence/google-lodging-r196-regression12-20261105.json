@@ -6,6 +6,13 @@
   "successes": 12,
   "task_success_rate": 1.0,
   "failure_counts": {},
+  "aggregate": {
+    "decision_count": 187,
+    "decision_weighted_latency_ms": 7.5828877005347595,
+    "task_mean_decision_latency_ms": 7.239286205470669,
+    "mean_agent_elapsed_ms": 12696.5,
+    "mean_end_to_end_ms": 17339.083333333332
+  },
   "results": [
     {
       "task_id": "v3-eval-hotels-mendoza-plain",

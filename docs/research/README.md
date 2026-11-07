@@ -1,5 +1,11 @@
 # CLM browser-agent research package
 
+For a concise public-facing overview, start with the repository
+[`README.md`](../../README.md). Copy-ready descriptions for Azalea and Discord
+are in [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md), and the longer narrative is
+in [`BLOG_DRAFT.md`](BLOG_DRAFT.md). This document remains the technical index
+and chronological research guide.
+
 This directory is the entry point for the research work built on top of the
 Jev Ultrafast browser harness. It separates the current reproducible pipeline
 from the chronological experiment history.

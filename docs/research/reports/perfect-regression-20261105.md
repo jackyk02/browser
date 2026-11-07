@@ -14,6 +14,28 @@ Lodging checkpoint: `clm-flights-lodging-filters-r196`
 | **Flights combined** | **18/18** | **32.9 ms** task-mean | **8.47 s** |
 | **Hotels + Vacation Rentals** | **12/12** | **7.2 ms** task-mean | **17.34 s** |
 
+For comparison tables elsewhere in the repository, latency is weighted across
+all individual decisions: **29.9 ms** for Flights (438 decisions) and **7.6
+ms** for lodging (187 decisions). The task-means above give every task equal
+weight and are retained to describe the regression suites themselves.
+
+## Flights timing distribution
+
+The combined 8.47-second mean hides three distinct workloads:
+
+| Flights slice | Learned agent loop | Verified end to end | Range, learned / verified |
+| --- | ---: | ---: | ---: |
+| Near-date one way | **3.80 s** | 5.62 s | 3.53–3.99 / 5.32–6.04 s |
+| Long-horizon one way | 8.38 s | 10.32 s | 7.36–11.36 / 9.22–12.98 s |
+| Nonstop/price filters | 7.55 s | 9.47 s | 5.95–8.69 / 7.61–10.74 s |
+
+The learned loop is the portion visible in a browser recording. Verified end
+to end additionally includes browser setup, result settling, and final
+verification. The sanitized per-task values are in
+[`google-flights-r206-regression18-timing-distribution-20261105.json`](../evidence/google-flights-r206-regression18-timing-distribution-20261105.json).
+
+![Distribution of r206 task times](../media/r206-flight-time-distribution.svg)
+
 Chrome and CLM were co-located on the RTX 4090 host. The service was warm and
 used its normal embedding/action cache. Every task started in a fresh browser
 context. CLM chose the ticket/surface, form, autocomplete, calendar movement,

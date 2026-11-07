@@ -1,0 +1,37 @@
+{
+  "checkpoint": "clm-flights-unified-r206",
+  "date": "2026-11-05",
+  "timing_boundary": {
+    "agent_elapsed_ms": "Learned agent loop: model decisions plus browser actions, excluding browser setup and final verification.",
+    "end_to_end_ms": "Browser setup, learned agent loop, result settling, and independent final verification."
+  },
+  "aggregate": {
+    "trials": 18,
+    "successes": 18,
+    "decision_count": 438,
+    "decision_weighted_latency_ms": 29.929223744292237,
+    "task_mean_decision_latency_ms": 32.92091616759989,
+    "mean_agent_elapsed_ms": 6577.888888888889,
+    "mean_end_to_end_ms": 8466.944444444445
+  },
+  "tasks": [
+    {"slice": "near_date", "task_id": "latency-dubrovnik-budapest-2026-11-19", "agent_elapsed_ms": 3847, "end_to_end_ms": 6041},
+    {"slice": "near_date", "task_id": "latency-gdansk-prague-2026-12-10", "agent_elapsed_ms": 3534, "end_to_end_ms": 5370},
+    {"slice": "near_date", "task_id": "latency-reykjavik-copenhagen-2026-12-03", "agent_elapsed_ms": 3555, "end_to_end_ms": 5317},
+    {"slice": "near_date", "task_id": "latency-split-vienna-2026-12-24", "agent_elapsed_ms": 3912, "end_to_end_ms": 5655},
+    {"slice": "near_date", "task_id": "latency-valencia-lyon-2026-11-26", "agent_elapsed_ms": 3986, "end_to_end_ms": 5582},
+    {"slice": "near_date", "task_id": "latency-verona-brussels-2026-12-17", "agent_elapsed_ms": 3961, "end_to_end_ms": 5781},
+    {"slice": "long_horizon", "task_id": "flights-bergen-barcelona-2027-06-02", "agent_elapsed_ms": 7678, "end_to_end_ms": 9334},
+    {"slice": "long_horizon", "task_id": "flights-bologna-oslo-2027-06-16", "agent_elapsed_ms": 11357, "end_to_end_ms": 12977},
+    {"slice": "long_horizon", "task_id": "flights-marseille-warsaw-2027-06-09", "agent_elapsed_ms": 8047, "end_to_end_ms": 10197},
+    {"slice": "long_horizon", "task_id": "flights-sofia-copenhagen-2027-07-07", "agent_elapsed_ms": 8347, "end_to_end_ms": 9924},
+    {"slice": "long_horizon", "task_id": "flights-tallinn-paris-2027-06-30", "agent_elapsed_ms": 7472, "end_to_end_ms": 10257},
+    {"slice": "long_horizon", "task_id": "flights-zagreb-amsterdam-2027-06-23", "agent_elapsed_ms": 7362, "end_to_end_ms": 9219},
+    {"slice": "filters", "task_id": "constraint-eval-bilbao-milan-price", "agent_elapsed_ms": 6312, "end_to_end_ms": 8294},
+    {"slice": "filters", "task_id": "constraint-eval-dublin-oslo-both", "agent_elapsed_ms": 8641, "end_to_end_ms": 10284},
+    {"slice": "filters", "task_id": "constraint-eval-marseille-athens-both", "agent_elapsed_ms": 8693, "end_to_end_ms": 10741},
+    {"slice": "filters", "task_id": "constraint-eval-naples-zurich-nonstop", "agent_elapsed_ms": 7414, "end_to_end_ms": 9932},
+    {"slice": "filters", "task_id": "constraint-eval-toulouse-lisbon-nonstop", "agent_elapsed_ms": 5954, "end_to_end_ms": 7608},
+    {"slice": "filters", "task_id": "constraint-eval-venice-berlin-price", "agent_elapsed_ms": 8312, "end_to_end_ms": 9965}
+  ]
+}
