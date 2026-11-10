@@ -25,78 +25,70 @@ action can move the browser into a state that never appeared in the successful
 training data.
 
 The short answer is encouraging: released CLM failed the initial Flights
-evaluation, while the selected fine-tuned checkpoint now passes 18/18 in the
-complete post-diagnosis regression. The more interesting answer is what it took
-to get there—and why high offline accuracy was never sufficient evidence on
-its own.
+evaluation, while the selected fine-tuned model reached **100% success in the
+latest full test suite**. The more interesting answer is what it took to get
+there—and why strong per-step accuracy was not enough on its own.
 
-## The policy boundary
+## How the browser loop works
 
 We kept the browser loop deliberately small:
 
-1. Observe the live page through its DOM and accessibility representation.
-2. Enumerate only actions the browser can execute from that state.
-3. Ask the decision policy to choose one operation and one indexed target.
+1. Read the current page.
+2. List the actions the browser can execute from that page.
+3. Ask the model to choose one action and one target.
 4. Execute it once.
 5. Observe the resulting page and repeat.
 6. Verify the final outcome independently.
 
 The action menu contains choices such as `CLICK:17`, `TYPE_TEXT:8`, `WAIT`,
-`DONE`, and `BLOCKED`. CLM does not generate CSS selectors, JavaScript, or an
-open-ended plan. Each next request contains the newly observed page, whether
-the mutation caused a full navigation, opened a menu in place, or merely
-changed a field.
+`DONE`, and `BLOCKED`. CLM does not write browser code or invent a selector. It
+chooses from actions the browser harness has already found and can execute.
+After each action, the next request contains the updated page—even if the URL
+did not change.
 
-At every step we record the browser state, the complete candidate-action menu,
-the selected discrete action, the operation type, and the target browser
-element. This makes each successful trajectory directly convertible into a
-supervised choice example.
+At every step we record the browser state, all available actions, the selected
+action, the operation type, and the target browser element. This turns each
+successful browser run into a sequence of training examples.
 
-One control is worth stating precisely. After the policy chooses `TYPE_TEXT`
-and the correct field, an exact-text helper supplies the city or location from
-the task. The policy must still choose the field and then select the correct
-autocomplete option. This isolates action selection from free-form text
-generation and is held constant across the compared policies. Calendar
-navigation and exact-date selection are learned; no deterministic calendar is
-used in the current results.
+For text entry, we used the same helper across every model: after the model
+chose the correct field, the helper supplied the city or location from the
+task. The model still had to choose the field and the matching autocomplete
+option.
 
-## Building success-verified training data
+## Learning from successful browser runs
 
-We collected teacher trajectories from Jev and, in selected experiments,
-Qwen-27B. A trajectory was eligible for training only if an independent
-verifier confirmed the final route, dates, requested filters, and visible
-results. Failed runs were retained for diagnosis but were not silently turned
-into demonstrations.
+We collected browser runs from Jev and, in some experiments, Qwen-27B. We used
+a run for training only when a separate checker confirmed the final route,
+dates, requested filters, and visible results. Failed runs were kept for
+debugging but were not treated as correct examples.
 
-The exporters also reject evaluation and final-evaluation task IDs. This does
-not make every later result a pristine holdout—we label reused development and
-post-diagnosis regressions explicitly—but it prevents direct task leakage from
-the ordinary trajectory pipeline.
+We also kept evaluation task IDs out of the normal training export. Some later
+results reuse tasks we had already inspected; we label those reruns clearly
+rather than presenting them as untouched tests.
 
-The Qwen3-8B encoder remained frozen. Fine-tuning changed the CLM projection
-weights and, later, small conditional adapters for recognizable action spaces
-such as calendars, autocomplete menus, and result filters. These adapters live
-inside one served checkpoint. They are not a chain of LLMs: the runtime
-recognizes the current action-space format, and CLM still scores and selects
-the discrete action.
+We kept Qwen3-8B—the part that turns text into vectors—fixed. We trained the
+smaller CLM layers that choose the next action. We later added small learned
+updates for very different action lists, such as calendars, autocomplete
+menus, and result filters. These updates are stored inside one served model;
+they are not a chain of separate language models.
 
-## Zero-shot CLM failed differently from a generative agent
+## What released CLM did
 
-On the 18-task matched Flights manifest, released CLM selected `BLOCKED` on the
-first decision of every task. Its 1.78-second mean was therefore failure time,
-not task speed. The same released checkpoint was much stronger on the
-structurally similar lodging surface, completing 9/12 Hotels and Vacation
-Rentals tasks without lodging-specific fine-tuning.
+On the 18-task Flights evaluation, released CLM selected `BLOCKED` on the first
+decision of every task. Its 1.78-second average was therefore failure time, not
+fast completion. The same released model did better on Google Hotels and
+Vacation Rentals, completing 9 of 12 tasks without lodging-specific
+fine-tuning.
 
-This contrast mattered. It suggested that CLM was not generically incapable of
-browser use; its pretrained state-action geometry simply did not align with
-the particular Flights action distribution.
+This suggested that CLM was not generally incapable of browser use. Its
+existing training simply did not line up well with the choices exposed by
+Google Flights.
 
-## From trajectories to a complete Flights policy
+## What fine-tuning had to teach
 
-The first useful checkpoints learned ordinary form progress: choose one way,
-fill the missing field, select the right city, and search. Their main failures
-were exactly the ones a per-step classifier tends to hide:
+The first useful models learned the basic form: choose one way, fill the
+missing field, select the right city, and search. Their remaining mistakes
+were easy to miss in an offline accuracy score:
 
 - choosing a nearby but incorrect city from autocomplete;
 - confusing Departure and Return;
@@ -105,26 +97,23 @@ were exactly the ones a per-step classifier tends to hide:
 - declaring `DONE` while Google was still loading results; and
 - failing to recover after one incorrect action changed the page state.
 
-Calendar states were also unusually expensive. A raw date picker can contain
-dozens of dates plus route-dependent prices. We removed prices from the
-model-visible date labels and represented dates in a stable form. This did not
-hardcode the date decision: it made the candidate descriptions reusable across
-routes. We precomputed common action, airport-code, and date embeddings, so a
-warm calendar decision often needed no new action encoding.
+The calendar was also unusually expensive. A date picker can contain dozens of
+dates, each with a route-specific price. We removed prices from the text shown
+to the model and represented dates in a stable format. This made the same date
+actions reusable across routes. We then precomputed common action,
+airport-code, and date vectors.
 
-The selected `clm-flights-unified-r206` checkpoint eventually combined the
-strong ordinary Flights policy with learned modes for ticket type,
-autocomplete, calendars, and result constraints. It serves behind one endpoint
-and supports one-way, round-trip, nonstop, maximum price, airline, carry-on,
-and latest-departure tasks implemented by the evaluation layer.
+The selected Flights model, `clm-flights-unified-r206`, combines the general
+browser policy with learned behavior for ticket type, autocomplete, calendars,
+and result filters. It is served through one endpoint and supports the one-way,
+round-trip, nonstop, maximum-price, airline, carry-on, and latest-departure
+tasks in our evaluation.
 
 ## Live-browser results
 
-### Current results and evaluated baselines
+### Google Flights
 
-#### Google Flights
-
-| Policy | Success rate | Decision latency | End to end |
+| Model | Success rate | Decision latency | End to end |
 | --- | ---: | ---: | ---: |
 | Released CLM | 0% (0/18) | 47.4 ms | 1.78 s failure time |
 | **Fine-tuned CLM r206** | **100% (18/18)** | **29.9 ms** | **8.47 s** |
@@ -132,9 +121,9 @@ and latest-departure tasks implemented by the evaluation layer.
 | OpenAI Decisions | 5.6% (1/18) | 347.0 ms | 12.19 s |
 | Self-hosted Qwen3-8B | 0% (0/18) | 1,264.2 ms | 31.37 s |
 
-#### Hotels and Vacation Rentals
+### Google Hotels and Vacation Rentals
 
-| Policy | Success rate | Decision latency | End to end |
+| Model | Success rate | Decision latency | End to end |
 | --- | ---: | ---: | ---: |
 | Released CLM | 75.0% (9/12) | 6.6 ms | 23.5 s |
 | **Fine-tuned CLM r196** | **100% (12/12)** | **7.6 ms** | **17.34 s** |
@@ -142,143 +131,117 @@ and latest-departure tasks implemented by the evaluation layer.
 | OpenAI Decisions | 0% (0/12) | 343.2 ms | 18.3 s |
 | Self-hosted Qwen3-8B | 0% (0/12) | 1,171.9 ms | 29.6 s |
 
-The fine-tuned rows are the current post-diagnosis regressions. The other four
-policies come from the immediately preceding matched-provider pass and were not
-rerun after the generic fixes. That earlier pass used the same task manifests,
-goals, live browser surface, executable actions, exact-text control, browser
-context, and verifier family. Its full raw results remain in the
-[matched baseline report](reports/matched-browser-baselines.md). CLM and Chrome
-were co-located on an RTX 4090 with a warm embedding cache; Jev and OpenAI used
-hosted endpoints. These are deployed-system measurements, not pure neural
-compute. Decision latency is weighted across every model decision in a suite;
-the detailed regression report also preserves the per-task means.
+The fine-tuned scores come from our latest reruns of the full test sets. These
+happened after we inspected earlier failures and fixed three general browser or
+checking bugs; the model weights did not change. The other model rows come from
+the immediately preceding comparison on the same tasks. We preserve both sets
+of results in the linked reports rather than presenting the reruns as a new
+untouched test.
 
-The Flights manifest contains six near-date one-way searches, six long-horizon
-searches requiring repeated calendar navigation, and six searches with
-nonstop and/or maximum-price filters. The lodging set balances Hotels and
-Vacation Rentals, plain searches, guest counts, Pool, Free Wi-Fi, and 4+ guest
-rating.
+CLM and Chrome ran together on an RTX 4090 with a warm cache. Jev and OpenAI
+used hosted services. These numbers therefore compare the deployed systems,
+not the raw neural-network computation alone.
 
-### The 3–4 second fast path
+The Flights evaluation contains six near-date searches, six searches that
+require more calendar navigation, and six searches with nonstop or price
+filters. The lodging evaluation balances Hotels and Vacation Rentals, plain
+searches, guest counts, Pool, Free Wi-Fi, and 4+ guest rating.
 
-The 8.47-second Flights average combines workloads with very different numbers
-of required browser mutations:
+## Why some Flights demos take only 3–4 seconds
 
-| Flights slice | Success rate | Learned agent loop | Verified end to end |
+The 8.47-second Flights average combines tasks that require very different
+numbers of browser actions:
+
+| Task type | Success rate | Browser run | Fully checked run |
 | --- | ---: | ---: | ---: |
 | Near-date one way | **100% (6/6)** | **3.80 s mean** (3.53–3.99) | 5.62 s mean (5.32–6.04) |
 | Long-horizon one way | **100% (6/6)** | 8.38 s mean (7.36–11.36) | 10.32 s mean (9.22–12.98) |
 | Nonstop/price filters | **100% (6/6)** | 7.55 s mean (5.95–8.69) | 9.47 s mean (7.61–10.74) |
 
-The learned agent loop is the model-and-browser portion visible in a recording.
-The verified end-to-end boundary additionally includes browser setup, result
-settling, and independent verification. All six near-date learned flows finish
-in 3.53–3.99 seconds; the 8.47-second overall number is pulled upward by repeated
-calendar navigation and additional filter dialogs.
+The browser-run column is the model and browser interaction visible in a
+recording. The fully checked time also includes browser setup, waiting for
+results, and the final independent check. All six near-date browser runs
+finished between 3.53 and 3.99 seconds. Calendar movement and extra filter
+dialogs pull the overall average upward.
 
 ![Distribution of r206 task times](media/r206-flight-time-distribution.svg)
 
-Three apparent fine-tuned CLM failures in that historical pass later turned out
-to be generic systems issues: a results-evidence gate ended too early, a React
-price slider reverted before its native value committed, and the lodging
-verifier accepted `results` but not the grammatically singular `1 result`.
-After fixing those defects, the unchanged checkpoints passed 18/18 Flights and
-12/12 lodging tasks. Because we inspected the failures before making the fixes,
-these are post-diagnosis regressions—not fresh sealed estimates—and we report
-both sets of numbers.
+Three apparent model failures in the earlier comparison were actually general
+system bugs: one run stopped before results appeared, a price slider reverted
+during a page update, and the lodging checker missed the singular text
+`1 result`. After those fixes, the same model weights passed the complete test
+suites. Because we inspected the failures first, we describe these as rerun
+results rather than untouched test results.
 
-## Why caching helps without making the whole task instantaneous
+## What caching changed
 
-CLM can cache state and action embeddings independently. In our deployment we
-precomputed 17,576 three-letter airport codes, 1,826 calendar dates, requested-
-date query vectors, and common browser actions. Stable date labels omit prices,
-so the same candidate can be reused across routes.
+We precomputed vectors for 17,576 three-letter airport codes, 1,826 calendar
+dates, and common browser actions. Stable date labels no longer include
+changing prices, so they can be reused across routes.
 
-That makes repeated decisions extremely cheap, but a browser task is still
-sequential. Every click can create a new page state that must be observed and
-sometimes encoded. Google also controls autocomplete latency, calendar
-animation, React rerenders, and result loading. In the 18-task post-diagnosis
-Flights regression, decision-weighted latency was 29.9 ms (32.9 ms when each
-task is weighted equally), while mean end-to-end time was 8.47 seconds. The
-remaining wall time was mostly browser work, not CLM scoring.
+Caching makes repeated action choices very cheap, but it cannot make the whole
+browser task instant. Every click can create a new page state that still needs
+to be read. Google also controls menu delays, animations, page updates, and
+result loading. Across the 18-task Flights regression, CLM took 29.9 ms per
+decision, while the complete task averaged 8.47 seconds. Most of that time was
+spent moving through the browser and waiting for the page, not scoring actions.
 
-## Hard negatives: a useful local improvement that did not generalize
+## Hard negatives helped locally, not end to end
 
-For each successful state and ground-truth action, Qwen-27B received the exact
-menu of executable alternatives and generated three plausible but incorrect
-actions. Examples included the wrong nearby airport, an adjacent date, the
-opposite calendar direction, or reopening a completed field.
+We also tested “hard negatives”: wrong actions that look very similar to the
+correct choice. Given a real browser state and its correct action, Qwen-27B
+generated alternatives such as a nearby airport, an adjacent date, the wrong
+calendar direction, or a field that was already complete.
 
-The resulting dataset covered 1,244 real states and 3,732 synthetic negatives.
-Focused replay accuracy improved from 95.45% to 96.73%, correcting 20 errors
-with zero focused regressions. Task-disjoint accuracy, however, stayed at
-93.20%, and the new head did not improve broader live completion.
+The resulting dataset contained 3,732 generated wrong actions across 1,244
+real states. Accuracy on the decisions targeted by this data improved from
+95.45% to 96.73%, fixing 20 errors without creating new errors in that focused
+test. Accuracy on tasks kept separate from this data stayed at 93.20%, and live
+browser success did not improve.
 
-This is an important negative result. The hard negatives successfully changed
-the intended local decision boundary. They did not supply the variety of new
-state transitions needed to improve a long browser trajectory.
+The extra data taught the intended local distinctions, but it did not add
+enough new browser situations to improve a complete multi-step run.
 
-## InfoNCE versus cross-entropy
+## Comparing two training losses
 
-The main Flights ablation favored InfoNCE: 85.6% versus 81.4% held-out accuracy
-in the matched experiment. Cross-entropy was still useful for some small,
-targeted adapter updates where all confusing candidates competed within the
-same row. The practical lesson was not that one loss always wins. The loss has
-to match the comparison structure: batch-level contrast for broad representation
-learning, or explicit within-state competition for a small surgical repair.
+We compared InfoNCE, the contrastive loss used in the main recipe, with standard
+cross-entropy. InfoNCE performed better in the main Flights experiment: 85.6%
+versus 81.4% accuracy on examples not used for training. Cross-entropy was still
+useful for a few small, focused repairs where the model only needed to separate
+closely related actions on the same page.
 
-## The offline-to-online gap
+The practical lesson was simple: the best training objective depends on the
+kind of examples being compared.
 
-A controlled customer-support browser experiment made the compounding problem
-especially clear. Fine-tuning raised held-out row-exact accuracy from 20.0% to
-65.7% and operation accuracy to 98.6%, yet the selected support checkpoint
-completed only 2/10 live held-out tasks. Later datasets improved route choice
-or dropdown accuracy while breaking workflow order.
+## Why offline accuracy was not enough
 
-Per-step accuracy is not the same as policy reliability. Errors are correlated,
-the state distribution shifts after a mistake, and a 95%-accurate decision
-maker can still be brittle over a long sequence. This is why every checkpoint
-in this project is evaluated in the browser rather than promoted from replay
-accuracy alone.
+A separate customer-support browser experiment made this especially clear.
+Fine-tuning raised per-step accuracy on examples not used for training from
+20.0% to 65.7%, yet the model completed only 2 of 10 live tasks.
 
-## What we would do next
-
-The next useful work is less about adding copies of familiar trajectories and
-more about expanding the state distribution:
-
-1. Create a new sealed cross-surface evaluation before further tuning.
-2. Collect genuinely new successful recovery, autocomplete, and filter states.
-3. Co-train Flights and lodging while measuring retention on both, rather than
-   assuming similar Google UI implies transfer.
-4. Stabilize Booking.com and Expedia execution before interpreting cross-site
-   model quality.
-5. Compare the current independent state/action embeddings with a
-   candidate-conditioned scorer that jointly represents the state and each
-   complete action.
-6. Keep execution reliability, verifier correctness, and policy accuracy as
-   separate reported quantities.
+Small mistakes compound in a browser. One wrong click changes the next page and
+can move the agent outside the situations it learned from. A model that is
+usually right on individual decisions can therefore remain unreliable over a
+long sequence. This is why we evaluated every important model in the live
+browser instead of promoting it from offline accuracy alone.
 
 ## Takeaway
 
-Fine-tuning did not merely teach CLM to replay one route. It turned a released
-checkpoint that immediately blocked on Flights into a fast action policy that
-handled one-way and round-trip forms, dynamic calendars, ambiguous
-autocomplete, and several result filters. The same approach transferred to
-Hotels and Vacation Rentals, where fine-tuned CLM outperformed the compared
-hosted decision policies in our matched deployment.
+Fine-tuning turned a released model that immediately gave up on Google Flights
+into a fast browser policy that handled ticket types, dynamic calendars,
+ambiguous autocomplete options, and several result filters. The same approach
+also transferred to Google Hotels and Vacation Rentals.
 
-The remaining limitation is equally clear: browser reliability is a property
-of the full system and trajectory distribution, not a single offline accuracy
-number. Contrastive action selection can make the decision layer very fast.
-Making it broadly reliable still requires diverse successful states, honest
-end-to-end evaluation, and careful separation of model errors from browser and
-verifier failures.
+The experiments showed both the promise and the limitation of contrastive
+browser policies. Cached action scoring can make the model decision very fast.
+Reliable completion still depends on varied training situations, careful live
+evaluation, and a browser system that waits for and checks the right evidence.
 
 ## Reproducibility and evidence
 
 - [Repository](https://github.com/jatin6/clm-browser-agent-research)
 - [Matched baseline report](reports/matched-browser-baselines.md)
-- [Post-diagnosis 18/18 and 12/12 regression](reports/perfect-regression-20261105.md)
+- [Latest Flights and lodging test results](reports/perfect-regression-20261105.md)
 - [Checkpoint registry](CHECKPOINTS.md)
 - [Reproduction guide](REPRODUCE.md)
 - [Hard-negative ablation](reports/hard-negative-ablation.md)
