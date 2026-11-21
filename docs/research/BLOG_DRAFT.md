@@ -147,6 +147,11 @@ require more calendar navigation, and six searches with nonstop or price
 filters. The lodging evaluation balances Hotels and Vacation Rentals, plain
 searches, guest counts, Pool, Free Wi-Fi, and 4+ guest rating.
 
+![Pareto frontiers for mean decision latency and verified task success on Flights and lodging](media/flights-lodging-pareto.png)
+
+Farther left means faster decisions, and higher means more tasks succeeded.
+The dashed line shows the best success rate reached at each latency budget.
+
 ## Why some Flights demos take only 3–4 seconds
 
 The 8.47-second Flights average combines tasks that require very different

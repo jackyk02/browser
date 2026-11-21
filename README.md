@@ -55,6 +55,11 @@ These are deployed-system measurements, not pure kernel benchmarks.
 Decision latency in the headline tables is weighted across all decisions, so
 longer tasks contribute in proportion to the number of model calls.
 
+![Pareto frontiers for mean decision latency and verified task success on Flights and lodging](docs/research/media/flights-lodging-pareto.png)
+
+Farther left means faster decisions, and higher means more tasks succeeded.
+The dashed line shows the best success rate reached at each latency budget.
+
 ### Why the Flights average is 8.47 seconds
 
 The aggregate combines three very different workloads. Simple near-date
