@@ -16,8 +16,8 @@ and matched comparisons with Jev, self-hosted Qwen, and OpenAI Decisions.
 
 ## Headline results
 
-The current fine-tuned checkpoints pass the complete Flights and lodging
-regression suites. The latest available evaluated-policy comparison is:
+The fine-tuned checkpoints passed the complete Flights and lodging regression
+suites in November. The tables show the November comparison.
 
 ### Google Flights
 
@@ -58,7 +58,15 @@ longer tasks contribute in proportion to the number of model calls.
 ![Pareto frontiers for mean decision latency and verified task success on Flights and lodging](docs/research/media/flights-lodging-pareto.png)
 
 Farther left means faster decisions, and higher means more tasks succeeded.
-The dashed line shows the best success rate reached at each latency budget.
+The dashed line shows the November frontier. The open diamonds show later
+runs for Baseten Elephant-1, Ripple 65B, and Qwen3.8-27B. Google traffic
+checks affected four Elephant-1 lodging attempts and two Qwen3.8-27B lodging
+attempts.
+
+The [combined chart](docs/research/media/travel-pareto-combined.png) and
+[30-task table](docs/research/BLOG_DRAFT.md#all-30-travel-tasks) pool both
+suites. The [later baseline results](docs/research/evidence/travel-later-baselines-202612.json)
+include the task list and per-task timings.
 
 ### Why the Flights average is 8.47 seconds
 

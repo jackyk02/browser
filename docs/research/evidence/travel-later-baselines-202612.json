@@ -1,0 +1,482 @@
+{
+  "description": "Per-task results for the three later travel baselines shown in the Pareto charts.",
+  "protocol": {
+    "tasks": "18 Google Flights and 12 Google Hotels or Vacation Rentals tasks. Six near-term Flights dates moved forward by 28 days from the November comparison.",
+    "evaluation": "One live attempt per task and model, a fresh browser context, and independent result verification. The three models ran separately with browser and model co-located.",
+    "time_budget_seconds": 45,
+    "action_budgets": {
+      "flights": 35,
+      "lodging": 45
+    },
+    "latency": "Decision latency is summed over measured decisions. Attempt time covers the complete trial, including failures.",
+    "success": "Traffic checks, failed verification, and runs exceeding the published budgets count as failures."
+  },
+  "columns": [
+    "task_id",
+    "passed",
+    "decision_count",
+    "decision_latency_sum_ms",
+    "attempt_time_ms",
+    "google_traffic_check"
+  ],
+  "tasks": [
+    {
+      "id": "latency-dubrovnik-budapest-2026-11-19",
+      "kind": "google_flights",
+      "origin": "Dubrovnik",
+      "destination": "Budapest",
+      "date": "2026-12-17",
+      "group": "near_date_plain_one_way",
+      "original_date": "2026-11-19"
+    },
+    {
+      "id": "flights-bergen-barcelona-2027-06-02",
+      "kind": "google_flights",
+      "origin": "Bergen",
+      "destination": "Barcelona",
+      "date": "2027-06-02",
+      "group": "long_horizon_plain_one_way"
+    },
+    {
+      "id": "constraint-eval-toulouse-lisbon-nonstop",
+      "kind": "google_flights_constraint",
+      "origin": "Toulouse",
+      "destination": "Lisbon",
+      "date": "2027-03-09",
+      "constraints": {
+        "nonstop": true
+      },
+      "group": "filtered_one_way"
+    },
+    {
+      "id": "v3-eval-hotels-mendoza-plain",
+      "surface": "hotels",
+      "location": "Mendoza, Argentina",
+      "check_in": "2027-02-02",
+      "check_out": "2027-02-06",
+      "adults": 2,
+      "filters": [],
+      "location_query_style": "full",
+      "group": "hotels"
+    },
+    {
+      "id": "v3-eval-rentals-montevideo-plain",
+      "surface": "vacation_rentals",
+      "location": "Montevideo, Uruguay",
+      "check_in": "2027-02-16",
+      "check_out": "2027-02-20",
+      "adults": 1,
+      "filters": [],
+      "location_query_style": "full",
+      "group": "vacation_rentals"
+    },
+    {
+      "id": "latency-valencia-lyon-2026-11-26",
+      "kind": "google_flights",
+      "origin": "Valencia",
+      "destination": "Lyon",
+      "date": "2026-12-24",
+      "group": "near_date_plain_one_way",
+      "original_date": "2026-11-26"
+    },
+    {
+      "id": "flights-marseille-warsaw-2027-06-09",
+      "kind": "google_flights",
+      "origin": "Marseille",
+      "destination": "Warsaw",
+      "date": "2027-06-09",
+      "group": "long_horizon_plain_one_way"
+    },
+    {
+      "id": "constraint-eval-bilbao-milan-price",
+      "kind": "google_flights_constraint",
+      "origin": "Bilbao",
+      "destination": "Milan",
+      "date": "2027-03-16",
+      "constraints": {
+        "max_price_usd": 400
+      },
+      "group": "filtered_one_way"
+    },
+    {
+      "id": "v3-eval-hotels-windhoek-pool",
+      "surface": "hotels",
+      "location": "Windhoek, Namibia",
+      "check_in": "2027-03-02",
+      "check_out": "2027-03-06",
+      "adults": 1,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Pool"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "hotels"
+    },
+    {
+      "id": "v3-eval-rentals-cebu-pool",
+      "surface": "vacation_rentals",
+      "location": "Cebu, Philippines",
+      "check_in": "2027-03-16",
+      "check_out": "2027-03-20",
+      "adults": 2,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Pool"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "vacation_rentals"
+    },
+    {
+      "id": "latency-reykjavik-copenhagen-2026-12-03",
+      "kind": "google_flights",
+      "origin": "Reykjavik",
+      "destination": "Copenhagen",
+      "date": "2026-12-31",
+      "group": "near_date_plain_one_way",
+      "original_date": "2026-12-03"
+    },
+    {
+      "id": "flights-bologna-oslo-2027-06-16",
+      "kind": "google_flights",
+      "origin": "Bologna",
+      "destination": "Oslo",
+      "date": "2027-06-16",
+      "group": "long_horizon_plain_one_way"
+    },
+    {
+      "id": "constraint-eval-marseille-athens-both",
+      "kind": "google_flights_constraint",
+      "origin": "Marseille",
+      "destination": "Athens",
+      "date": "2027-04-13",
+      "constraints": {
+        "nonstop": true,
+        "max_price_usd": 700
+      },
+      "group": "filtered_one_way"
+    },
+    {
+      "id": "v3-eval-hotels-kochi-wifi",
+      "surface": "hotels",
+      "location": "Kochi, India",
+      "check_in": "2027-04-06",
+      "check_out": "2027-04-10",
+      "adults": 3,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Free Wi-Fi"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "hotels"
+    },
+    {
+      "id": "v3-eval-rentals-puebla-rating",
+      "surface": "vacation_rentals",
+      "location": "Puebla, Mexico",
+      "check_in": "2027-04-20",
+      "check_out": "2027-04-24",
+      "adults": 3,
+      "filters": [
+        {
+          "kind": "guest_rating",
+          "value": "4+"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "vacation_rentals"
+    },
+    {
+      "id": "latency-gdansk-prague-2026-12-10",
+      "kind": "google_flights",
+      "origin": "Gdansk",
+      "destination": "Prague",
+      "date": "2027-01-07",
+      "group": "near_date_plain_one_way",
+      "original_date": "2026-12-10"
+    },
+    {
+      "id": "flights-zagreb-amsterdam-2027-06-23",
+      "kind": "google_flights",
+      "origin": "Zagreb",
+      "destination": "Amsterdam",
+      "date": "2027-06-23",
+      "group": "long_horizon_plain_one_way"
+    },
+    {
+      "id": "constraint-eval-naples-zurich-nonstop",
+      "kind": "google_flights_constraint",
+      "origin": "Naples",
+      "destination": "Zurich",
+      "date": "2027-04-20",
+      "constraints": {
+        "nonstop": true
+      },
+      "group": "filtered_one_way"
+    },
+    {
+      "id": "v3-eval-hotels-christchurch-rating",
+      "surface": "hotels",
+      "location": "Christchurch, New Zealand",
+      "check_in": "2027-05-04",
+      "check_out": "2027-05-08",
+      "adults": 2,
+      "filters": [
+        {
+          "kind": "guest_rating",
+          "value": "4+"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "hotels"
+    },
+    {
+      "id": "v3-eval-rentals-rabat-wifi",
+      "surface": "vacation_rentals",
+      "location": "Rabat, Morocco",
+      "check_in": "2027-05-18",
+      "check_out": "2027-05-22",
+      "adults": 1,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Free Wi-Fi"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "vacation_rentals"
+    },
+    {
+      "id": "latency-verona-brussels-2026-12-17",
+      "kind": "google_flights",
+      "origin": "Verona",
+      "destination": "Brussels",
+      "date": "2027-01-14",
+      "group": "near_date_plain_one_way",
+      "original_date": "2026-12-17"
+    },
+    {
+      "id": "flights-tallinn-paris-2027-06-30",
+      "kind": "google_flights",
+      "origin": "Tallinn",
+      "destination": "Paris",
+      "date": "2027-06-30",
+      "group": "long_horizon_plain_one_way"
+    },
+    {
+      "id": "constraint-eval-venice-berlin-price",
+      "kind": "google_flights_constraint",
+      "origin": "Venice",
+      "destination": "Berlin",
+      "date": "2027-05-11",
+      "constraints": {
+        "max_price_usd": 500
+      },
+      "group": "filtered_one_way"
+    },
+    {
+      "id": "v3-eval-hotels-bratislava-plain",
+      "surface": "hotels",
+      "location": "Bratislava, Slovakia",
+      "check_in": "2027-06-01",
+      "check_out": "2027-06-05",
+      "adults": 1,
+      "filters": [],
+      "location_query_style": "full",
+      "group": "hotels"
+    },
+    {
+      "id": "v3-eval-rentals-da-nang-plain",
+      "surface": "vacation_rentals",
+      "location": "Da Nang, Vietnam",
+      "check_in": "2027-06-15",
+      "check_out": "2027-06-19",
+      "adults": 2,
+      "filters": [],
+      "location_query_style": "full",
+      "group": "vacation_rentals"
+    },
+    {
+      "id": "latency-split-vienna-2026-12-24",
+      "kind": "google_flights",
+      "origin": "Split",
+      "destination": "Vienna",
+      "date": "2027-01-21",
+      "group": "near_date_plain_one_way",
+      "original_date": "2026-12-24"
+    },
+    {
+      "id": "flights-sofia-copenhagen-2027-07-07",
+      "kind": "google_flights",
+      "origin": "Sofia",
+      "destination": "Copenhagen",
+      "date": "2027-07-07",
+      "group": "long_horizon_plain_one_way"
+    },
+    {
+      "id": "constraint-eval-dublin-oslo-both",
+      "kind": "google_flights_constraint",
+      "origin": "Dublin",
+      "destination": "Oslo",
+      "date": "2027-05-18",
+      "constraints": {
+        "nonstop": true,
+        "max_price_usd": 600
+      },
+      "group": "filtered_one_way"
+    },
+    {
+      "id": "v3-eval-hotels-nairobi-pool",
+      "surface": "hotels",
+      "location": "Nairobi, Kenya",
+      "check_in": "2027-07-06",
+      "check_out": "2027-07-10",
+      "adults": 3,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Pool"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "hotels"
+    },
+    {
+      "id": "v3-eval-rentals-dushanbe-pool",
+      "surface": "vacation_rentals",
+      "location": "Dushanbe, Tajikistan",
+      "check_in": "2027-07-20",
+      "check_out": "2027-07-24",
+      "adults": 3,
+      "filters": [
+        {
+          "kind": "amenity",
+          "value": "Pool"
+        }
+      ],
+      "location_query_style": "full",
+      "group": "vacation_rentals"
+    }
+  ],
+  "runs": {
+    "Baseten Elephant-1": {
+      "model": "baselabs/elephant-1",
+      "date": "2026-12-03",
+      "revision_or_digest": "2e80345f1e41b2c1eaff8ae2538c0ac657210c44",
+      "serving": "BF16, optimized causal convolution kernel",
+      "rows": [
+        ["latency-dubrovnik-budapest-2026-11-19", true, 15, 7333, 10100, false],
+        ["flights-bergen-barcelona-2027-06-02", true, 20, 11940, 16727, false],
+        ["constraint-eval-toulouse-lisbon-nonstop", true, 27, 12305, 19977, false],
+        ["v3-eval-hotels-mendoza-plain", false, 16, 5803, 18825, false],
+        ["v3-eval-rentals-montevideo-plain", false, 11, 3835, 12994, false],
+        ["latency-valencia-lyon-2026-11-26", true, 15, 5773, 8218, false],
+        ["flights-marseille-warsaw-2027-06-09", true, 21, 12248, 18235, false],
+        ["constraint-eval-bilbao-milan-price", true, 21, 8675, 13107, false],
+        ["v3-eval-hotels-windhoek-pool", false, 0, 0, 15638, true],
+        ["v3-eval-rentals-cebu-pool", true, 14, 4933, 14420, false],
+        ["latency-reykjavik-copenhagen-2026-12-03", true, 23, 8859, 13240, false],
+        ["flights-bologna-oslo-2027-06-16", true, 25, 17579, 23174, false],
+        ["constraint-eval-marseille-athens-both", false, 31, 13134, 22380, false],
+        ["v3-eval-hotels-kochi-wifi", true, 23, 7547, 19206, false],
+        ["v3-eval-rentals-puebla-rating", true, 17, 6278, 16923, false],
+        ["latency-gdansk-prague-2026-12-10", true, 16, 6958, 9448, false],
+        ["flights-zagreb-amsterdam-2027-06-23", true, 19, 11038, 15832, false],
+        ["constraint-eval-naples-zurich-nonstop", true, 20, 9026, 13460, false],
+        ["v3-eval-hotels-christchurch-rating", false, 3, 899, 4839, true],
+        ["v3-eval-rentals-rabat-wifi", false, 0, 0, 15576, true],
+        ["latency-verona-brussels-2026-12-17", true, 20, 7590, 11818, false],
+        ["flights-tallinn-paris-2027-06-30", true, 19, 10592, 15253, false],
+        ["constraint-eval-venice-berlin-price", true, 23, 11810, 17602, false],
+        ["v3-eval-hotels-bratislava-plain", true, 14, 6391, 16510, false],
+        ["v3-eval-rentals-da-nang-plain", true, 13, 6120, 18082, false],
+        ["latency-split-vienna-2026-12-24", true, 19, 7113, 9591, false],
+        ["flights-sofia-copenhagen-2027-07-07", true, 20, 11974, 17518, false],
+        ["constraint-eval-dublin-oslo-both", true, 22, 10925, 16497, false],
+        ["v3-eval-hotels-nairobi-pool", false, 0, 0, 15677, true],
+        ["v3-eval-rentals-dushanbe-pool", true, 24, 10240, 22981, false]
+      ]
+    },
+    "Qwen3.8-27B": {
+      "model": "Qwen/Qwen3.8-27B",
+      "date": "2026-12-03",
+      "revision_or_digest": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "serving": "BF16, constrained JSON, thinking disabled",
+      "rows": [
+        ["latency-dubrovnik-budapest-2026-11-19", true, 14, 15955, 18103, false],
+        ["flights-bergen-barcelona-2027-06-02", true, 22, 27140, 31958, false],
+        ["constraint-eval-toulouse-lisbon-nonstop", true, 18, 19580, 23449, false],
+        ["v3-eval-hotels-mendoza-plain", false, 5, 5252, 14802, false],
+        ["v3-eval-rentals-montevideo-plain", false, 39, 34078, 61409, false],
+        ["latency-valencia-lyon-2026-11-26", true, 14, 14390, 16500, false],
+        ["flights-marseille-warsaw-2027-06-09", true, 27, 33189, 42217, false],
+        ["constraint-eval-bilbao-milan-price", true, 18, 20615, 24478, false],
+        ["v3-eval-hotels-windhoek-pool", true, 12, 12532, 22076, false],
+        ["v3-eval-rentals-cebu-pool", false, 0, 0, 15677, true],
+        ["latency-reykjavik-copenhagen-2026-12-03", true, 14, 14661, 16635, false],
+        ["flights-bologna-oslo-2027-06-16", true, 27, 33638, 42108, false],
+        ["constraint-eval-marseille-athens-both", false, 23, 27697, 37172, false],
+        ["v3-eval-hotels-kochi-wifi", true, 25, 26719, 40511, false],
+        ["v3-eval-rentals-puebla-rating", false, 6, 7209, 24897, false],
+        ["latency-gdansk-prague-2026-12-10", true, 14, 14584, 16752, false],
+        ["flights-zagreb-amsterdam-2027-06-23", true, 23, 27260, 32103, false],
+        ["constraint-eval-naples-zurich-nonstop", true, 20, 22675, 26992, false],
+        ["v3-eval-hotels-christchurch-rating", true, 12, 15665, 24335, false],
+        ["v3-eval-rentals-rabat-wifi", true, 17, 18842, 42755, false],
+        ["latency-verona-brussels-2026-12-17", true, 14, 14698, 16914, false],
+        ["flights-tallinn-paris-2027-06-30", false, 10, 10260, 11725, false],
+        ["constraint-eval-venice-berlin-price", true, 23, 27643, 32993, false],
+        ["v3-eval-hotels-bratislava-plain", true, 14, 17310, 27546, false],
+        ["v3-eval-rentals-da-nang-plain", true, 12, 15285, 26346, false],
+        ["latency-split-vienna-2026-12-24", true, 14, 13960, 16121, false],
+        ["flights-sofia-copenhagen-2027-07-07", true, 20, 24120, 29334, false],
+        ["constraint-eval-dublin-oslo-both", true, 21, 24364, 29753, false],
+        ["v3-eval-hotels-nairobi-pool", false, 0, 0, 15688, true],
+        ["v3-eval-rentals-dushanbe-pool", true, 19, 22619, 47741, false]
+      ]
+    },
+    "Ripple 65B": {
+      "model": "ripple-preview:65b",
+      "date": "2026-11-30",
+      "revision_or_digest": "d5ecf76699cf8b48588f7b2fd112f58cba65adff2a84d11ceaa1656d113e707b",
+      "serving": "Q4_K_M, constrained JSON, reasoning disabled",
+      "rows": [
+        ["latency-dubrovnik-budapest-2026-11-19", false, 17, 45980, 48599, false],
+        ["flights-bergen-barcelona-2027-06-02", false, 8, 20539, 21730, false],
+        ["constraint-eval-toulouse-lisbon-nonstop", false, 13, 45642, 47694, false],
+        ["v3-eval-hotels-mendoza-plain", false, 5, 13917, 18780, false],
+        ["v3-eval-rentals-montevideo-plain", false, 6, 19127, 25613, false],
+        ["latency-valencia-lyon-2026-11-26", false, 12, 32340, 33825, false],
+        ["flights-marseille-warsaw-2027-06-09", false, 14, 43250, 45785, false],
+        ["constraint-eval-bilbao-milan-price", false, 12, 32038, 33321, false],
+        ["v3-eval-hotels-windhoek-pool", false, 6, 15324, 18071, false],
+        ["v3-eval-rentals-cebu-pool", false, 7, 22443, 24949, false],
+        ["latency-reykjavik-copenhagen-2026-12-03", false, 18, 45384, 47925, false],
+        ["flights-bologna-oslo-2027-06-16", false, 9, 24357, 25650, false],
+        ["constraint-eval-marseille-athens-both", false, 10, 24034, 25521, false],
+        ["v3-eval-hotels-kochi-wifi", false, 4, 12015, 14619, false],
+        ["v3-eval-rentals-puebla-rating", false, 9, 26668, 34367, false],
+        ["latency-gdansk-prague-2026-12-10", false, 14, 47959, 49842, false],
+        ["flights-zagreb-amsterdam-2027-06-23", false, 8, 17701, 18977, false],
+        ["constraint-eval-naples-zurich-nonstop", false, 8, 20385, 21677, false],
+        ["v3-eval-hotels-christchurch-rating", false, 10, 45430, 52632, false],
+        ["v3-eval-rentals-rabat-wifi", false, 5, 18462, 36316, false],
+        ["latency-verona-brussels-2026-12-17", false, 8, 20297, 22414, false],
+        ["flights-tallinn-paris-2027-06-30", false, 5, 13710, 24787, false],
+        ["constraint-eval-venice-berlin-price", false, 12, 29648, 30950, false],
+        ["v3-eval-hotels-bratislava-plain", false, 4, 11213, 13726, false],
+        ["v3-eval-rentals-da-nang-plain", false, 5, 15050, 17669, false],
+        ["latency-split-vienna-2026-12-24", false, 8, 19607, 20773, false],
+        ["flights-sofia-copenhagen-2027-07-07", false, 15, 49187, 51589, false],
+        ["constraint-eval-dublin-oslo-both", false, 10, 25559, 26956, false],
+        ["v3-eval-hotels-nairobi-pool", false, 3, 10331, 23231, false],
+        ["v3-eval-rentals-dushanbe-pool", false, 5, 15809, 18065, false]
+      ]
+    }
+  }
+}

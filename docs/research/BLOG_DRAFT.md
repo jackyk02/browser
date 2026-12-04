@@ -1,4 +1,4 @@
-# Fine-Tuning a Contrastive Language Model to Use Google Flights
+# Fine-Tuning CLM for Google Travel
 
 *Draft for the Contrastive CFT blog/paper collaboration*
 
@@ -13,21 +13,20 @@ expensive way to answer a repeated multiple-choice question:
 different interface. CLM separately embeds the state and candidate actions,
 then selects the action with the highest learned compatibility score. Stable
 action embeddings can be cached and reused instead of regenerated on every
-step. The released CLM-8B model demonstrated this idea across several decision
-tasks; we wanted to know whether lightweight fine-tuning could turn it into a
-reliable policy for a difficult live website.
+step. We wanted to see whether fine-tuning could help CLM-8B complete a whole
+task on a live website.
 
-Google Flights was a useful stress test. A successful search is not one
-classification. It is a sequence of dependent decisions over ticket type,
-origin and destination fields, ambiguous autocomplete menus, a dynamic
-calendar, Search, result filters, loading states, and termination. One wrong
-action can move the browser into a state that never appeared in the successful
-training data.
+We tested it on travel searches across Google Flights, Hotels, and Vacation
+Rentals. To complete a search, the agent had to choose the right locations and
+dates, apply any requested filters, and reach a page with matching results.
+Each action changed what the agent saw next, so one wrong click could send it
+down a path it had never seen in training.
 
-The short answer is encouraging: released CLM failed the initial Flights
-evaluation, while the selected fine-tuned model reached **100% success in the
-latest full test suite**. The more interesting answer is what it took to get
-there—and why strong per-step accuracy was not enough on its own.
+We started with Flights, where the released model completed none of the tasks.
+It completed nine of twelve lodging tasks. After fine-tuning and fixes to how
+we run and verify tasks, the selected models reached **100% success on both
+November regression suites**. The live runs showed where caching saved time and how
+small mistakes could add up over a whole search.
 
 ## How the browser loop works
 
@@ -57,105 +56,140 @@ option.
 
 ## Learning from successful browser runs
 
-We collected browser runs from Jev and, in some experiments, Qwen-27B. We used
-a run for training only when a separate checker confirmed the final route,
-dates, requested filters, and visible results. Failed runs were kept for
-debugging but were not treated as correct examples.
+We collected browser runs from Jev and, in some experiments, Qwen-27B. We kept
+a run for training only after a separate checker confirmed the requested route
+or location, dates, any requested filters, and visible results. We kept failed
+runs for debugging.
 
 We also kept evaluation task IDs out of the normal training export. Some later
 results reuse tasks we had already inspected; we label those reruns clearly
 rather than presenting them as untouched tests.
 
-We kept Qwen3-8B—the part that turns text into vectors—fixed. We trained the
-smaller CLM layers that choose the next action. We later added small learned
-updates for very different action lists, such as calendars, autocomplete
-menus, and result filters. These updates are stored inside one served model;
-they are not a chain of separate language models.
+We kept Qwen3-8B, the part that turns text into vectors, fixed and trained the
+smaller CLM layers that choose the next action. We added small learned
+updates for calendars, autocomplete menus, and filters. Each of the two
+checkpoints we evaluated, one for Flights and one for lodging, contains its
+own learned updates and uses the same frozen encoder.
 
 ## What released CLM did
 
-On the 18-task Flights evaluation, released CLM selected `BLOCKED` on the first
-decision of every task. Its 1.78-second average was therefore failure time, not
-fast completion. The same released model did better on Google Hotels and
-Vacation Rentals, completing 9 of 12 tasks without lodging-specific
-fine-tuning.
-
-This suggested that CLM was not generally incapable of browser use. Its
-existing training simply did not line up well with the choices exposed by
-Google Flights.
+On the 18 Flights tasks, released CLM chose `BLOCKED` on its first decision
+every time. Its 1.78-second average measures how quickly those attempts ended.
+The same model completed 9 of 12 lodging tasks before fine-tuning. That gave
+us two different starting points. Flights needed to learn the basic search
+flow, while lodging already worked on some live searches.
 
 ## What fine-tuning had to teach
 
-The first useful models learned the basic form: choose one way, fill the
-missing field, select the right city, and search. Their remaining mistakes
-were easy to miss in an offline accuracy score:
+### Flights
 
-- choosing a nearby but incorrect city from autocomplete;
-- confusing Departure and Return;
-- repeatedly moving the calendar after the date was already visible;
-- reopening a completed field;
-- declaring `DONE` while Google was still loading results; and
-- failing to recover after one incorrect action changed the page state.
+The first useful models learned to fill in the route, choose a departure date,
+and search. The harder choices were often between two plausible actions, like
+selecting the right airport for a city, opening Departure or Return, or
+staying on the current calendar month when the date was already visible.
+The selected Flights checkpoint, r206, handles one-way and round-trip searches
+along with constraints such as nonstop, maximum price, airline, carry-on, and
+latest departure time.
 
-The calendar was also unusually expensive. A date picker can contain dozens of
-dates, each with a route-specific price. We removed prices from the text shown
-to the model and represented dates in a stable format. This made the same date
-actions reusable across routes. We then precomputed common action,
-airport-code, and date vectors.
+### Hotels and Vacation Rentals
 
-The selected Flights model, `clm-flights-unified-r206`, combines the general
-browser policy with learned behavior for ticket type, autocomplete, calendars,
-and result filters. It is served through one endpoint and supports the one-way,
-round-trip, nonstop, maximum-price, airline, carry-on, and latest-departure
-tasks in our evaluation.
+We built the lodging model on top of the Flights work. The harness starts on
+the requested Google surface, and CLM chooses the location suggestion, both
+dates, the guest count, and any requested filters. Some skills transferred,
+like selecting from a calendar. Others needed more training. On stays booked
+months ahead, the reused Flights policy sometimes alternated between calendar
+directions. We trained a small lodging-specific update to choose which way to
+move based on the visible dates.
+
+For r196, we added training examples where several filter choices looked
+similar. On live pages, CLM had to pick the precise amenity or rating from
+the menu. The lodging harness also had to handle a surprise. A location
+suggestion could switch a Vacation Rentals search back to Hotels. The final
+check now reads the selected tab on the page so a correctly configured
+search also has to be on the requested surface.
 
 ## Live-browser results
 
 ### Google Flights
 
-| Model | Success rate | Decision latency | End to end |
+| Model | Success rate | Mean decision latency | Mean attempt time |
 | --- | ---: | ---: | ---: |
 | Released CLM | 0% (0/18) | 47.4 ms | 1.78 s failure time |
 | **Fine-tuned CLM r206** | **100% (18/18)** | **29.9 ms** | **8.47 s** |
 | Native Jev | 94.4% (17/18) | 249.6 ms | 11.75 s |
 | OpenAI Decisions | 5.6% (1/18) | 347.0 ms | 12.19 s |
 | Self-hosted Qwen3-8B | 0% (0/18) | 1,264.2 ms | 31.37 s |
+| Baseten Elephant-1 | 94.4% (17/18) | 491.7 ms | 15.12 s |
+| Qwen3.8-27B | 88.9% (16/18) | 1,150.1 ms | 25.85 s |
+| Ripple 65B | 0% (0/18) | 2,774.2 ms | 33.22 s |
 
 ### Google Hotels and Vacation Rentals
 
-| Model | Success rate | Decision latency | End to end |
+| Model | Success rate | Mean decision latency | Mean attempt time |
 | --- | ---: | ---: | ---: |
 | Released CLM | 75.0% (9/12) | 6.6 ms | 23.5 s |
 | **Fine-tuned CLM r196** | **100% (12/12)** | **7.6 ms** | **17.34 s** |
 | Native Jev | 33.3% (4/12) | 264.6 ms | 29.7 s |
 | OpenAI Decisions | 0% (0/12) | 343.2 ms | 18.3 s |
 | Self-hosted Qwen3-8B | 0% (0/12) | 1,171.9 ms | 29.6 s |
+| Baseten Elephant-1 | 50% (6/12) | 385.5 ms | 15.97 s |
+| Qwen3.8-27B | 58.3% (7/12) | 1,090.1 ms | 30.32 s |
+| Ripple 65B | 0% (0/12) | 3,272.3 ms | 24.84 s |
 
-The fine-tuned scores come from our latest reruns of the full test sets. These
-happened after we inspected earlier failures and fixed three general browser or
-checking bugs; the model weights did not change. The other model rows come from
-the immediately preceding comparison on the same tasks. We preserve both sets
-of results in the linked reports rather than presenting the reruns as a new
-untouched test.
+### All 30 travel tasks
 
-CLM and Chrome ran together on an RTX 4090 with a warm cache. Jev and OpenAI
-used hosted services. These numbers therefore compare the deployed systems,
-not the raw neural-network computation alone.
+| Model | Success rate | Mean decision latency | Mean attempt time |
+| --- | ---: | ---: | ---: |
+| Released CLM | 30% (9/30) | 9.6 ms | 10.47 s |
+| **Fine-tuned CLM r206 / r196** | **100% (30/30)** | **23.2 ms** | **12.02 s** |
+| Native Jev | 70% (21/30) | 257.1 ms | 18.93 s |
+| OpenAI Decisions | 3.3% (1/30) | 345.0 ms | 14.63 s |
+| Self-hosted Qwen3-8B | 0% (0/30) | 1,229.1 ms | 30.66 s |
+| Baseten Elephant-1 | 76.7% (23/30) | 463.6 ms | 15.46 s |
+| Qwen3.8-27B | 76.7% (23/30) | 1,130.7 ms | 27.64 s |
+| Ripple 65B | 0% (0/30) | 2,901.5 ms | 29.87 s |
 
-The Flights evaluation contains six near-date searches, six searches that
-require more calendar navigation, and six searches with nonstop or price
-filters. The lodging evaluation balances Hotels and Vacation Rentals, plain
-searches, guest counts, Pool, Free Wi-Fi, and 4+ guest rating.
+Each task counts once toward success and mean attempt time. Each measured
+decision counts once toward mean latency. Attempt times include failures.
+
+The Flights suite includes near-date searches, longer calendar navigation, and
+nonstop or price filters. The lodging suite has six Hotels and six Vacation
+Rentals searches, with varying dates and guest counts, plus plain searches
+and requests for Pool, Free Wi-Fi, or a rating of 4 or higher. All 12 lodging
+locations were held out of training.
+
+In the earlier matched comparison, r206 passed 16/18 and r196 passed 11/12.
+For Flights, we fixed a run ending while Google was still loading and a price
+slider that reverted when the dialog closed. For lodging, r196 had set every
+requested field and filter correctly, but our checker missed a page that said
+`1 result`. After fixing those three issues, the same weights passed both
+full suites. The fine-tuned rows show those November reruns. The released CLM,
+Jev, OpenAI Decisions, and Qwen3-8B rows show the preceding November comparison.
+
+The timings include the model request path. For the November comparison, CLM
+ran with Chrome on an RTX 4090 with a warm cache, and Jev and OpenAI used hosted
+services.
 
 ![Pareto frontiers for mean decision latency and verified task success on Flights and lodging](media/flights-lodging-pareto.png)
 
-Farther left means faster decisions, and higher means more tasks succeeded.
-The dashed line shows the best success rate reached at each latency budget.
+![Combined latency and verified task success across all 30 travel tasks](media/travel-pareto-combined.png)
 
-## Why some Flights demos take only 3–4 seconds
+The dashed line shows the November frontier.
+The open diamonds show later runs for Elephant-1, Ripple 65B, and Qwen3.8-27B.
+Those runs reused the same task suites, with six near-term flight dates moved
+forward. Google traffic checks affected four Elephant-1 lodging attempts and
+two Qwen3.8-27B lodging attempts.
 
-The 8.47-second Flights average combines tasks that require very different
-numbers of browser actions:
+## How long a search takes
+
+The browser run measures the model and browser interaction visible in a
+recording. The fully checked time also includes browser setup, result settling,
+and the final check.
+
+### Flights timing
+
+Longer calendars and extra filter dialogs add steps. The six near-date
+searches took 3.53–3.99 seconds in the browser.
 
 | Task type | Success rate | Browser run | Fully checked run |
 | --- | ---: | ---: | ---: |
@@ -163,38 +197,35 @@ numbers of browser actions:
 | Long-horizon one way | **100% (6/6)** | 8.38 s mean (7.36–11.36) | 10.32 s mean (9.22–12.98) |
 | Nonstop/price filters | **100% (6/6)** | 7.55 s mean (5.95–8.69) | 9.47 s mean (7.61–10.74) |
 
-The browser-run column is the model and browser interaction visible in a
-recording. The fully checked time also includes browser setup, waiting for
-results, and the final independent check. All six near-date browser runs
-finished between 3.53 and 3.99 seconds. Calendar movement and extra filter
-dialogs pull the overall average upward.
-
 ![Distribution of r206 task times](media/r206-flight-time-distribution.svg)
 
-Three apparent model failures in the earlier comparison were actually general
-system bugs: one run stopped before results appeared, a price slider reverted
-during a page update, and the lodging checker missed the singular text
-`1 result`. After those fixes, the same model weights passed the complete test
-suites. Because we inspected the failures first, we describe these as rerun
-results rather than untouched test results.
+### Lodging timing
+
+On the lodging regression, Hotels averaged 10.67 seconds in the browser and
+15.59 seconds fully checked. Vacation Rentals averaged 14.72 and 19.09 seconds
+respectively. The Savannah pool-filter demo above is a shorter example. Its
+browser run took 4.40 seconds, and the verified result appears about six
+seconds into the clip.
 
 ## What caching changed
 
-We precomputed vectors for 17,576 three-letter airport codes, 1,826 calendar
-dates, and common browser actions. Stable date labels no longer include
-changing prices, so they can be reused across routes.
+For Flights we precomputed vectors for 17,576 three-letter airport codes,
+1,826 calendar dates, and common actions. Removing changing prices from the
+date labels let us reuse them across routes. In lodging, the harness labeled
+visible options `exact requested date` or `other date`. Those labels stayed
+the same across searches, and CLM still chose an action from the menu.
 
-Caching makes repeated action choices very cheap, but it cannot make the whole
-browser task instant. Every click can create a new page state that still needs
-to be read. Google also controls menu delays, animations, page updates, and
-result loading. Across the 18-task Flights regression, CLM took 29.9 ms per
-decision, while the complete task averaged 8.47 seconds. Most of that time was
-spent moving through the browser and waiting for the page, not scoring actions.
+The lodging runs made the remaining cost easy to see. A model decision
+averaged 7.6 ms with a warm cache, and the complete search averaged 17.34
+seconds. The browser still had to move through calendars, open filters, and
+wait for results. In a separate Hotels timing test, we shortened each calendar
+wait by watching for the new date grid to settle. The same three searches used
+the same actions and went from 15.05 to 13.18 seconds end to end.
 
 ## Hard negatives helped locally, not end to end
 
-We also tested “hard negatives”: wrong actions that look very similar to the
-correct choice. Given a real browser state and its correct action, Qwen-27B
+On Flights, we tested “hard negatives,” wrong actions that look very similar
+to the correct choice. Given a real browser state and its correct action, Qwen-27B
 generated alternatives such as a nearby airport, an adjacent date, the wrong
 calendar direction, or a field that was already complete.
 
@@ -232,21 +263,22 @@ browser instead of promoting it from offline accuracy alone.
 
 ## Takeaway
 
-Fine-tuning turned a released model that immediately gave up on Google Flights
-into a fast browser policy that handled ticket types, dynamic calendars,
-ambiguous autocomplete options, and several result filters. The same approach
-also transferred to Google Hotels and Vacation Rentals.
-
-The experiments showed both the promise and the limitation of contrastive
-browser policies. Cached action scoring can make the model decision very fast.
-Reliable completion still depends on varied training situations, careful live
-evaluation, and a browser system that waits for and checks the right evidence.
+The same approach worked across Google Flights, Hotels, and Vacation Rentals.
+Flights needed training on routes, ticket types, and result filters. Lodging
+reused parts of that work and added what stays require, including check-in and
+checkout, guest counts, and amenities. Across both, fast decisions helped.
+Reliable searches also needed examples of tricky states and a browser that
+waited for and checked the right result.
 
 ## Reproducibility and evidence
 
 - [Repository](https://github.com/jatin6/clm-browser-agent-research)
 - [Matched baseline report](reports/matched-browser-baselines.md)
-- [Latest Flights and lodging test results](reports/perfect-regression-20261105.md)
+- [November Flights and lodging regression results](reports/perfect-regression-20261105.md)
+- [Later travel baseline task list and per-task results](evidence/travel-later-baselines-202612.json)
+- [How the lodging model was adapted from Flights](reports/google-lodging-transfer-r194.md)
+- [Lodging filter training and evaluation](reports/google-lodging-filters-r196.md)
+- [Two 1× flight demos from the earlier r134 checkpoint](reports/google-flights-unified-r134.md#verified-videos)
 - [Checkpoint registry](CHECKPOINTS.md)
 - [Reproduction guide](REPRODUCE.md)
 - [Hard-negative ablation](reports/hard-negative-ablation.md)
