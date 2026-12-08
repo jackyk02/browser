@@ -1981,5 +1981,212 @@
       15931,
       "RuntimeError: Google lodging form did not become observable"
     ]
-  ]
+  ],
+  "lodging_retry": {
+    "protocol": {
+      "policy": "qwen4",
+      "model": "Qwen/Qwen4-35B-A3B-FP8",
+      "revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
+      "cases_sha256": "fe8cf0b7197c4bb0ac5137e290f8d1491f2eb932f286d9f7618ecdcb5cd2b14c",
+      "started_at_utc": "2026-12-08T19:38:26.243066+00:00",
+      "browser": "HeadlessChrome/159.0.8154.6",
+      "suite": "lodging",
+      "variant": "original",
+      "budget_seconds": 45,
+      "max_actions": 45
+    },
+    "metrics": {
+      "attempts": 12,
+      "passes": 3,
+      "traffic_checks": 9,
+      "decisions": 31,
+      "mean_decision_ms": 255.84,
+      "mean_attempt_ms": 14757.83
+    },
+    "rows": [
+      [
+        "v3-eval-hotels-mendoza-plain",
+        "lodging",
+        "hotels",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        true,
+        false,
+        7,
+        1808,
+        9431,
+        null
+      ],
+      [
+        "v3-eval-rentals-montevideo-plain",
+        "lodging",
+        "vacation_rentals",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        true,
+        false,
+        13,
+        3167,
+        12141,
+        null
+      ],
+      [
+        "v3-eval-hotels-windhoek-pool",
+        "lodging",
+        "hotels",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15741,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-rentals-cebu-pool",
+        "lodging",
+        "vacation_rentals",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15844,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-hotels-kochi-wifi",
+        "lodging",
+        "hotels",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15585,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-rentals-puebla-rating",
+        "lodging",
+        "vacation_rentals",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        16066,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-hotels-christchurch-rating",
+        "lodging",
+        "hotels",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        true,
+        false,
+        11,
+        2956,
+        13526,
+        null
+      ],
+      [
+        "v3-eval-rentals-rabat-wifi",
+        "lodging",
+        "vacation_rentals",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15872,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-hotels-bratislava-plain",
+        "lodging",
+        "hotels",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15827,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-rentals-da-nang-plain",
+        "lodging",
+        "vacation_rentals",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15591,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-hotels-nairobi-pool",
+        "lodging",
+        "hotels",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15908,
+        "RuntimeError: Google lodging form did not become observable"
+      ],
+      [
+        "v3-eval-rentals-dushanbe-pool",
+        "lodging",
+        "vacation_rentals",
+        "original",
+        "Qwen/Qwen4-35B-A3B-FP8",
+        false,
+        true,
+        0,
+        0,
+        15562,
+        "RuntimeError: Google lodging form did not become observable"
+      ]
+    ]
+  },
+  "published_original": {
+    "basis": "Original Flights run and full lodging retry. Earlier lodging attempts remain in rows.",
+    "flights": {
+      "attempts": 18,
+      "passes": 14,
+      "traffic_checks": 0,
+      "decisions": 377,
+      "mean_decision_ms": 247.41,
+      "mean_attempt_ms": 9462.61
+    },
+    "lodging": {
+      "attempts": 12,
+      "passes": 3,
+      "traffic_checks": 9,
+      "decisions": 31,
+      "mean_decision_ms": 255.84,
+      "mean_attempt_ms": 14757.83
+    },
+    "combined": {
+      "attempts": 30,
+      "passes": 17,
+      "traffic_checks": 9,
+      "decisions": 408,
+      "mean_decision_ms": 248.05,
+      "mean_attempt_ms": 11580.7
+    }
+  }
 }

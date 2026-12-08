@@ -64,8 +64,8 @@ Google traffic checks affected four Elephant-1 lodging attempts and two
 Qwen3.8-27B lodging attempts.
 
 Qwen4-35B-A3B (FP8) passed 14/18 Flights tasks at 247.41 ms per decision
-and 9.46 s per attempt. It passed 2/12 lodging tasks, with Google traffic
-checks on the other 10. On Flights, Qwen4 passed 9/18 with paraphrased prompts
+and 9.46 s per attempt. It passed 3/12 tasks on a full lodging rerun.
+On Flights, Qwen4 passed 9/18 with paraphrased prompts
 and 11/18 with an added irrelevant detail.
 [Qwen4 prompts and per-attempt results](docs/research/evidence/qwen4-travel-20261208.json).
 

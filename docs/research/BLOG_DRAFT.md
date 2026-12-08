@@ -135,7 +135,7 @@ search also has to be on the requested surface.
 | Self-hosted Qwen3-8B | 0% (0/12) | 1,171.9 ms | 29.6 s |
 | Baseten Elephant-1 | 50% (6/12) | 385.5 ms | 15.97 s |
 | Qwen3.8-27B | 58.3% (7/12) | 1,090.1 ms | 30.32 s |
-| Qwen4-35B-A3B (FP8) | 16.7% (2/12) | 246.00 ms | 15.31 s |
+| Qwen4-35B-A3B (FP8) | 25.0% (3/12) | 255.84 ms | 14.76 s |
 | Ripple 65B | 0% (0/12) | 3,272.3 ms | 24.84 s |
 
 ### All 30 travel tasks
@@ -149,7 +149,7 @@ search also has to be on the requested surface.
 | Self-hosted Qwen3-8B | 0% (0/30) | 1,229.1 ms | 30.66 s |
 | Baseten Elephant-1 | 76.7% (23/30) | 463.6 ms | 15.46 s |
 | Qwen3.8-27B | 76.7% (23/30) | 1,130.7 ms | 27.64 s |
-| Qwen4-35B-A3B (FP8) | 53.3% (16/30) | 247.30 ms | 11.80 s |
+| Qwen4-35B-A3B (FP8) | 56.7% (17/30) | 248.05 ms | 11.58 s |
 | Ripple 65B | 0% (0/30) | 2,901.5 ms | 29.87 s |
 
 Each task counts once toward success and mean attempt time. Each measured
@@ -182,7 +182,7 @@ The open diamonds show later baseline runs, including Qwen4-35B-A3B.
 These runs reused the task suites with six near-term flight dates moved forward.
 Google traffic checks affected four Elephant-1 lodging attempts and two Qwen3.8-27B lodging attempts.
 
-Qwen4 ran zero-shot using the released FP8 checkpoint, with thinking disabled and the model and browser on the same GPU host.
+Qwen4 ran zero-shot using the released FP8 checkpoint, with thinking disabled and the model and browser on the same GPU host. The lodging score comes from the full rerun of all 12 tasks. The combined score pairs that rerun with the original Flights run.
 
 We also reran Qwen4 with two variations on each Flights prompt. It passed 14/18 with the original wording, 9/18 with a paraphrase, and 11/18 after we added an irrelevant detail. The task requirements and success checks stayed the same.
 
