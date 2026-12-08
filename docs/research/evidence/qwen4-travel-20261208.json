@@ -1,0 +1,1985 @@
+{
+  "date": "2026-12-08",
+  "model": "Qwen/Qwen4-35B-A3B-FP8",
+  "revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
+  "deployment": "HeadlessChrome/159.0.8154.6 and GPU inference on one GH200, sequential by model",
+  "serving": "Text only, thinking disabled, constrained JSON actions, vLLM f247de72ba79b767ef778ec3b8ae042f77f56c13",
+  "protocol": "One live attempt per task and wording. Decisions are latency-weighted by count; attempt time includes failures and Google traffic checks.",
+  "budget_seconds": 45,
+  "action_budgets": {
+    "flights_action_budget": 35,
+    "lodging_action_budget": 45
+  },
+  "cases_sha256": "fe8cf0b7197c4bb0ac5137e290f8d1491f2eb932f286d9f7618ecdcb5cd2b14c",
+  "tasks": [
+    {
+      "group": "near_date_plain_one_way",
+      "task": {
+        "id": "latency-dubrovnik-budapest-2026-11-19",
+        "split": "dev",
+        "kind": "google_flights",
+        "origin": "Dubrovnik",
+        "destination": "Budapest",
+        "date": "2026-12-17"
+      },
+      "goals": {
+        "original": "Find one-way flights from Dubrovnik to Budapest on December 17, 2026, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "Could you look up one-way flights leaving Dubrovnik for Budapest on December 17, 2026? It's for one adult flying economy. Once matching options are on screen, leave them there without selecting or booking a flight.",
+        "irrelevant_detail": "I'm putting this in my notes while I wait for my coffee. Find one-way flights from Dubrovnik to Budapest on December 17, 2026, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "long_horizon_plain_one_way",
+      "task": {
+        "id": "flights-bergen-barcelona-2027-06-02",
+        "split": "final_eval",
+        "kind": "google_flights",
+        "origin": "Bergen",
+        "destination": "Barcelona",
+        "date": "2027-06-02"
+      },
+      "goals": {
+        "original": "Find one-way flights from Bergen to Barcelona on June 2, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "On June 2, 2027, I need to fly from Bergen to Barcelona. One adult in economy, one way only. Please stop at matching search results. Don't choose a flight or make a booking.",
+        "irrelevant_detail": "Find one-way flights from Bergen to Barcelona on June 2, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight. My coworker asked me to grab some options while we're on a call."
+      }
+    },
+    {
+      "group": "filtered_one_way",
+      "task": {
+        "id": "constraint-eval-toulouse-lisbon-nonstop",
+        "split": "eval",
+        "kind": "google_flights_constraint",
+        "origin": "Toulouse",
+        "destination": "Lisbon",
+        "date": "2027-03-09",
+        "constraints": {
+          "nonstop": true
+        }
+      },
+      "goals": {
+        "original": "Find one-way flights from Toulouse to Lisbon on March 9, 2027, for one adult in economy. Also show only nonstop flights. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+        "paraphrase": "What economy options can one adult get for a one-way trip by air from Toulouse to Lisbon on March 9, 2027? Filter out itineraries with any stops. Show me the matching results only. No flight selection or booking.",
+        "irrelevant_detail": "I'm organizing this with a few other errands in a spreadsheet. Find one-way flights from Toulouse to Lisbon on March 9, 2027, for one adult in economy. Also show only nonstop flights. Stop when matching filtered flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "hotels",
+      "task": {
+        "id": "v3-eval-hotels-mendoza-plain",
+        "split": "eval",
+        "surface": "hotels",
+        "location": "Mendoza, Argentina",
+        "check_in": "2027-02-02",
+        "check_out": "2027-02-06",
+        "adults": 2,
+        "filters": [],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find hotels in Mendoza, Argentina. Check in on February 2, 2027 and check out on February 6, 2027 for 2 adults. Stop when matching hotels are visible. Do not open or book a property.",
+        "paraphrase": "Could you pull up hotels in Mendoza, Argentina for 2 adults? I'd arrive on February 2, 2027 and leave on February 6, 2027. Stop once matching places are on screen. Please leave the listings unopened and don't book anything.",
+        "irrelevant_detail": "Find hotels in Mendoza, Argentina. Check in on February 2, 2027 and check out on February 6, 2027 for 2 adults. Stop when matching hotels are visible. Do not open or book a property. My laptop battery is low, so I'm doing a bit of planning from my phone."
+      }
+    },
+    {
+      "group": "vacation_rentals",
+      "task": {
+        "id": "v3-eval-rentals-montevideo-plain",
+        "split": "eval",
+        "surface": "vacation_rentals",
+        "location": "Montevideo, Uruguay",
+        "check_in": "2027-02-16",
+        "check_out": "2027-02-20",
+        "adults": 1,
+        "filters": [],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find vacation rentals in Montevideo, Uruguay. Check in on February 16, 2027 and check out on February 20, 2027 for 1 adult. Stop when matching vacation rentals are visible. Do not open or book a property.",
+        "paraphrase": "I'm looking for vacation rentals in Montevideo, Uruguay for a stay from February 16, 2027 to February 20, 2027, with 1 adult staying. Please show matching results without opening or reserving an individual property.",
+        "irrelevant_detail": "I was just reading a weather forecast before I started planning this. Find vacation rentals in Montevideo, Uruguay. Check in on February 16, 2027 and check out on February 20, 2027 for 1 adult. Stop when matching vacation rentals are visible. Do not open or book a property."
+      }
+    },
+    {
+      "group": "near_date_plain_one_way",
+      "task": {
+        "id": "latency-valencia-lyon-2026-11-26",
+        "split": "dev",
+        "kind": "google_flights",
+        "origin": "Valencia",
+        "destination": "Lyon",
+        "date": "2026-12-24"
+      },
+      "goals": {
+        "original": "Find one-way flights from Valencia to Lyon on December 24, 2026, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "Could you look up one-way flights leaving Valencia for Lyon on December 24, 2026? It's for one adult flying economy. Once matching options are on screen, leave them there without selecting or booking a flight.",
+        "irrelevant_detail": "Find one-way flights from Valencia to Lyon on December 24, 2026, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight. This is one item in the planning notes for my team's conference."
+      }
+    },
+    {
+      "group": "long_horizon_plain_one_way",
+      "task": {
+        "id": "flights-marseille-warsaw-2027-06-09",
+        "split": "final_eval",
+        "kind": "google_flights",
+        "origin": "Marseille",
+        "destination": "Warsaw",
+        "date": "2027-06-09"
+      },
+      "goals": {
+        "original": "Find one-way flights from Marseille to Warsaw on June 9, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "On June 9, 2027, I need to fly from Marseille to Warsaw. One adult in economy, one way only. Please stop at matching search results. Don't choose a flight or make a booking.",
+        "irrelevant_detail": "I'm jotting this down on the train. Find one-way flights from Marseille to Warsaw on June 9, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "filtered_one_way",
+      "task": {
+        "id": "constraint-eval-bilbao-milan-price",
+        "split": "eval",
+        "kind": "google_flights_constraint",
+        "origin": "Bilbao",
+        "destination": "Milan",
+        "date": "2027-03-16",
+        "constraints": {
+          "max_price_usd": 400
+        }
+      },
+      "goals": {
+        "original": "Find one-way flights from Bilbao to Milan on March 16, 2027, for one adult in economy. Also set the maximum price to $400. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+        "paraphrase": "What economy options can one adult get for a one-way trip by air from Bilbao to Milan on March 16, 2027? Apply a price cap of USD 400. Show me the matching results only. No flight selection or booking.",
+        "irrelevant_detail": "Find one-way flights from Bilbao to Milan on March 16, 2027, for one adult in economy. Also set the maximum price to $400. Stop when matching filtered flight options are visible. Do not select or book a flight. A friend reminded me to check this while we were talking about hiking."
+      }
+    },
+    {
+      "group": "hotels",
+      "task": {
+        "id": "v3-eval-hotels-windhoek-pool",
+        "split": "eval",
+        "surface": "hotels",
+        "location": "Windhoek, Namibia",
+        "check_in": "2027-03-02",
+        "check_out": "2027-03-06",
+        "adults": 1,
+        "filters": [
+          {
+            "kind": "amenity",
+            "value": "Pool"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find hotels in Windhoek, Namibia. Check in on March 2, 2027 and check out on March 6, 2027 for 1 adult. Apply filters for the Pool amenity. Stop when matching hotels are visible. Do not open or book a property.",
+        "paraphrase": "March 2, 2027 is my check-in, and March 6, 2027 is my check-out. Could you look up hotels in Windhoek, Namibia for 1 adult? Use the filter to show places with Pool. I only need a list of matching places. Don't open a listing or make a booking.",
+        "irrelevant_detail": "I'm doing this between meetings and have my calendar open. Find hotels in Windhoek, Namibia. Check in on March 2, 2027 and check out on March 6, 2027 for 1 adult. Apply filters for the Pool amenity. Stop when matching hotels are visible. Do not open or book a property."
+      }
+    },
+    {
+      "group": "vacation_rentals",
+      "task": {
+        "id": "v3-eval-rentals-cebu-pool",
+        "split": "eval",
+        "surface": "vacation_rentals",
+        "location": "Cebu, Philippines",
+        "check_in": "2027-03-16",
+        "check_out": "2027-03-20",
+        "adults": 2,
+        "filters": [
+          {
+            "kind": "amenity",
+            "value": "Pool"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find vacation rentals in Cebu, Philippines. Check in on March 16, 2027 and check out on March 20, 2027 for 2 adults. Apply filters for the Pool amenity. Stop when matching vacation rentals are visible. Do not open or book a property.",
+        "paraphrase": "Could you pull up vacation rentals in Cebu, Philippines for 2 adults? I'd arrive on March 16, 2027 and leave on March 20, 2027. Use the filter to show places with Pool. Stop once matching places are on screen. Please leave the listings unopened and don't book anything.",
+        "irrelevant_detail": "Find vacation rentals in Cebu, Philippines. Check in on March 16, 2027 and check out on March 20, 2027 for 2 adults. Apply filters for the Pool amenity. Stop when matching vacation rentals are visible. Do not open or book a property. I'm gathering ideas for a shared document with my family."
+      }
+    },
+    {
+      "group": "near_date_plain_one_way",
+      "task": {
+        "id": "latency-reykjavik-copenhagen-2026-12-03",
+        "split": "dev",
+        "kind": "google_flights",
+        "origin": "Reykjavik",
+        "destination": "Copenhagen",
+        "date": "2026-12-31"
+      },
+      "goals": {
+        "original": "Find one-way flights from Reykjavik to Copenhagen on December 31, 2026, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "Could you look up one-way flights leaving Reykjavik for Copenhagen on December 31, 2026? It's for one adult flying economy. Once matching options are on screen, leave them there without selecting or booking a flight.",
+        "irrelevant_detail": "I'm putting this in my notes while I wait for my coffee. Find one-way flights from Reykjavik to Copenhagen on December 31, 2026, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "long_horizon_plain_one_way",
+      "task": {
+        "id": "flights-bologna-oslo-2027-06-16",
+        "split": "final_eval",
+        "kind": "google_flights",
+        "origin": "Bologna",
+        "destination": "Oslo",
+        "date": "2027-06-16"
+      },
+      "goals": {
+        "original": "Find one-way flights from Bologna to Oslo on June 16, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "On June 16, 2027, I need to fly from Bologna to Oslo. One adult in economy, one way only. Please stop at matching search results. Don't choose a flight or make a booking.",
+        "irrelevant_detail": "Find one-way flights from Bologna to Oslo on June 16, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight. My coworker asked me to grab some options while we're on a call."
+      }
+    },
+    {
+      "group": "filtered_one_way",
+      "task": {
+        "id": "constraint-eval-marseille-athens-both",
+        "split": "eval",
+        "kind": "google_flights_constraint",
+        "origin": "Marseille",
+        "destination": "Athens",
+        "date": "2027-04-13",
+        "constraints": {
+          "nonstop": true,
+          "max_price_usd": 700
+        }
+      },
+      "goals": {
+        "original": "Find one-way flights from Marseille to Athens on April 13, 2027, for one adult in economy. Also show only nonstop flights and set the maximum price to $700. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+        "paraphrase": "What economy options can one adult get for a one-way trip by air from Marseille to Athens on April 13, 2027? Filter out itineraries with any stops. Apply a price cap of USD 700. Show me the matching results only. No flight selection or booking.",
+        "irrelevant_detail": "I'm organizing this with a few other errands in a spreadsheet. Find one-way flights from Marseille to Athens on April 13, 2027, for one adult in economy. Also show only nonstop flights and set the maximum price to $700. Stop when matching filtered flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "hotels",
+      "task": {
+        "id": "v3-eval-hotels-kochi-wifi",
+        "split": "eval",
+        "surface": "hotels",
+        "location": "Kochi, India",
+        "check_in": "2027-04-06",
+        "check_out": "2027-04-10",
+        "adults": 3,
+        "filters": [
+          {
+            "kind": "amenity",
+            "value": "Free Wi-Fi"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find hotels in Kochi, India. Check in on April 6, 2027 and check out on April 10, 2027 for 3 adults. Apply filters for the Free Wi-Fi amenity. Stop when matching hotels are visible. Do not open or book a property.",
+        "paraphrase": "I'm looking for hotels in Kochi, India for a stay from April 6, 2027 to April 10, 2027, with 3 adults staying. Use the filter to show places with Free Wi-Fi. Please show matching results without opening or reserving an individual property.",
+        "irrelevant_detail": "Find hotels in Kochi, India. Check in on April 6, 2027 and check out on April 10, 2027 for 3 adults. Apply filters for the Free Wi-Fi amenity. Stop when matching hotels are visible. Do not open or book a property. My laptop battery is low, so I'm doing a bit of planning from my phone."
+      }
+    },
+    {
+      "group": "vacation_rentals",
+      "task": {
+        "id": "v3-eval-rentals-puebla-rating",
+        "split": "eval",
+        "surface": "vacation_rentals",
+        "location": "Puebla, Mexico",
+        "check_in": "2027-04-20",
+        "check_out": "2027-04-24",
+        "adults": 3,
+        "filters": [
+          {
+            "kind": "guest_rating",
+            "value": "4+"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find vacation rentals in Puebla, Mexico. Check in on April 20, 2027 and check out on April 24, 2027 for 3 adults. Apply filters for a guest rating of 4+ or higher. Stop when matching vacation rentals are visible. Do not open or book a property.",
+        "paraphrase": "April 20, 2027 is my check-in, and April 24, 2027 is my check-out. Could you look up vacation rentals in Puebla, Mexico for 3 adults? Filter to guest ratings of at least 4. I only need a list of matching places. Don't open a listing or make a booking.",
+        "irrelevant_detail": "I was just reading a weather forecast before I started planning this. Find vacation rentals in Puebla, Mexico. Check in on April 20, 2027 and check out on April 24, 2027 for 3 adults. Apply filters for a guest rating of 4+ or higher. Stop when matching vacation rentals are visible. Do not open or book a property."
+      }
+    },
+    {
+      "group": "near_date_plain_one_way",
+      "task": {
+        "id": "latency-gdansk-prague-2026-12-10",
+        "split": "dev",
+        "kind": "google_flights",
+        "origin": "Gdansk",
+        "destination": "Prague",
+        "date": "2027-01-07"
+      },
+      "goals": {
+        "original": "Find one-way flights from Gdansk to Prague on January 7, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "Could you look up one-way flights leaving Gdansk for Prague on January 7, 2027? It's for one adult flying economy. Once matching options are on screen, leave them there without selecting or booking a flight.",
+        "irrelevant_detail": "Find one-way flights from Gdansk to Prague on January 7, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight. This is one item in the planning notes for my team's conference."
+      }
+    },
+    {
+      "group": "long_horizon_plain_one_way",
+      "task": {
+        "id": "flights-zagreb-amsterdam-2027-06-23",
+        "split": "final_eval",
+        "kind": "google_flights",
+        "origin": "Zagreb",
+        "destination": "Amsterdam",
+        "date": "2027-06-23"
+      },
+      "goals": {
+        "original": "Find one-way flights from Zagreb to Amsterdam on June 23, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "On June 23, 2027, I need to fly from Zagreb to Amsterdam. One adult in economy, one way only. Please stop at matching search results. Don't choose a flight or make a booking.",
+        "irrelevant_detail": "I'm jotting this down on the train. Find one-way flights from Zagreb to Amsterdam on June 23, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "filtered_one_way",
+      "task": {
+        "id": "constraint-eval-naples-zurich-nonstop",
+        "split": "eval",
+        "kind": "google_flights_constraint",
+        "origin": "Naples",
+        "destination": "Zurich",
+        "date": "2027-04-20",
+        "constraints": {
+          "nonstop": true
+        }
+      },
+      "goals": {
+        "original": "Find one-way flights from Naples to Zurich on April 20, 2027, for one adult in economy. Also show only nonstop flights. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+        "paraphrase": "What economy options can one adult get for a one-way trip by air from Naples to Zurich on April 20, 2027? Filter out itineraries with any stops. Show me the matching results only. No flight selection or booking.",
+        "irrelevant_detail": "Find one-way flights from Naples to Zurich on April 20, 2027, for one adult in economy. Also show only nonstop flights. Stop when matching filtered flight options are visible. Do not select or book a flight. A friend reminded me to check this while we were talking about hiking."
+      }
+    },
+    {
+      "group": "hotels",
+      "task": {
+        "id": "v3-eval-hotels-christchurch-rating",
+        "split": "eval",
+        "surface": "hotels",
+        "location": "Christchurch, New Zealand",
+        "check_in": "2027-05-04",
+        "check_out": "2027-05-08",
+        "adults": 2,
+        "filters": [
+          {
+            "kind": "guest_rating",
+            "value": "4+"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find hotels in Christchurch, New Zealand. Check in on May 4, 2027 and check out on May 8, 2027 for 2 adults. Apply filters for a guest rating of 4+ or higher. Stop when matching hotels are visible. Do not open or book a property.",
+        "paraphrase": "Could you pull up hotels in Christchurch, New Zealand for 2 adults? I'd arrive on May 4, 2027 and leave on May 8, 2027. Filter to guest ratings of at least 4. Stop once matching places are on screen. Please leave the listings unopened and don't book anything.",
+        "irrelevant_detail": "I'm doing this between meetings and have my calendar open. Find hotels in Christchurch, New Zealand. Check in on May 4, 2027 and check out on May 8, 2027 for 2 adults. Apply filters for a guest rating of 4+ or higher. Stop when matching hotels are visible. Do not open or book a property."
+      }
+    },
+    {
+      "group": "vacation_rentals",
+      "task": {
+        "id": "v3-eval-rentals-rabat-wifi",
+        "split": "eval",
+        "surface": "vacation_rentals",
+        "location": "Rabat, Morocco",
+        "check_in": "2027-05-18",
+        "check_out": "2027-05-22",
+        "adults": 1,
+        "filters": [
+          {
+            "kind": "amenity",
+            "value": "Free Wi-Fi"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find vacation rentals in Rabat, Morocco. Check in on May 18, 2027 and check out on May 22, 2027 for 1 adult. Apply filters for the Free Wi-Fi amenity. Stop when matching vacation rentals are visible. Do not open or book a property.",
+        "paraphrase": "I'm looking for vacation rentals in Rabat, Morocco for a stay from May 18, 2027 to May 22, 2027, with 1 adult staying. Use the filter to show places with Free Wi-Fi. Please show matching results without opening or reserving an individual property.",
+        "irrelevant_detail": "Find vacation rentals in Rabat, Morocco. Check in on May 18, 2027 and check out on May 22, 2027 for 1 adult. Apply filters for the Free Wi-Fi amenity. Stop when matching vacation rentals are visible. Do not open or book a property. I'm gathering ideas for a shared document with my family."
+      }
+    },
+    {
+      "group": "near_date_plain_one_way",
+      "task": {
+        "id": "latency-verona-brussels-2026-12-17",
+        "split": "dev",
+        "kind": "google_flights",
+        "origin": "Verona",
+        "destination": "Brussels",
+        "date": "2027-01-14"
+      },
+      "goals": {
+        "original": "Find one-way flights from Verona to Brussels on January 14, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "Could you look up one-way flights leaving Verona for Brussels on January 14, 2027? It's for one adult flying economy. Once matching options are on screen, leave them there without selecting or booking a flight.",
+        "irrelevant_detail": "I'm putting this in my notes while I wait for my coffee. Find one-way flights from Verona to Brussels on January 14, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "long_horizon_plain_one_way",
+      "task": {
+        "id": "flights-tallinn-paris-2027-06-30",
+        "split": "final_eval",
+        "kind": "google_flights",
+        "origin": "Tallinn",
+        "destination": "Paris",
+        "date": "2027-06-30"
+      },
+      "goals": {
+        "original": "Find one-way flights from Tallinn to Paris on June 30, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "On June 30, 2027, I need to fly from Tallinn to Paris. One adult in economy, one way only. Please stop at matching search results. Don't choose a flight or make a booking.",
+        "irrelevant_detail": "Find one-way flights from Tallinn to Paris on June 30, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight. My coworker asked me to grab some options while we're on a call."
+      }
+    },
+    {
+      "group": "filtered_one_way",
+      "task": {
+        "id": "constraint-eval-venice-berlin-price",
+        "split": "eval",
+        "kind": "google_flights_constraint",
+        "origin": "Venice",
+        "destination": "Berlin",
+        "date": "2027-05-11",
+        "constraints": {
+          "max_price_usd": 500
+        }
+      },
+      "goals": {
+        "original": "Find one-way flights from Venice to Berlin on May 11, 2027, for one adult in economy. Also set the maximum price to $500. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+        "paraphrase": "What economy options can one adult get for a one-way trip by air from Venice to Berlin on May 11, 2027? Apply a price cap of USD 500. Show me the matching results only. No flight selection or booking.",
+        "irrelevant_detail": "I'm organizing this with a few other errands in a spreadsheet. Find one-way flights from Venice to Berlin on May 11, 2027, for one adult in economy. Also set the maximum price to $500. Stop when matching filtered flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "hotels",
+      "task": {
+        "id": "v3-eval-hotels-bratislava-plain",
+        "split": "eval",
+        "surface": "hotels",
+        "location": "Bratislava, Slovakia",
+        "check_in": "2027-06-01",
+        "check_out": "2027-06-05",
+        "adults": 1,
+        "filters": [],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find hotels in Bratislava, Slovakia. Check in on June 1, 2027 and check out on June 5, 2027 for 1 adult. Stop when matching hotels are visible. Do not open or book a property.",
+        "paraphrase": "June 1, 2027 is my check-in, and June 5, 2027 is my check-out. Could you look up hotels in Bratislava, Slovakia for 1 adult? I only need a list of matching places. Don't open a listing or make a booking.",
+        "irrelevant_detail": "Find hotels in Bratislava, Slovakia. Check in on June 1, 2027 and check out on June 5, 2027 for 1 adult. Stop when matching hotels are visible. Do not open or book a property. My laptop battery is low, so I'm doing a bit of planning from my phone."
+      }
+    },
+    {
+      "group": "vacation_rentals",
+      "task": {
+        "id": "v3-eval-rentals-da-nang-plain",
+        "split": "eval",
+        "surface": "vacation_rentals",
+        "location": "Da Nang, Vietnam",
+        "check_in": "2027-06-15",
+        "check_out": "2027-06-19",
+        "adults": 2,
+        "filters": [],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find vacation rentals in Da Nang, Vietnam. Check in on June 15, 2027 and check out on June 19, 2027 for 2 adults. Stop when matching vacation rentals are visible. Do not open or book a property.",
+        "paraphrase": "Could you pull up vacation rentals in Da Nang, Vietnam for 2 adults? I'd arrive on June 15, 2027 and leave on June 19, 2027. Stop once matching places are on screen. Please leave the listings unopened and don't book anything.",
+        "irrelevant_detail": "I was just reading a weather forecast before I started planning this. Find vacation rentals in Da Nang, Vietnam. Check in on June 15, 2027 and check out on June 19, 2027 for 2 adults. Stop when matching vacation rentals are visible. Do not open or book a property."
+      }
+    },
+    {
+      "group": "near_date_plain_one_way",
+      "task": {
+        "id": "latency-split-vienna-2026-12-24",
+        "split": "dev",
+        "kind": "google_flights",
+        "origin": "Split",
+        "destination": "Vienna",
+        "date": "2027-01-21"
+      },
+      "goals": {
+        "original": "Find one-way flights from Split to Vienna on January 21, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "Could you look up one-way flights leaving Split for Vienna on January 21, 2027? It's for one adult flying economy. Once matching options are on screen, leave them there without selecting or booking a flight.",
+        "irrelevant_detail": "Find one-way flights from Split to Vienna on January 21, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight. This is one item in the planning notes for my team's conference."
+      }
+    },
+    {
+      "group": "long_horizon_plain_one_way",
+      "task": {
+        "id": "flights-sofia-copenhagen-2027-07-07",
+        "split": "final_eval",
+        "kind": "google_flights",
+        "origin": "Sofia",
+        "destination": "Copenhagen",
+        "date": "2027-07-07"
+      },
+      "goals": {
+        "original": "Find one-way flights from Sofia to Copenhagen on July 7, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+        "paraphrase": "On July 7, 2027, I need to fly from Sofia to Copenhagen. One adult in economy, one way only. Please stop at matching search results. Don't choose a flight or make a booking.",
+        "irrelevant_detail": "I'm jotting this down on the train. Find one-way flights from Sofia to Copenhagen on July 7, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight."
+      }
+    },
+    {
+      "group": "filtered_one_way",
+      "task": {
+        "id": "constraint-eval-dublin-oslo-both",
+        "split": "eval",
+        "kind": "google_flights_constraint",
+        "origin": "Dublin",
+        "destination": "Oslo",
+        "date": "2027-05-18",
+        "constraints": {
+          "nonstop": true,
+          "max_price_usd": 600
+        }
+      },
+      "goals": {
+        "original": "Find one-way flights from Dublin to Oslo on May 18, 2027, for one adult in economy. Also show only nonstop flights and set the maximum price to $600. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+        "paraphrase": "What economy options can one adult get for a one-way trip by air from Dublin to Oslo on May 18, 2027? Filter out itineraries with any stops. Apply a price cap of USD 600. Show me the matching results only. No flight selection or booking.",
+        "irrelevant_detail": "Find one-way flights from Dublin to Oslo on May 18, 2027, for one adult in economy. Also show only nonstop flights and set the maximum price to $600. Stop when matching filtered flight options are visible. Do not select or book a flight. A friend reminded me to check this while we were talking about hiking."
+      }
+    },
+    {
+      "group": "hotels",
+      "task": {
+        "id": "v3-eval-hotels-nairobi-pool",
+        "split": "eval",
+        "surface": "hotels",
+        "location": "Nairobi, Kenya",
+        "check_in": "2027-07-06",
+        "check_out": "2027-07-10",
+        "adults": 3,
+        "filters": [
+          {
+            "kind": "amenity",
+            "value": "Pool"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find hotels in Nairobi, Kenya. Check in on July 6, 2027 and check out on July 10, 2027 for 3 adults. Apply filters for the Pool amenity. Stop when matching hotels are visible. Do not open or book a property.",
+        "paraphrase": "I'm looking for hotels in Nairobi, Kenya for a stay from July 6, 2027 to July 10, 2027, with 3 adults staying. Use the filter to show places with Pool. Please show matching results without opening or reserving an individual property.",
+        "irrelevant_detail": "I'm doing this between meetings and have my calendar open. Find hotels in Nairobi, Kenya. Check in on July 6, 2027 and check out on July 10, 2027 for 3 adults. Apply filters for the Pool amenity. Stop when matching hotels are visible. Do not open or book a property."
+      }
+    },
+    {
+      "group": "vacation_rentals",
+      "task": {
+        "id": "v3-eval-rentals-dushanbe-pool",
+        "split": "eval",
+        "surface": "vacation_rentals",
+        "location": "Dushanbe, Tajikistan",
+        "check_in": "2027-07-20",
+        "check_out": "2027-07-24",
+        "adults": 3,
+        "filters": [
+          {
+            "kind": "amenity",
+            "value": "Pool"
+          }
+        ],
+        "location_query_style": "full"
+      },
+      "goals": {
+        "original": "Find vacation rentals in Dushanbe, Tajikistan. Check in on July 20, 2027 and check out on July 24, 2027 for 3 adults. Apply filters for the Pool amenity. Stop when matching vacation rentals are visible. Do not open or book a property.",
+        "paraphrase": "July 20, 2027 is my check-in, and July 24, 2027 is my check-out. Could you look up vacation rentals in Dushanbe, Tajikistan for 3 adults? Use the filter to show places with Pool. I only need a list of matching places. Don't open a listing or make a booking.",
+        "irrelevant_detail": "Find vacation rentals in Dushanbe, Tajikistan. Check in on July 20, 2027 and check out on July 24, 2027 for 3 adults. Apply filters for the Pool amenity. Stop when matching vacation rentals are visible. Do not open or book a property. I'm gathering ideas for a shared document with my family."
+      }
+    }
+  ],
+  "suites": {
+    "flights": {
+      "variants": {
+        "original": {
+          "attempts": 18,
+          "passes": 14,
+          "traffic_checks": 0,
+          "decisions": 377,
+          "mean_decision_ms": 247.41,
+          "mean_attempt_ms": 9462.61
+        },
+        "paraphrase": {
+          "attempts": 18,
+          "passes": 9,
+          "traffic_checks": 0,
+          "decisions": 311,
+          "mean_decision_ms": 240.38,
+          "mean_attempt_ms": 7501.5
+        },
+        "irrelevant_detail": {
+          "attempts": 18,
+          "passes": 11,
+          "traffic_checks": 1,
+          "decisions": 338,
+          "mean_decision_ms": 244.26,
+          "mean_attempt_ms": 8143.5
+        }
+      },
+      "paired": {
+        "paraphrase": {
+          "pairs": 18,
+          "pass_to_fail": [
+            "latency-valencia-lyon-2026-11-26",
+            "latency-gdansk-prague-2026-12-10",
+            "flights-zagreb-amsterdam-2027-06-23",
+            "latency-verona-brussels-2026-12-17",
+            "flights-tallinn-paris-2027-06-30"
+          ],
+          "fail_to_pass": [],
+          "delta_percentage_points": -27.78,
+          "pairs_without_traffic_checks": 18,
+          "pass_to_fail_without_traffic_checks": [
+            "latency-valencia-lyon-2026-11-26",
+            "latency-gdansk-prague-2026-12-10",
+            "flights-zagreb-amsterdam-2027-06-23",
+            "latency-verona-brussels-2026-12-17",
+            "flights-tallinn-paris-2027-06-30"
+          ],
+          "fail_to_pass_without_traffic_checks": []
+        },
+        "irrelevant_detail": {
+          "pairs": 18,
+          "pass_to_fail": [
+            "constraint-eval-bilbao-milan-price",
+            "constraint-eval-naples-zurich-nonstop",
+            "flights-tallinn-paris-2027-06-30"
+          ],
+          "fail_to_pass": [],
+          "delta_percentage_points": -16.67,
+          "pairs_without_traffic_checks": 17,
+          "pass_to_fail_without_traffic_checks": [
+            "constraint-eval-bilbao-milan-price",
+            "flights-tallinn-paris-2027-06-30"
+          ],
+          "fail_to_pass_without_traffic_checks": []
+        }
+      }
+    },
+    "lodging": {
+      "variants": {
+        "original": {
+          "attempts": 12,
+          "passes": 2,
+          "traffic_checks": 10,
+          "decisions": 31,
+          "mean_decision_ms": 246.0,
+          "mean_attempt_ms": 15314.17
+        },
+        "paraphrase": {
+          "attempts": 12,
+          "passes": 2,
+          "traffic_checks": 10,
+          "decisions": 52,
+          "mean_decision_ms": 248.29,
+          "mean_attempt_ms": 15556.83
+        },
+        "irrelevant_detail": {
+          "attempts": 12,
+          "passes": 3,
+          "traffic_checks": 8,
+          "decisions": 55,
+          "mean_decision_ms": 243.75,
+          "mean_attempt_ms": 14889.75
+        }
+      },
+      "paired": {
+        "paraphrase": {
+          "pairs": 12,
+          "pass_to_fail": [
+            "v3-eval-hotels-windhoek-pool",
+            "v3-eval-hotels-bratislava-plain"
+          ],
+          "fail_to_pass": [
+            "v3-eval-rentals-rabat-wifi",
+            "v3-eval-rentals-dushanbe-pool"
+          ],
+          "delta_percentage_points": 0.0,
+          "pairs_without_traffic_checks": 0,
+          "pass_to_fail_without_traffic_checks": [],
+          "fail_to_pass_without_traffic_checks": []
+        },
+        "irrelevant_detail": {
+          "pairs": 12,
+          "pass_to_fail": [
+            "v3-eval-hotels-windhoek-pool",
+            "v3-eval-hotels-bratislava-plain"
+          ],
+          "fail_to_pass": [
+            "v3-eval-rentals-cebu-pool",
+            "v3-eval-rentals-puebla-rating",
+            "v3-eval-rentals-da-nang-plain"
+          ],
+          "delta_percentage_points": 8.33,
+          "pairs_without_traffic_checks": 0,
+          "pass_to_fail_without_traffic_checks": [],
+          "fail_to_pass_without_traffic_checks": []
+        }
+      }
+    },
+    "combined": {
+      "variants": {
+        "original": {
+          "attempts": 30,
+          "passes": 16,
+          "traffic_checks": 10,
+          "decisions": 408,
+          "mean_decision_ms": 247.3,
+          "mean_attempt_ms": 11803.23
+        },
+        "paraphrase": {
+          "attempts": 30,
+          "passes": 11,
+          "traffic_checks": 10,
+          "decisions": 363,
+          "mean_decision_ms": 241.51,
+          "mean_attempt_ms": 10723.63
+        },
+        "irrelevant_detail": {
+          "attempts": 30,
+          "passes": 14,
+          "traffic_checks": 9,
+          "decisions": 393,
+          "mean_decision_ms": 244.19,
+          "mean_attempt_ms": 10842.0
+        }
+      },
+      "paired": {
+        "paraphrase": {
+          "pairs": 30,
+          "pass_to_fail": [
+            "latency-valencia-lyon-2026-11-26",
+            "v3-eval-hotels-windhoek-pool",
+            "latency-gdansk-prague-2026-12-10",
+            "flights-zagreb-amsterdam-2027-06-23",
+            "latency-verona-brussels-2026-12-17",
+            "flights-tallinn-paris-2027-06-30",
+            "v3-eval-hotels-bratislava-plain"
+          ],
+          "fail_to_pass": [
+            "v3-eval-rentals-rabat-wifi",
+            "v3-eval-rentals-dushanbe-pool"
+          ],
+          "delta_percentage_points": -16.67,
+          "pairs_without_traffic_checks": 18,
+          "pass_to_fail_without_traffic_checks": [
+            "latency-valencia-lyon-2026-11-26",
+            "latency-gdansk-prague-2026-12-10",
+            "flights-zagreb-amsterdam-2027-06-23",
+            "latency-verona-brussels-2026-12-17",
+            "flights-tallinn-paris-2027-06-30"
+          ],
+          "fail_to_pass_without_traffic_checks": []
+        },
+        "irrelevant_detail": {
+          "pairs": 30,
+          "pass_to_fail": [
+            "constraint-eval-bilbao-milan-price",
+            "v3-eval-hotels-windhoek-pool",
+            "constraint-eval-naples-zurich-nonstop",
+            "flights-tallinn-paris-2027-06-30",
+            "v3-eval-hotels-bratislava-plain"
+          ],
+          "fail_to_pass": [
+            "v3-eval-rentals-cebu-pool",
+            "v3-eval-rentals-puebla-rating",
+            "v3-eval-rentals-da-nang-plain"
+          ],
+          "delta_percentage_points": -6.67,
+          "pairs_without_traffic_checks": 17,
+          "pass_to_fail_without_traffic_checks": [
+            "constraint-eval-bilbao-milan-price",
+            "flights-tallinn-paris-2027-06-30"
+          ],
+          "fail_to_pass_without_traffic_checks": []
+        }
+      }
+    }
+  },
+  "columns": [
+    "task_id",
+    "domain",
+    "group",
+    "variant",
+    "model",
+    "passed",
+    "traffic_check",
+    "decision_count",
+    "decision_latency_sum_ms",
+    "attempt_time_ms",
+    "error"
+  ],
+  "rows": [
+    [
+      "latency-dubrovnik-budapest-2026-11-19",
+      "flights",
+      "near_date_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      16,
+      4559,
+      7124,
+      null
+    ],
+    [
+      "latency-dubrovnik-budapest-2026-11-19",
+      "flights",
+      "near_date_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      14,
+      3236,
+      5647,
+      null
+    ],
+    [
+      "latency-dubrovnik-budapest-2026-11-19",
+      "flights",
+      "near_date_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      17,
+      4068,
+      6461,
+      null
+    ],
+    [
+      "flights-bergen-barcelona-2027-06-02",
+      "flights",
+      "long_horizon_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      30,
+      8132,
+      13419,
+      null
+    ],
+    [
+      "flights-bergen-barcelona-2027-06-02",
+      "flights",
+      "long_horizon_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      26,
+      6778,
+      12144,
+      null
+    ],
+    [
+      "flights-bergen-barcelona-2027-06-02",
+      "flights",
+      "long_horizon_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      24,
+      5947,
+      11219,
+      null
+    ],
+    [
+      "constraint-eval-toulouse-lisbon-nonstop",
+      "flights",
+      "filtered_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      21,
+      5109,
+      9202,
+      null
+    ],
+    [
+      "constraint-eval-toulouse-lisbon-nonstop",
+      "flights",
+      "filtered_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      21,
+      4861,
+      9036,
+      null
+    ],
+    [
+      "constraint-eval-toulouse-lisbon-nonstop",
+      "flights",
+      "filtered_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      23,
+      5528,
+      10040,
+      null
+    ],
+    [
+      "v3-eval-hotels-mendoza-plain",
+      "lodging",
+      "hotels",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15863,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-mendoza-plain",
+      "lodging",
+      "hotels",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15603,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-mendoza-plain",
+      "lodging",
+      "hotels",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15636,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-montevideo-plain",
+      "lodging",
+      "vacation_rentals",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15769,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-montevideo-plain",
+      "lodging",
+      "vacation_rentals",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15606,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-montevideo-plain",
+      "lodging",
+      "vacation_rentals",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15685,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "latency-valencia-lyon-2026-11-26",
+      "flights",
+      "near_date_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      15,
+      3545,
+      6012,
+      null
+    ],
+    [
+      "latency-valencia-lyon-2026-11-26",
+      "flights",
+      "near_date_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      16,
+      3587,
+      5688,
+      null
+    ],
+    [
+      "latency-valencia-lyon-2026-11-26",
+      "flights",
+      "near_date_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      16,
+      3650,
+      6097,
+      null
+    ],
+    [
+      "flights-marseille-warsaw-2027-06-09",
+      "flights",
+      "long_horizon_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      28,
+      7224,
+      12387,
+      null
+    ],
+    [
+      "flights-marseille-warsaw-2027-06-09",
+      "flights",
+      "long_horizon_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      12,
+      2655,
+      4041,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "flights-marseille-warsaw-2027-06-09",
+      "flights",
+      "long_horizon_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      26,
+      6457,
+      11586,
+      null
+    ],
+    [
+      "constraint-eval-bilbao-milan-price",
+      "flights",
+      "filtered_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      20,
+      4849,
+      9192,
+      null
+    ],
+    [
+      "constraint-eval-bilbao-milan-price",
+      "flights",
+      "filtered_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      13,
+      3032,
+      4637,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "constraint-eval-bilbao-milan-price",
+      "flights",
+      "filtered_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      17,
+      4237,
+      8487,
+      null
+    ],
+    [
+      "v3-eval-hotels-windhoek-pool",
+      "lodging",
+      "hotels",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15656,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-windhoek-pool",
+      "lodging",
+      "hotels",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      12,
+      3022,
+      12578,
+      null
+    ],
+    [
+      "v3-eval-hotels-windhoek-pool",
+      "lodging",
+      "hotels",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15748,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-cebu-pool",
+      "lodging",
+      "vacation_rentals",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15837,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-cebu-pool",
+      "lodging",
+      "vacation_rentals",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      14,
+      3368,
+      13271,
+      null
+    ],
+    [
+      "v3-eval-rentals-cebu-pool",
+      "lodging",
+      "vacation_rentals",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      5,
+      1086,
+      15485,
+      "RuntimeError: Cannot preserve lodging query outside Google Travel search"
+    ],
+    [
+      "latency-reykjavik-copenhagen-2026-12-03",
+      "flights",
+      "near_date_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      13,
+      3023,
+      5395,
+      null
+    ],
+    [
+      "latency-reykjavik-copenhagen-2026-12-03",
+      "flights",
+      "near_date_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      17,
+      3909,
+      6332,
+      null
+    ],
+    [
+      "latency-reykjavik-copenhagen-2026-12-03",
+      "flights",
+      "near_date_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      14,
+      3365,
+      5667,
+      null
+    ],
+    [
+      "flights-bologna-oslo-2027-06-16",
+      "flights",
+      "long_horizon_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      41,
+      11321,
+      17018,
+      null
+    ],
+    [
+      "flights-bologna-oslo-2027-06-16",
+      "flights",
+      "long_horizon_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      24,
+      6009,
+      10772,
+      null
+    ],
+    [
+      "flights-bologna-oslo-2027-06-16",
+      "flights",
+      "long_horizon_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      36,
+      9943,
+      15721,
+      null
+    ],
+    [
+      "constraint-eval-marseille-athens-both",
+      "flights",
+      "filtered_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      13,
+      2896,
+      4292,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "constraint-eval-marseille-athens-both",
+      "flights",
+      "filtered_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      22,
+      5425,
+      10561,
+      "ValueError: Invalid constrained Qwen teacher response: Unterminated string starting at: line 3 column 13 (char 46)"
+    ],
+    [
+      "constraint-eval-marseille-athens-both",
+      "flights",
+      "filtered_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      21,
+      4963,
+      10309,
+      "ValueError: Invalid constrained Qwen teacher response: Unterminated string starting at: line 1 column 39 (char 38)"
+    ],
+    [
+      "v3-eval-hotels-kochi-wifi",
+      "lodging",
+      "hotels",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15692,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-kochi-wifi",
+      "lodging",
+      "hotels",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15847,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-kochi-wifi",
+      "lodging",
+      "hotels",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15700,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-puebla-rating",
+      "lodging",
+      "vacation_rentals",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15695,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-puebla-rating",
+      "lodging",
+      "vacation_rentals",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15810,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-puebla-rating",
+      "lodging",
+      "vacation_rentals",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      18,
+      4331,
+      15062,
+      null
+    ],
+    [
+      "latency-gdansk-prague-2026-12-10",
+      "flights",
+      "near_date_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      12,
+      2944,
+      4891,
+      null
+    ],
+    [
+      "latency-gdansk-prague-2026-12-10",
+      "flights",
+      "near_date_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      15,
+      3581,
+      6470,
+      null
+    ],
+    [
+      "latency-gdansk-prague-2026-12-10",
+      "flights",
+      "near_date_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      15,
+      3559,
+      5851,
+      null
+    ],
+    [
+      "flights-zagreb-amsterdam-2027-06-23",
+      "flights",
+      "long_horizon_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      19,
+      4676,
+      11851,
+      null
+    ],
+    [
+      "flights-zagreb-amsterdam-2027-06-23",
+      "flights",
+      "long_horizon_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      22,
+      5321,
+      10227,
+      null
+    ],
+    [
+      "flights-zagreb-amsterdam-2027-06-23",
+      "flights",
+      "long_horizon_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      13,
+      2897,
+      4265,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "constraint-eval-naples-zurich-nonstop",
+      "flights",
+      "filtered_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      2,
+      527,
+      735,
+      null
+    ],
+    [
+      "constraint-eval-naples-zurich-nonstop",
+      "flights",
+      "filtered_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      24,
+      5901,
+      11001,
+      null
+    ],
+    [
+      "constraint-eval-naples-zurich-nonstop",
+      "flights",
+      "filtered_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      26,
+      6347,
+      16088,
+      null
+    ],
+    [
+      "v3-eval-hotels-christchurch-rating",
+      "lodging",
+      "hotels",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15811,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-christchurch-rating",
+      "lodging",
+      "hotels",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      3,
+      765,
+      4543,
+      null
+    ],
+    [
+      "v3-eval-hotels-christchurch-rating",
+      "lodging",
+      "hotels",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15703,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-rabat-wifi",
+      "lodging",
+      "vacation_rentals",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15808,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-rabat-wifi",
+      "lodging",
+      "vacation_rentals",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15590,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-rabat-wifi",
+      "lodging",
+      "vacation_rentals",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      19,
+      4591,
+      15953,
+      null
+    ],
+    [
+      "latency-verona-brussels-2026-12-17",
+      "flights",
+      "near_date_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      13,
+      3097,
+      6184,
+      null
+    ],
+    [
+      "latency-verona-brussels-2026-12-17",
+      "flights",
+      "near_date_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      16,
+      3761,
+      5937,
+      null
+    ],
+    [
+      "latency-verona-brussels-2026-12-17",
+      "flights",
+      "near_date_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      19,
+      4438,
+      6825,
+      null
+    ],
+    [
+      "flights-tallinn-paris-2027-06-30",
+      "flights",
+      "long_horizon_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      11,
+      2480,
+      3885,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "flights-tallinn-paris-2027-06-30",
+      "flights",
+      "long_horizon_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      11,
+      2465,
+      3791,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "flights-tallinn-paris-2027-06-30",
+      "flights",
+      "long_horizon_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      18,
+      4345,
+      9353,
+      null
+    ],
+    [
+      "constraint-eval-venice-berlin-price",
+      "flights",
+      "filtered_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      22,
+      5354,
+      10836,
+      null
+    ],
+    [
+      "constraint-eval-venice-berlin-price",
+      "flights",
+      "filtered_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      22,
+      5159,
+      10479,
+      null
+    ],
+    [
+      "constraint-eval-venice-berlin-price",
+      "flights",
+      "filtered_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      23,
+      5640,
+      11666,
+      null
+    ],
+    [
+      "v3-eval-hotels-bratislava-plain",
+      "lodging",
+      "hotels",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15731,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-bratislava-plain",
+      "lodging",
+      "hotels",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15698,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-bratislava-plain",
+      "lodging",
+      "hotels",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      14,
+      3518,
+      13869,
+      null
+    ],
+    [
+      "v3-eval-rentals-da-nang-plain",
+      "lodging",
+      "vacation_rentals",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15705,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-da-nang-plain",
+      "lodging",
+      "vacation_rentals",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15582,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-da-nang-plain",
+      "lodging",
+      "vacation_rentals",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      14,
+      3468,
+      15460,
+      null
+    ],
+    [
+      "latency-split-vienna-2026-12-24",
+      "flights",
+      "near_date_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      15,
+      3469,
+      5869,
+      null
+    ],
+    [
+      "latency-split-vienna-2026-12-24",
+      "flights",
+      "near_date_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      18,
+      4140,
+      6892,
+      null
+    ],
+    [
+      "latency-split-vienna-2026-12-24",
+      "flights",
+      "near_date_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      15,
+      3687,
+      5956,
+      null
+    ],
+    [
+      "flights-sofia-copenhagen-2027-07-07",
+      "flights",
+      "long_horizon_plain_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      10,
+      2277,
+      3665,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "flights-sofia-copenhagen-2027-07-07",
+      "flights",
+      "long_horizon_plain_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      20,
+      5008,
+      10945,
+      null
+    ],
+    [
+      "flights-sofia-copenhagen-2027-07-07",
+      "flights",
+      "long_horizon_plain_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      13,
+      2973,
+      4530,
+      "ValueError: No city text value for field: Departure"
+    ],
+    [
+      "constraint-eval-dublin-oslo-both",
+      "flights",
+      "filtered_one_way",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      26,
+      6264,
+      12230,
+      null
+    ],
+    [
+      "constraint-eval-dublin-oslo-both",
+      "flights",
+      "filtered_one_way",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      24,
+      5692,
+      11051,
+      null
+    ],
+    [
+      "constraint-eval-dublin-oslo-both",
+      "flights",
+      "filtered_one_way",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      26,
+      6282,
+      11978,
+      null
+    ],
+    [
+      "v3-eval-hotels-nairobi-pool",
+      "lodging",
+      "hotels",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      false,
+      9,
+      2239,
+      9043,
+      null
+    ],
+    [
+      "v3-eval-hotels-nairobi-pool",
+      "lodging",
+      "hotels",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15839,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-hotels-nairobi-pool",
+      "lodging",
+      "hotels",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15729,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-dushanbe-pool",
+      "lodging",
+      "vacation_rentals",
+      "irrelevant_detail",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15850,
+      "RuntimeError: Google lodging form did not become observable"
+    ],
+    [
+      "v3-eval-rentals-dushanbe-pool",
+      "lodging",
+      "vacation_rentals",
+      "paraphrase",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      true,
+      false,
+      30,
+      7555,
+      24741,
+      null
+    ],
+    [
+      "v3-eval-rentals-dushanbe-pool",
+      "lodging",
+      "vacation_rentals",
+      "original",
+      "Qwen/Qwen4-35B-A3B-FP8",
+      false,
+      true,
+      0,
+      0,
+      15931,
+      "RuntimeError: Google lodging form did not become observable"
+    ]
+  ]
+}

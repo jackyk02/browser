@@ -59,9 +59,15 @@ longer tasks contribute in proportion to the number of model calls.
 
 Farther left means faster decisions, and higher means more tasks succeeded.
 The dashed line shows the November frontier. The open diamonds show later
-runs for Baseten Elephant-1, Ripple 65B, and Qwen3.8-27B. Google traffic
-checks affected four Elephant-1 lodging attempts and two Qwen3.8-27B lodging
-attempts.
+runs for Baseten Elephant-1, Ripple 65B, Qwen3.8-27B, and Qwen4-35B-A3B.
+Google traffic checks affected four Elephant-1 lodging attempts and two
+Qwen3.8-27B lodging attempts.
+
+Qwen4-35B-A3B (FP8) passed 14/18 Flights tasks at 247.41 ms per decision
+and 9.46 s per attempt. It passed 2/12 lodging tasks, with Google traffic
+checks on the other 10. On Flights, Qwen4 passed 9/18 with paraphrased prompts
+and 11/18 with an added irrelevant detail.
+[Qwen4 prompts and per-attempt results](docs/research/evidence/qwen4-travel-20261208.json).
 
 The [combined chart](docs/research/media/travel-pareto-combined.png) and
 [30-task table](docs/research/BLOG_DRAFT.md#all-30-travel-tasks) pool both
