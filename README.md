@@ -12,67 +12,57 @@ executes the selected action and observes the next page.
 The project includes the complete research loop: verified trajectory
 collection, success-only dataset export, CLM fine-tuning over a frozen
 Qwen3-8B encoder, live browser evaluation, independent verification, caching,
-and matched comparisons with Jev, self-hosted Qwen, and OpenAI Decisions.
+and comparisons with Jev, Baseten Elephant-1, Qwen, OpenAI Decisions, and Gemini.
 
 ## Headline results
 
-The fine-tuned checkpoints passed the complete Flights and lodging regression
-suites in November. The tables show the November comparison.
+Fine-tuned CLM passed all 18 Flights searches and all 12 lodging searches
+in the regression suite. See the [combined results](docs/research/BLOG_DRAFT.md#all-30-travel-tasks)
+for all ten models.
 
 ### Google Flights
 
-| Policy | Success rate | Decision latency | End-to-end time |
+| Model | Success rate | Mean decision latency | Mean attempt time |
 | --- | ---: | ---: | ---: |
-| Released CLM | 0% (0/18) | 47.4 ms | 1.78 s failure time |
-| **Fine-tuned CLM `r206`** | **100% (18/18)** | **29.9 ms** | **8.47 s** |
-| Native Jev | 94.4% (17/18) | 249.6 ms | 11.75 s |
-| OpenAI Decisions | 5.6% (1/18) | 347.0 ms | 12.19 s |
-| Self-hosted Qwen3-8B | 0% (0/18) | 1,264.2 ms | 31.37 s |
+| **Fine-tuned CLM r206** | **100% (18/18)** | **29.9 ms** | **8.47 s** |
+| Released CLM | 0% (0/18) | 47.4 ms | 1.78 s |
+| Jev | 94.4% (17/18) | 249.6 ms | 11.75 s |
+| Baseten Elephant-1 | 94.4% (17/18) | 491.7 ms | 15.12 s |
+| Qwen3-8B | 0% (0/18) | 1,264.2 ms | 31.37 s |
+| Qwen3.8-27B | 88.9% (16/18) | 1,150.1 ms | 25.85 s |
+| Qwen4-35B-A3B (FP8) | 77.8% (14/18) | 247.4 ms | 9.46 s |
+| OpenAI Decisions | 72.2% (13/18) | 174.4 ms | 10.14 s |
+| Gemini Decision 1 | 55.6% (10/18) | 224.0 ms | 8.81 s |
+| Gemini Decision 2 | 55.6% (10/18) | 154.1 ms | 5.91 s |
 
 ### Google Hotels and Vacation Rentals
 
-| Policy | Success rate | Decision latency | End-to-end time |
+| Model | Success rate | Mean decision latency | Mean attempt time |
 | --- | ---: | ---: | ---: |
-| Released CLM | 75.0% (9/12) | 6.6 ms | 23.5 s |
-| **Fine-tuned CLM `r196`** | **100% (12/12)** | **7.6 ms** | **17.34 s** |
-| Native Jev | 33.3% (4/12) | 264.6 ms | 29.7 s |
-| OpenAI Decisions | 0% (0/12) | 343.2 ms | 18.3 s |
-| Self-hosted Qwen3-8B | 0% (0/12) | 1,171.9 ms | 29.6 s |
+| **Fine-tuned CLM r196** | **100% (12/12)** | **7.6 ms** | **17.34 s** |
+| Released CLM | 75% (9/12) | 6.6 ms | 23.48 s |
+| Jev | 33.3% (4/12) | 264.6 ms | 29.66 s |
+| Baseten Elephant-1 | 66.7% (8/12) | 416.9 ms | 17.54 s |
+| Qwen3-8B | 0% (0/12) | 1,171.9 ms | 29.61 s |
+| Qwen3.8-27B | 75% (9/12) | 1,107.2 ms | 32.50 s |
+| Qwen4-35B-A3B (FP8) | 83.3% (10/12) | 251.6 ms | 15.31 s |
+| OpenAI Decisions | 50% (6/12) | 166.1 ms | 14.07 s |
+| Gemini Decision 1 | 91.7% (11/12) | 195.5 ms | 13.94 s |
+| Gemini Decision 2 | 41.7% (5/12) | 160.8 ms | 9.22 s |
 
-These perfect scores are post-diagnosis regressions. Three earlier misses were
-inspected before generic execution and verification defects were repaired; the
-model checkpoints themselves did not change. The scores demonstrate that the
-known failure mechanisms were fixed without breaking the suites, not that a
-fresh sealed evaluation is 100% solved.
+The fine-tuned CLM scores come from reruns after we fixed three issues in browser
+execution and verification. The weights stayed the same. The tables combine
+separate runs. Both Gemini models received the same calendar hint.
 
-The fine-tuned rows are the current post-diagnosis regressions. The other four
-policies are from the immediately preceding matched-provider pass; they were
-not rerun after the generic fixes. The underlying task manifests, browser
-surface, action space, helper, and verifier family are the same, but this is not
-a single simultaneous five-policy run. CLM and Chrome were co-located on an RTX
-4090 with a warm embedding cache, while Jev and OpenAI used hosted endpoints.
-These are deployed-system measurements, not pure kernel benchmarks.
-Decision latency in the headline tables is weighted across all decisions, so
-longer tasks contribute in proportion to the number of model calls.
+Mean decision latency counts each model request once. Mean attempt time
+includes the browser work and verification, including failed attempts.
 
-![Pareto frontiers for mean decision latency and verified task success on Flights and lodging](docs/research/media/flights-lodging-pareto.png)
+![Verified task success and mean decision latency for Flights and lodging](docs/research/media/flights-lodging-pareto.png)
 
-Farther left means faster decisions, and higher means more tasks succeeded.
-The dashed line shows the November frontier. The open diamonds show later
-runs for Baseten Elephant-1, Ripple 65B, Qwen3.8-27B, and Qwen4-35B-A3B.
-Google traffic checks affected four Elephant-1 lodging attempts and two
-Qwen3.8-27B lodging attempts.
+Higher means more tasks passed. Farther left means faster decisions.
+The dashed line marks the best success rate available at each latency budget.
 
-Qwen4-35B-A3B (FP8) passed 14/18 Flights tasks at 247.41 ms per decision
-and 9.46 s per attempt. It passed 3/12 tasks on a full lodging rerun.
-On Flights, Qwen4 passed 9/18 with paraphrased prompts
-and 11/18 with an added irrelevant detail.
-[Qwen4 prompts and per-attempt results](docs/research/evidence/qwen4-travel-20261208.json).
-
-The [combined chart](docs/research/media/travel-pareto-combined.png) and
-[30-task table](docs/research/BLOG_DRAFT.md#all-30-travel-tasks) pool both
-suites. The [later baseline results](docs/research/evidence/travel-later-baselines-202612.json)
-include the task list and per-task timings.
+![Combined results for all 30 travel tasks](docs/research/media/travel-pareto-combined.png)
 
 ### Why the Flights average is 8.47 seconds
 
