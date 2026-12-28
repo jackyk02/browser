@@ -1,14 +1,20 @@
-# Flights extension (test build)
+# Flight and hotel search extension (test build)
 
-Type or say a trip in Chrome's side panel, in any wording. It starts at once,
-assumes missing days or the city Google detects and says so, takes follow-ups such as "leave a day later", and starts searching once it
-has a route and dates. The extension opens its own window, fills in Google Flights with the fine-tuned model and lists the
-results. It covers one-way and round trips for one adult in economy, with nonstop,
-price, airline, carry-on and latest-departure filters. It never opens, selects or
-books a flight.
+Type or say a trip, a place to stay, or both in Chrome's side panel, in any wording. The search
+starts at once. Missing details are assumed and shown, and follow-ups such as "leave a day later"
+change the current search. A message about both runs the two searches at the same time, each in its
+own window. The extension fills in Google Flights or Google Hotels with the fine-tuned model and
+lists the results. It never selects, reserves or books anything.
+
+- Flights: one adult, one-way or round trip, any cabin, with nonstop, price, airline, carry-on and
+  latest-departure filters. Code sets the cabin, because the model was trained on economy only.
+- Hotels and vacation rentals: up to 6 adults, with amenities, guest rating and hotel class.
+  A price limit is applied to the list in the panel, not on Google. So is hotel class when Google
+  does not offer that filter; the panel says so.
 
 - `chrome/` reads the page and performs clicks and typing. It enforces the limits.
 - `speech.py` turns a recording into text with Whisper, on the model server.
+- `hotels.py` and `stay.py` do the same for places to stay; `steps.py` and `wording.py` are shared.
 - `request.py` reads each message with Qwen3-8B, together with the trip so far. Code works out the dates
   and drops anything the request does not say.
 - `service.py` returns one action for the observed page, using the evaluated
@@ -40,11 +46,19 @@ window. Cancelling the bar stops the search.
     python -m extension.tests.requests          # needs the chat model
     python -m extension.tests.e2e --case "near date"
     python -m extension.tests.e2e --sweep 7     # generated trips, from 0
+    python -m extension.tests.e2e --stay 7      # generated stays, from 0
+    python -m extension.tests.hard              # 20 difficult prompts, reading only
+    python -m extension.tests.hard --unseen     # 10 more, written after the first fixes
+    python -m extension.tests.hard --browser 3  # one of them through the extension
 
-The end-to-end test uses the real extension and model with a local stand-in for
-Google Flights; no request reaches Google. `--voice FILE` plays a recording to the
+The end-to-end test uses the real extension and model with a local stand-ins for
+Google Flights and Google Hotels; no request reaches Google. `--voice FILE` plays a recording to the
 microphone. It shows that the parts work
-together, not how often searches succeed on the real site.
+together, not how often searches succeed on the real sites.
+
+The first score on the 20 difficult prompts was 6. They were then used to fix the code, so later
+scores on them are not a fair measure. The 10 unseen prompts first scored 6, and some of those
+misses have been fixed since.
 
 ## Before anyone else uses it
 

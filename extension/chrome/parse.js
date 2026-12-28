@@ -61,6 +61,16 @@ export function describeFlight(label) {
   };
 }
 
+const usd = price => /^(US)?\$/.test(price || '') ? Number(price.replace(/[^\d]/g, '')) : null;
+// Google is not asked about price, and may not offer a hotel class, so the list is trimmed here.
+export function trim(hotels, {max_price_usd: limit, stars = []}) {
+  const shown = hotels.filter(hotel => !(limit && usd(hotel.price) > limit) &&
+    (!stars.length || !hotel.stars || stars.includes(Number(hotel.stars[0]))));
+  return {shown, hidden: hotels.length - shown.length};
+}
+export const sortHotels = (hotels, by) => by === 'price' ? hotels.toSorted((a, b) => (usd(a.price) ?? Infinity) - (usd(b.price) ?? Infinity) || 0) :
+  by === 'rating' ? hotels.toSorted((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)) : hotels;
+
 const minutes = {
   price: flight => Number(flight.price?.replace(/[^\d]/g, '')) || Infinity,
   duration: flight => (Number(flight.duration?.match(/(\d+) hr/)?.[1] || 0) * 60 + Number(flight.duration?.match(/(\d+) min/)?.[1] || 0)) || Infinity,

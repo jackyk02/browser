@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Google Hotels stand-in (test page)</title>
+<style>body{font:14px sans-serif;margin:0;padding:12px;min-height:1500px}button,input,a.tab{padding:7px;font:inherit}#form>*{margin:3px}
+#menu{position:absolute;background:#fff;border:1px solid #333;z-index:3;width:420px}#menu>div{padding:9px}.pop{position:absolute;z-index:4;background:#fff;border:2px solid #333;padding:12px}
+#cal{left:380px;top:56px;width:690px;height:500px}.months{display:flex;gap:24px}.grid{display:grid;grid-template-columns:repeat(7,46px)}.grid>div{height:40px;text-align:center}
+#sheet{left:20px;top:80px;width:380px}#scroll{height:420px;overflow-y:auto}#scroll label{display:block;padding:11px}#scroll h4{margin:8px}
+.card{border:1px solid #ccc;border-radius:8px;margin:12px 0;padding:14px}.card h2{font-size:18px;margin:0}.ads{display:flex;gap:12px}</style>
+<nav id="tabs"></nav><div id="form"></div><div id="bar"></div><div id="list"></div>
+<script>
+// Local test double. Control labels follow the recorded Google Hotels pages; every property is invented.
+// Copied from the real page: the open calendar sits inside aria-hidden, a chosen place reloads the form late,
+// day cells redraw as prices arrive, and filter options need scrolling.
+const q=new URLSearchParams(location.search), $=s=>document.querySelector(s), mode=window.TEST_MODE;
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'], D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-'), make=t=>{const[a,b,c]=t.split('-').map(Number);return new Date(a,b-1,c)};
+const short=t=>{const d=make(t);return `${D[d.getDay()].slice(0,3)}, ${M[d.getMonth()].slice(0,3)} ${d.getDate()}`}, long=t=>{const d=make(t);return `${D[d.getDay()]}, ${M[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`};
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const el=(tag,label,attrs={},text=label)=>{const e=document.createElement(tag);if(label!=null)e.setAttribute('aria-label',label);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e};
+let s=q.get('ts')?JSON.parse(atob(q.get('ts'))):{place:'',a:day(1),b:day(2),n:2,am:[],rate:'',st:[]};
+if(q.get('q')&&!s.place)s.place=q.get('q');
+const rentals=()=>q.get('ictx')==='3', results=()=>location.pathname==='/travel/search';
+const save=()=>{if(results()){q.set('ts',btoa(JSON.stringify(s)));history.replaceState(null,'','/travel/search?'+q)}};
+const go=place=>{s.place=place;q.set('q',place);q.set('ts',btoa(JSON.stringify(s)));if(mode==='switches'&&!/rentals/.test(place))q.delete('ictx');history.pushState(null,'','/travel/search?'+q);
+  tabs();form();setTimeout(()=>{form();fetch('/_/TravelFrontendUi/data/batchexecute').catch(()=>{});load()},120)};
+const lands={Lisbon:'Portugal',Rome:'Italy',Oslo:'Norway',Austin:'Texas',Kyoto:'Japan',Nice:'France',Chicago:'Illinois',Madrid:'Spain',Tokyo:'Japan',Barcelona:'Spain',Cancun:'Mexico',Napa:'California',Boston:'Massachusetts',Doha:'Qatar',
+  Amsterdam:'Netherlands',Paris:'France',Prague:'Czechia',Vienna:'Austria',Seattle:'Washington',Athens:'Greece',Miami:'Florida',Charleston:'South Carolina',Zurich:'Switzerland',
+  Asheville:'North Carolina',Nashville:'Tennessee',Ghent:'Belgium',Bruges:'Belgium','New York':'New York'};
+function tabs(){$('#tabs').replaceChildren(el('button','Main menu'),...[['Explore','/travel/explore'],['Flights','/travel/flights'],['Hotels','/travel/hotels'],['Vacation rentals','/travel/hotels?ictx=3']].map(([n,h])=>{
+  const a=el('a',null,{href:h,class:'tab'},n);if(n===(rentals()?'Vacation rentals':'Hotels'))a.setAttribute('aria-current','true');return a}),el('a','Sign in',{href:'/signin'}))}
+function form(){
+  const place=el('input','Search for places, hotels and more',{role:'combobox','aria-expanded':'false'},null);place.value=s.place;place.onclick=()=>{if(!$('#menu'))menu(place)};
+  const parts=[place];if(s.place)parts.push(el('button','Clear'));
+  for(const[l,k]of[['Check-in','a'],['Check-out','b']]){const i=el('input',l,{},null);i.value=short(s[k]);i.onclick=()=>calendar();parts.push(i)}
+  const g=el('button',`Number of travelers. Current number of travelers is ${s.n}.`,{},String(s.n));g.onclick=guests;parts.push(g);$('#form').replaceChildren(...parts);if(results())bar()}
+function menu(input){
+  input.setAttribute('aria-expanded','true');input.select();const m=el('div',null,{id:'menu',role:'listbox'},'');input.after(m);
+  const fill=()=>setTimeout(()=>{const v=input.value.replace(/ City$/,'').trim();m.replaceChildren();if(!v)return;const area=v.includes(',');const land=lands[v]||'Somewhere',low=`${v} ${land}`.toLowerCase();
+    const rows=area?[`${v.replace(',','')} hotels`.toLowerCase(),'Island Breeze Resort',`${v.split(',')[0]} Inn`]:mode==='unknown'?[`${v} Grand Plaza`,`Hotel ${v} Riverside`]:[`${low} hotels`,`${v} Marriott Hotel`,`${v} City in ${land}`,`${low} rentals`,`${v} Town Plaza`];
+    for(const r of rows){const o=el('div',null,{role:'option','aria-selected':'false'},r);o.onclick=()=>{m.remove();go(/^[a-z]/.test(r)?r:r.includes(' in ')?`${v}, ${land}`:r)};m.append(o)}},80);
+  input.oninput=fill;fill()}
+function calendar(){
+  if($('#cal'))return;const hide=el('div',null,{'aria-hidden':'true',id:'hide'},''),p=el('div',null,{id:'cal',class:'pop',role:'dialog'},'');hide.append(p);document.body.append(hide);
+  let base=make(s.a);base=new Date(base.getFullYear(),base.getMonth(),1);let a=s.a,b=s.b,first=true;
+  const paint=()=>{const top=[];for(const[l,v]of[['Check-in',a],['Check-out',b]]){const i=el('input',l,{},null);i.value=v?short(v):'';top.push(i)}
+    const months=el('div',null,{class:'months',role:'grid'},'');
+    for(let k=0;k<2;k++){const m=new Date(base.getFullYear(),base.getMonth()+k,1),box=el('div',null,{},M[m.getMonth()]),grid=el('div',null,{class:'grid'},'');
+      for(let d=new Date(m);d.getMonth()===m.getMonth();d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const t=iso(d);if(t<day(0))continue;
+        const c=el('div',null,{role:'gridcell','data-iso':t},''),e=el('div',long(t)+(t===a?', selected check-in date':t===b?', selected check-out date':''),{role:'button',tabindex:'0'},String(d.getDate()));
+        e.onclick=()=>{if(first||t<=a){a=t;b=null;first=false}else{b=t;first=true}paint()};c.append(e);grid.append(c)}box.append(grid);months.append(box)}
+    const prev=el('button','Previous'),next=el('button','Next'),done=el('button',null,{},'Done'),reset=el('button','Reset');
+    prev.onclick=()=>setTimeout(()=>{base=new Date(base.getFullYear(),base.getMonth()-1,1);paint()},90);next.onclick=()=>setTimeout(()=>{base=new Date(base.getFullYear(),base.getMonth()+1,1);paint()},90);
+    done.onclick=()=>{if(!a||!b)return;s.a=a;s.b=b;hide.remove();save();form();load()};
+    p.replaceChildren(...top,months,...(base>new Date()?[prev]:[]),next,reset,done)};
+  paint();const late=setInterval(()=>{if(!$('#cal'))return clearInterval(late);paint()},400)}
+function guests(){
+  if($('#guests'))return;const p=el('div',null,{id:'guests',class:'pop',role:'dialog'},'');p.style.cssText='left:640px;top:90px';let n=s.n;const count=el('span',null,{},String(n));
+  const b=(l,d)=>{const e=el('button',l,{},d>0?'+':'-');e.onclick=()=>{n=Math.max(1,n+d);count.textContent=n};return e};
+  const done=el('button',null,{},'Done'),cancel=el('button',null,{},'Cancel');done.onclick=()=>{s.n=n;p.remove();save();form();load()};cancel.onclick=()=>p.remove();
+  p.append('Adults ',b('Remove adult',-1),count,b('Add adult',1),' Children ',el('button','Remove child',{disabled:''},'-'),'0',el('button','Add child',{},'+'),cancel,done);document.body.append(p)}
+const AM=['Free Wi-Fi','Free breakfast','Restaurant','Bar','Kid-friendly','Pet-friendly','Free parking','Parking','EV charger','Room service','Fitness center','Spa','Pool','Indoor pool','Outdoor pool','Air-conditioned','Wheelchair accessible','Beach access',...(mode==='rich'?['Kitchen','Hot tub']:[])];
+const RATES=['Any','3.5+','4.0+','4.5+'];
+function bar(){
+  const count=s.am.length+(s.rate?1:0)+(s.st.length?1:0),chip=(n,cat,on,act)=>{const b=el('button',`${n}, ${cat}, ${on?'Selected':'Not selected'}`,{'aria-pressed':String(on)},n);b.onclick=act;return b};
+  const all=el('button',null,{},count?`All filters (${count})`:'All filters');all.onclick=()=>sheet();
+  $('#bar').replaceChildren(all,chip('4+ rating','Guest rating',s.rate==='4.0+',()=>{s.rate=s.rate==='4.0+'?'':'4.0+';changed()}),chip('Pool','Amenities',s.am.includes('Pool'),()=>{toggle('Pool');changed()}),
+    ...['Price','Property type','Offers'].map(n=>el('button',`${n}, Not selected`,{},n)))}
+const toggle=n=>{s.am=s.am.includes(n)?s.am.filter(x=>x!==n):[...s.am,n]}, changed=()=>{save();bar();load()};
+function sheet(){
+  if($('#sheet'))return;const p=el('div',null,{id:'sheet',class:'pop',role:'dialog'},''),x=el('button',null,{},'Close dialog'),box=el('div',null,{id:'scroll'},'');x.onclick=()=>p.remove();
+  const row=(type,text,on,act)=>{const l=el('label',null,{},''),i=el('input',text,{type,name:type},null);i.checked=on;i.onchange=act;l.append(i,' '+text);return l};
+  box.append(el('h4',null,{},'Guest rating'),...RATES.map(r=>row('radio',r==='Any'?'Any rating':`${r} guest rating`,(s.rate||'Any')===r,()=>{s.rate=r==='Any'?'':r;changed()})),
+    el('h4',null,{},'Property type'),...['Hotels','Hostels','Resorts'].map(n=>row('checkbox',n,false,()=>{})),...(mode==='noclass'?[]:[el('h4',null,{},'Hotel class'),...[2,3,4,5].map(n=>row('checkbox',`${n}-star`,s.st.includes(n),()=>{s.st=s.st.includes(n)?s.st.filter(x=>x!==n):[...s.st,n];changed()}))]),el('h4',null,{},'Amenities'),...(mode==='few'?AM.slice(0,5):AM).map(n=>row('checkbox',n,s.am.includes(n),()=>{toggle(n);changed()})));
+  p.append(el('div',null,{},'Filters'),x,box,el('button',null,{},'Clear all'));document.body.append(p)}
+const ALL=[['Harbour House',95,4.2,3,['Free Wi-Fi','Pool','Free breakfast']],['Casa Azul',140,4.6,4,['Free Wi-Fi','Pool','Spa','Pet-friendly','Fitness center']],['Station Inn',68,3.4,2,['Free Wi-Fi','Parking']],
+  ['The Old Mill',210,4.8,5,['Free Wi-Fi','Spa','Pool','Free breakfast','Fitness center','Pet-friendly']],['Park View Rooms',120,4.0,3,['Free breakfast','Pet-friendly']],['Hilltop Suites',175,4.4,4,['Pool','Free parking']]];
+if(mode==='rich')ALL.push(['Grand Everything',199,4.9,5,AM],['Good Everything',149,4.7,4,AM]);
+let timer;
+function load(){
+  if(!results())return;clearTimeout(timer);$('#list').textContent='Loading';timer=setTimeout(()=>{
+    const min=parseFloat(s.rate)||0,show=mode==='empty'?[]:ALL.filter(h=>h[2]>=min&&(!s.st.length||s.st.includes(h[3]))&&s.am.every(a=>h[4].includes(a))),city=s.place.split(',')[0];
+    const card=(h,ad)=>{const c=el('div',null,{class:'card'},'');c.append(el('h2',null,{},ad?`${h[0]} (ad)`:h[0]),el('span',`${h[2].toFixed(1)} out of 5 stars from 1,200 reviews`,{role:'img'},`${h[2].toFixed(1)} (1.2K)`),el('div',null,{},`${h[3]}-star hotel`),el('b',null,{},''),el('a',`View prices for ${h[0]}`,{href:'/travel/booking'},'View prices'));
+      setTimeout(()=>c.querySelector('b').textContent=`$${h[1]}`,500);return c};
+    const ads=el('div',null,{},'Sponsored'),row=el('div',null,{class:'ads'},'');row.append(card(ALL[3],1),card(ALL[1],1));ads.append(row);
+    $('#list').replaceChildren(...(show.length?[ads,el('div',null,{},`${city} · ${show.length} results`),...show.map(h=>card(h))]:[el('div',null,{},'No matching properties.')]))},450)}
+tabs();form();load();
+</script></html>

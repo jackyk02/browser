@@ -5,15 +5,17 @@ import threading
 import urllib.error
 import urllib.request
 import wave
-from datetime import date
+from datetime import date, timedelta
 from http.server import ThreadingHTTPServer
 
 import pytest
 
 from extension.build import OUTPUT, page_scripts
-from extension.request import assume, checked, clean, find_day, resolve_day
+from extension.request import assume, checked, clean
 from extension.service import BadRequest, make_handler, next_step, read_draft
 from extension.speech import is_quiet, read_wav
+from extension.stay import hotel_class
+from extension.wording import find_day, resolve_day, shift
 
 TASK = {"origin": "Toulouse", "destination": "Lisbon", "date": "2027-03-09"}
 SEARCH = "https://www.google.com/travel/flights/search?tfs=" + base64.urlsafe_b64encode(b"\x12\n2027-03-09").decode()
@@ -294,3 +296,90 @@ def test_nothing_is_assumed_when_stated_or_without_a_destination():
     stated_trip = {"destination": "Oslo", "date": "2027-03-01", "return": "", "trip": "one_way"}
     assert assume(stated_trip, "", MONDAY) == {**stated_trip, "assumed": []}
     assert assume({**stated_trip, "destination": "", "date": ""}, "", MONDAY)["date"] == ""
+
+
+STAY = {"kind": "hotels", "surface": "hotels", "location": "Lisbon, Portugal", "check_in": "2027-01-30",
+        "check_out": "2027-02-01", "adults": 2, "amenities": [], "stars": [], "min_rating": None}
+
+
+def hotel_page(extra=(), place="Lisbon, Portugal", dates=("Sat, Jan 30", "Mon, Feb 1"), url="", results=True):
+    actions = [
+        action(1, "fill", "Search for places, hotels and more", place, "combobox"),
+        action(2, "fill", "Check-in", dates[0], "textbox"), action(3, "click", "Open Check-in", dates[0], "textbox"),
+        action(4, "fill", "Check-out", dates[1], "textbox"),
+        action(5, "click", "Number of travelers. Current number of travelers is 2."),
+        action(6, "click", "All filters"),
+        *extra, {"id": "wait", "kind": "wait", "label": "Wait for the page to update"},
+    ]
+    return {"url": url or "https://www.google.com/travel/search?q=x&ts=abc", "title": "Hotels", "actions": actions,
+            "text": "Lisbon 120 results" if results else "", "selected_surface": "Hotels"}
+
+
+def stay_step(choose=never, history=(), stay=None, **kwargs):
+    return next_step({"task": {**STAY, **(stay or {})}, "page": hotel_page(**kwargs), "history": list(history)}, choose)
+
+
+def test_a_stay_is_done_only_when_the_page_shows_all_of_it():
+    assert stay_step()["type"] == "done"
+    assert stay_step(dates=("Fri, Jan 29", "Mon, Feb 1"), choose=choosing("e3"))["checks"]["check_in"] is False
+    waiting = stay_step(results=False)
+    assert (waiting["id"], waiting["settle"]) == ("wait", True)
+    assert stay_step(results=False, history=[did("Wait", "wait")] * 12)["reason"] == "no_results"
+
+
+def test_a_stay_never_opens_a_property_or_leaves_google_travel():
+    listing = action(9, "click", "View prices for Harbour House", role="link")
+    answer = {"choice": "e9", "probabilities": {"e9": 0.9, "e3": 0.1}, "confidence": 0.9, "latency_ms": 1}
+    result = stay_step(lambda *_: answer, extra=[listing], dates=("", ""))
+    assert (result["id"], result["corrected"]) == ("e3", 1)
+    assert stay_step(url="https://www.google.com/travel/flights")["reason"] == "left_hotels"
+    assert stay_step(url="https://www.google.com/sorry/index")["reason"] == "google_blocked"
+
+
+def test_check_in_is_not_chosen_twice_but_a_lost_click_is_repeated():
+    days = [action(9, "click", "Saturday, January 30, 2027"), action(10, "click", "Next")]
+    answer = {"choice": "e9", "probabilities": {"e9": 0.9, "e10": 0.1}, "confidence": 0.9, "latency_ms": 1}
+    opened, first = did("Open Check-in"), did("Saturday, January 30, 2027")
+    assert stay_step(lambda *_: answer, [opened], extra=days, dates=("", ""))["id"] == "e9"
+    assert stay_step(lambda *_: answer, [opened, first], extra=days, dates=("", ""))["id"] == "e10"
+    lost = [opened, first, did("Monday, February 1, 2027"), did("Done")]
+    assert stay_step(history=lost, extra=days, dates=("", ""))["id"] == "wait"
+    assert stay_step(lambda *_: answer, [*lost, did("Wait", "wait")], extra=days, dates=("", ""))["id"] == "e9"
+
+
+def test_a_cabin_is_set_before_the_model_is_asked():
+    form = page(url="https://www.google.com/travel/flights", flights=())
+    control = action(20, "click", "Change seating class. Economy", role="combobox")
+    options = [action(21, "click", "Economy", role="option"), action(22, "click", "First", role="option")]
+    body = {"task": {**TASK, "cabin": "first"}, "history": []}
+    assert next_step({**body, "page": {**form, "actions": [*form["actions"], control]}}, never)["id"] == "e20"
+    menu = {**form, "actions": [*form["actions"], control, *options]}
+    assert next_step({**body, "page": menu}, never)["id"] == "e22"
+    menu["actions"].pop()
+    assert next_step({**body, "page": menu}, never)["reason"] == "no_cabin"
+    assert step(choosing("DONE"), flights=("Tuesday, March 9",))["type"] == "done"
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("5 star hotels", [5]), ("a four-star place", [4]), ("4 or 5 stars", [4, 5]), ("at least 3 stars", [3, 4, 5]),
+    ("4 star or better", [4, 5]), ("rated 4 stars", []), ("a hotel", []),
+])
+def test_hotel_class(text, expected):
+    assert hotel_class(text) == expected
+
+
+@pytest.mark.parametrize("text,days", [
+    ("a day later", 1), ("push it back two weeks", 14), ("bring the trip forward a day", -1), ("3 days earlier", -3),
+    ("make it cheaper", None),
+])
+def test_shift(text, days):
+    assert shift(text) == (days and timedelta(days=days))
+
+
+@pytest.mark.parametrize("raw", [
+    {**STAY, "adults": 0}, {**STAY, "check_out": "2027-01-30"}, {**STAY, "amenities": ["Casino"]},
+    {**STAY, "stars": [9]}, {**STAY, "location": ""},
+])
+def test_unusable_stays_are_refused(raw):
+    with pytest.raises(BadRequest):
+        next_step({"task": raw, "page": hotel_page(), "history": []}, never)

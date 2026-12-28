@@ -12,23 +12,35 @@ from datetime import date, timedelta
 
 import httpx
 
-MAX_DAYS = 330
-MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-          "november", "december")
-WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
-COUNTS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
-          "nine": 9, "ten": 10, "fourteen": 14}
-ORDINALS = {"first": "1st", "second": "2nd", "third": "3rd"}
-MONTH = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
-FOREIGN_MONTHS = (
-    "enero janvier januar gennaio janeiro", "febrero février fevrier februar febbraio fevereiro",
-    "marzo mars märz marz março marco", "abril avril aprile", "mayo mai maggio maio", "junio juin juni giugno junho",
-    "julio juillet juli luglio julho", "agosto août aout", "septiembre septembre settembre setembro",
-    "octubre octobre oktober ottobre outubro", "noviembre novembre novembro", "diciembre décembre decembre dezember "
-    "dicembre dezembro",
+from . import stay as stays
+from .wording import (
+    MAX_DAYS,
+    MONTH,
+    OFFSET_WORDS,
+    RELATIVE,
+    assumed_day,
+    explicit_days,
+    find_day,
+    match_template,
+    shift,
+    stated,
 )
-ENGLISH_MONTH = {word: MONTHS[index] for index, words in enumerate(FOREIGN_MONTHS) for word in words.split()}
-DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
+
+ISLANDS = {"big island": "Kailua-Kona", "kona": "Kailua-Kona", "maui": "Kahului", "kauai": "Lihue",
+           "oahu": "Honolulu", "bali": "Denpasar"}
+# Codes the chat model may leave as they are.
+AIRPORTS = {code: city for city, codes in {
+    "New York": "NYC JFK LGA EWR", "London": "LON LHR LGW STN LTN LCY", "Tokyo": "TYO NRT HND NARITA HANEDA",
+    "Chicago": "CHI ORD MDW", "Los Angeles": "LAX", "San Francisco": "SFO SF", "Paris": "PAR CDG ORY",
+    "Washington": "WAS IAD DCA", "Milan": "MIL MXP LIN", "Rome": "ROM FCO CIA", "Boston": "BOS", "Seattle": "SEA",
+    "Miami": "MIA", "Atlanta": "ATL", "Dallas": "DFW DAL", "Denver": "DEN", "Houston": "IAH HOU", "Toronto": "YYZ YTO",
+    "Vancouver": "YVR", "Osaka": "OSA KIX", "Seoul": "SEL ICN GMP", "Singapore": "SIN", "Hong Kong": "HKG",
+    "Dubai": "DXB", "Amsterdam": "AMS", "Frankfurt": "FRA", "Madrid": "MAD", "Barcelona": "BCN", "Sydney": "SYD",
+    "Melbourne": "MEL", "Honolulu": "HNL", "Kailua-Kona": "KOA KONA", "Kahului": "OGG", "Las Vegas": "LAS",
+}.items() for code in codes.split()}
+AIRLINES = {"BA": "British Airways", "AA": "American", "UA": "United", "DL": "Delta", "LH": "Lufthansa",
+            "AF": "Air France", "KLM": "KLM", "ANA": "ANA", "JAL": "Japan Airlines", "WN": "Southwest"}
+CABIN_WORDS = r"\bfirst\b|\bbusiness\b|\bpremium\b"
 CABINS = ("economy", "premium economy", "business", "first")
 # What the chat model may fill in, with the value meaning "not stated". Each default also gives the accepted
 # type; None means text.
@@ -40,10 +52,12 @@ TEMPLATE = {
     "cabin": "economy", "other_wishes": [],
 }
 RULES = """You fill in a flight search form from what a traveller writes. The wording may be casual, misspelled or in \
-another language. Reply with one JSON object only, with every key of the form you are given.
+another language. It may ask for a hotel too: use only what concerns the flights. Reply with one JSON object only, \
+with every key of the form you are given.
 - english: the message translated to English when it is in another language, otherwise null.
 - origin, destination: English city names as Google Flights spells them (NYC and JFK are New York, SF is \
-San Francisco, LAX is Los Angeles). If several places are offered, use the first. Someone who lives or is in a city \
+San Francisco, LAX is Los Angeles). For an island, give the \
+city of its main airport. If several places are offered, use the first. Someone who lives or is in a city \
 leaves from it. null if not stated; never guess.
 - depart_words, return_words: copy the words that give the day; do not work out the date. \
 Examples: "Jan 14", "3/12", "next Friday", "tomorrow", "in two weeks", "the 15th", "next weekend". For "Feb 12-16" \
@@ -78,114 +92,11 @@ and "a week earlier" is -7. For a new length of stay, set nights and make return
 wanted: "stops are fine" makes nonstop false."""
 
 
-def resolve_day(words, today: date, after: date | None = None) -> date | None:
-    """The day some words mean, or None when they do not name one day.
-
-    ``after`` is the departure, so "back Sunday" is the Sunday following it.
-    "Next Friday" is read as the Friday of next week; the person confirms it.
-    """
-    text = " ".join(str(words or "").casefold().replace(",", " ").split())
-    start = after or today
-    text = re.sub(r"[^\W\d_]+", lambda match: ENGLISH_MONTH.get(match[0], match[0]), text)
-    text = re.sub(r"(?<=\d)(?:\.? de|\.) (?=[a-z])", " ", text)
-    text = re.sub(r"\b(first|second|third)(?= of)", lambda match: ORDINALS[match[1]], text)
-    try:
-        if match := re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", text):
-            return date(*map(int, match.groups()))
-        first = re.search(rf"\b{MONTH}\s+{DAY}\b(?:\s+(\d{{4}}))?", text)
-        second = re.search(rf"\b{DAY}\s+(?:of\s+)?{MONTH}(?:\s+(\d{{4}}))?", text)
-        if first or second:
-            month, day, year = first.groups() if first else (second[2], second[1], second[3])
-            month = next(i for i, name in enumerate(MONTHS, 1) if name.startswith(month))
-            if year:
-                return date(int(year), month, int(day))
-            found = date(start.year, month, int(day))
-            return found if found >= start else date(start.year + 1, month, int(day))
-        if match := re.fullmatch(r"(?:on )?(\d{1,2})[/.](\d{1,2})(?:[/.](\d{4}|\d{2}))?", text):
-            month, day, year = (int(value) if value else None for value in match.groups())
-            if month > 12:  # US order, unless only the other one is possible
-                month, day = day, month
-            if year:
-                return date(year + 2000 if year < 100 else year, month, day)
-            found = date(start.year, month, day)
-            return found if found >= start else date(start.year + 1, month, day)
-        if match := re.fullmatch(r"(?:on )?(?:the )?(\d{1,2})(?:st|nd|rd|th)", text):
-            found = date(start.year, start.month, int(match[1]))
-            if found < start:
-                year, month = divmod(start.year * 12 + start.month, 12)
-                found = date(year, month + 1, int(match[1]))
-            return found
-    except ValueError:
-        return None
-    if match := re.search(r"\b(?:in )?(\d+|[a-z]+) (day|week)s?\b(?! (?:before|after|early|earlier))", text):
-        count = int(match[1]) if match[1].isdigit() else COUNTS.get(match[1])
-        if count:  # "in two weeks" counts from today, "ten days later" from the departure
-            return start + timedelta(days=count * (7 if match[2] == "week" else 1))
-    if "day after tomorrow" in text:
-        return today + timedelta(days=2)
-    if "tomorrow" in text:
-        return today + timedelta(days=1)
-    if re.search(r"\b(today|tonight)\b", text):
-        return today
-    monday = today - timedelta(days=today.weekday())
-    if "weekend" in text:
-        day = monday + timedelta(days=(7 if "next" in text else 0) + (4 if after is None else 6))
-        return day if day >= today else None
-    for index, name in enumerate(WEEKDAYS):
-        if re.search(rf"\b{name[:3]}(?:{name[3:]})?\b", text):
-            if "next" in text:
-                return monday + timedelta(days=7 + index)
-            return start + timedelta(days=(index - start.weekday()) % 7 or 7)
-    return None
-
-
 def checked(raw) -> dict:
-    """Replace missing or wrongly typed values with "not stated"."""
-    if not isinstance(raw, dict):
-        raise ValueError("Expected a JSON object")
-    result = {}
-    for key, default in TEMPLATE.items():
-        value = raw.get(key)
-        kind = str if default is None else type(default)
-        limit = 1000 if key == "english" else 80
-        result[key] = value if type(value) is kind and (kind is not str or len(value) <= limit) else default
-    result["other_wishes"] = [item[:60] for item in result["other_wishes"][:4] if isinstance(item, str)]
+    result = match_template(raw, TEMPLATE)
     if result["cabin"] not in CABINS:
         result["cabin"] = "economy"
     return result
-
-
-RELATIVE = re.compile(r"\b(?:(\d+|[a-z]+) )?days? (before|early|earlier|after|later)\b")
-
-
-def explicit_days(text: str) -> list[str]:
-    """Dates written out with a month, such as "March 20" or "12 Jan"."""
-    return [match[0] for match in re.finditer(rf"\b{MONTH}\s+{DAY}\b(?:,?\s+\d{{4}})?|\b{DAY}\s+(?:of\s+)?{MONTH}",
-                                              text.casefold())]
-
-
-def find_day(words, text: str, today: date, after: date | None = None) -> tuple[date | None, bool]:
-    """Resolve quoted words with the message around them; also say whether they already include an offset."""
-    quoted = " ".join(str(words or "").casefold().split())
-    if relative := RELATIVE.search(quoted):  # "the day before" some event with the message's only full date
-        days = explicit_days(text)
-        count = {"the": 1, None: 1, **COUNTS}.get(relative[1]) or (relative[1].isdigit() and int(relative[1]))
-        if len(set(days)) == 1 and count and relative[2] != "later":
-            return resolve_day(days[0], today) + timedelta(
-                days=count if relative[2] == "after" else -count), True
-    if number := re.fullmatch(r"(?:on )?(?:the )?(\d{1,2})(?:st|nd|rd|th)", quoted):  # its month may be elsewhere
-        full = [item for item in explicit_days(text) if number[1] in re.findall(r"\d+", item)]
-        if full:
-            return resolve_day(full[0], today, after), False
-    return resolve_day(words, today, after), bool(re.search(r"\b(in|later|from)\b|tomorrow", quoted))
-
-
-def stated(words, text: str) -> bool:
-    """The model must quote the request; every number and word has to appear in it."""
-    source = re.findall(r"\d+|[a-z]+", text.casefold())
-    return all(any(item.startswith(token[:3]) if token.isalpha() else item == token for item in source)
-               for token in re.findall(r"\d+|[a-z]+", str(words or "").casefold())
-               if token not in {"st", "nd", "rd", "th", "the", "on", "of", "in"})
 
 
 def stated_hour(hour: int | None, text: str) -> int | None:
@@ -209,6 +120,7 @@ def current_form(trip: dict) -> dict:
     filters = trip["constraints"]
     return {**TEMPLATE, "origin": trip["origin"] or None, "destination": trip["destination"] or None,
             "depart_words": trip["date"] or None, "return_words": trip["return"] or None,
+            "cabin": trip["cabin"],
             "nonstop": bool(filters.get("nonstop")), "max_price": filters.get("max_price_usd") or 0,
             "airline": filters.get("airline"), "carry_on": bool(filters.get("carry_on_bags")),
             "leave_before_hour": filters.get("departure_before_hour") or 0}
@@ -230,7 +142,7 @@ def clean(raw: dict, message: str, today: date, trip: dict | None = None) -> dic
     def day(name: str, after: date | None = None) -> date | None:
         words = raw[f"{name}_words"]
         found, counted = find_day(words, text, today, after) if words and stated(words, text) else (None, False)
-        offset = raw[f"{name}_offset_days"]
+        offset = raw[f"{name}_offset_days"] if re.search(OFFSET_WORDS, message, re.IGNORECASE) else 0
         if counted:
             offset = 0
         return found + timedelta(days=offset) if found and abs(offset) <= 30 else found
@@ -256,6 +168,34 @@ def clean(raw: dict, message: str, today: date, trip: dict | None = None) -> dic
         returning = None
 
     places = {key: " ".join((raw[key] or "").split()) for key in ("origin", "destination", "airline")}
+    for key in ("origin", "destination"):
+        places[key] = AIRPORTS.get(places[key].upper(), places[key])
+        places[key] = ISLANDS.get(places[key].casefold().removesuffix(" island"), places[key])
+    island = next((city for name, city in ISLANDS.items() if re.search(rf"\b{name}\b", message, re.IGNORECASE)), None)
+    if island and places["destination"].casefold() in {"honolulu", "hawaii", "hilo", "big island"}:
+        places["destination"] = island  # the message names a smaller place than the chat model did
+    if trip and trip["origin"] and trip["destination"] and places["destination"] == trip["destination"] and (
+        places["origin"] not in {trip["origin"], ""} and not re.search(r"\b(from|leav\w+|start\w*)\b", message, re.I)
+    ):  # "make it Prague instead" is about where the trip goes
+        places["origin"], places["destination"] = trip["origin"], places["origin"]
+    places["airline"] = AIRLINES.get(places["airline"].upper(), places["airline"])
+    days = shift(message)
+    if trip and trip["date"] and days and not explicit_days(message) and re.search(
+        r"\b(?:push|move|shift|delay|bring)\b", message, re.IGNORECASE
+    ) and today <= date.fromisoformat(trip["date"]) + days <= limit:  # the whole trip moves
+        depart = date.fromisoformat(trip["date"]) + days
+        returning = date.fromisoformat(trip["return"]) + days if trip["return"] else None
+        both_ways = bool(returning)
+    elif trip and trip["date"] and days and trip["return"] and not explicit_days(message) and re.search(
+        r"\b(?:leave|depart)\b", message, re.IGNORECASE
+    ) and today <= date.fromisoformat(trip["date"]) + days < date.fromisoformat(trip["return"]):  # only the way out
+        depart, returning = date.fromisoformat(trip["date"]) + days, date.fromisoformat(trip["return"])
+    cabin = raw["cabin"] if re.search(CABIN_WORDS, text, re.IGNORECASE) else "economy"
+    named = re.search(r"\b(premium economy)\b|\b(business|first)[- ]class\b", message, re.IGNORECASE)
+    if cabin == "economy" and named and not re.search(r"(?<!premium )\beconomy\b", message, re.IGNORECASE):
+        cabin = (named[1] or named[2]).casefold()
+    if cabin != "economy":
+        raw["other_wishes"] = [item for item in raw["other_wishes"] if cabin not in item.casefold()]
     left_out = []
     name = re.escape(places["airline"])
     unwanted = r"\b(?:not|no|but|except|avoid|without|excluding|than|hate)\s+(?:on |with )?"
@@ -268,8 +208,6 @@ def clean(raw: dict, message: str, today: date, trip: dict | None = None) -> dic
     price = raw["max_price"] if usd and raw["max_price"] and 0 < raw["max_price"] < 100_000 else None
     if raw["passengers"] != 1:
         left_out.append(f"{raw['passengers']} passengers")
-    if raw["cabin"] != "economy":
-        left_out.append(f"{raw['cabin']} class")
     if raw["max_price"] and not usd:
         left_out.append(f"price limit in {raw['currency']}")
     if after_hour:
@@ -279,6 +217,7 @@ def clean(raw: dict, message: str, today: date, trip: dict | None = None) -> dic
     return {
         "origin": places["origin"],
         "destination": places["destination"],
+        "cabin": cabin,
         "trip": "round_trip" if both_ways else "one_way",
         "date": depart.isoformat() if depart else "",
         "return": returning.isoformat() if returning else "",
@@ -299,18 +238,7 @@ def assume(trip: dict, message: str, today: date) -> dict:
     if not trip["destination"]:
         return trip
     if not trip["date"]:
-        names = "|".join(f"{name}|{name[:3]}" for name in MONTHS)
-        month = re.search(rf"\b(?:in|during|early|mid|late|of|next|around)[ -]({names})\b", message, re.IGNORECASE)
-        day = today + timedelta(days=14)
-        if month:
-            index = next(i for i, name in enumerate(MONTHS, 1) if name.startswith(month[1].casefold()[:3]))
-            middle = date(today.year, index, 15)
-            if index == today.month:
-                day = max(middle, today + timedelta(days=1))
-            else:
-                day = middle if middle > today else date(today.year + 1, index, 15)
-        if day > today + timedelta(days=MAX_DAYS):
-            day = today + timedelta(days=14)
+        day = assumed_day(message, today)
         trip["date"] = day.isoformat()
         assumed.append(f"leaving {day:%A, %B} {day.day}")
     if trip["trip"] == "round_trip" and not trip["return"]:
@@ -320,27 +248,165 @@ def assume(trip: dict, message: str, today: date) -> dict:
     return {**trip, "assumed": assumed}
 
 
+ROUTER = """A travel assistant searches flights and places to stay. Which should it search now? Answer with one word: \
+flights, hotels or both.
+flights: the message is about getting somewhere: a trip, a route, airlines, fares, cabins. A destination \
+alone ("take me to Lisbon") is also flights.
+hotels: it is about a hotel, hostel, apartment, vacation rental, room or anywhere to sleep, and \
+does not ask for flights.
+both: it asks for flights and also for a place to stay.
+When there is a current search, a message that only changes or answers something, such as "actually Bergen", \
+"stay for a week", "a day later" or "make it cheaper", gets the name of the current search."""
+FLYING = (r"\b(fly|flying|flights?|airlines?|airfare|plane|nonstop|round[- ]?trip|one[- ]way|"
+          r"(?:first|business|economy)[- ]class)\b")
+LODGING = (r"\b(hotel|hostel|motel|airbnb|apartment|rental|room|accommodation|lodging|villa|condo|resort|guest ?house|"
+           r"beach house|(?:place|somewhere) to (?:stay|sleep))")
+REGION = """Reply with the city you are given and its country, or its state in the US, and nothing else. \
+Examples: "Lisbon, Portugal" and "Austin, Texas"."""
+
+
+def ask_model(rules: str, message: str, chat_url: str, chat_model: str, max_tokens: int = 500) -> str:
+    response = httpx.post(chat_url.rstrip("/") + "/v1/chat/completions", timeout=20, json={
+        "model": chat_model, "temperature": 0, "max_tokens": max_tokens,
+        "chat_template_kwargs": {"enable_thinking": False},
+        "messages": [{"role": "system", "content": rules}, {"role": "user", "content": message}],
+    })
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"]
+
+
+def fill_form(rules: str, message: str, chat_url: str, chat_model: str) -> dict:
+    answer = re.search(r"\{.*\}", ask_model(rules, message, chat_url, chat_model), re.DOTALL)
+    return json.loads(answer[0] if answer else "")
+
+
 def read_request(text: str, today: date, chat_url: str, chat_model: str, trip: dict | None = None,
                  asked: str = "") -> dict:
     """Read a message, on its own or as a change to the trip already in the form."""
     form = json.dumps(current_form(trip) if trip else TEMPLATE, indent=1)
-    asked = f"The form asked: {asked}\n" if asked else ""
+    asked = f"{asked}\n" if asked else ""
     message = (UPDATE if trip else FIRST).format(form=form, text=text, asked=asked)
-    try:
-        response = httpx.post(chat_url.rstrip("/") + "/v1/chat/completions", timeout=20, json={
-            "model": chat_model, "temperature": 0, "max_tokens": 500,
-            "chat_template_kwargs": {"enable_thinking": False},
-            "messages": [{"role": "system", "content": RULES},
-                         {"role": "user", "content": message}],
-        })
-        response.raise_for_status()
-        answer = re.search(r"\{.*\}", response.json()["choices"][0]["message"]["content"], re.DOTALL)
-        result = clean(checked(json.loads(answer[0] if answer else "")), text, today, trip)
-        ends = ("origin", "destination")
-        if trip and all(trip[key] and result[key] for key in ends) and not (
-            {trip[key].casefold() for key in ends} & {result[key].casefold() for key in ends}
-        ):  # both cities are new: a different trip, so nothing carries over
-            return read_request(text, today, chat_url, chat_model)
-        return result
-    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
-        raise RuntimeError("Could not read that request. Fill in the trip below instead.") from exc
+    result = clean(checked(fill_form(RULES, message, chat_url, chat_model)), text, today, trip)
+    ends = ("origin", "destination")
+    if trip and all(trip[key] and result[key] for key in ends) and not (
+        {trip[key].casefold() for key in ends} & {result[key].casefold() for key in ends}
+    ):  # both cities are new: a different trip, so nothing carries over
+        return read_request(text, today, chat_url, chat_model)
+    return result
+
+
+def read_stay(text: str, today: date, chat_url: str, chat_model: str, stay: dict | None = None,
+              asked: str = "") -> dict:
+    """The same for a place to stay."""
+    form = json.dumps(stays.current_form(stay) if stay else stays.TEMPLATE, indent=1)
+    asked = f"{asked}\n" if asked else ""
+    message = (stays.UPDATE if stay else stays.FIRST).format(form=form, text=text, asked=asked)
+    result = stays.clean(stays.checked(fill_form(stays.RULES, message, chat_url, chat_model)), text, today, stay)
+    if stay and stay["location"] and result["location"] and not same_city(stay["location"], result["location"]) and (
+        result["check_in"] != stay["check_in"]
+    ):  # another city on another day: a different stay
+        return read_stay(text, today, chat_url, chat_model)
+    return result
+
+
+def same_city(first: str, second: str) -> bool:
+    return first.split(",")[0].strip().casefold() == second.split(",")[0].strip().casefold()
+
+
+def choose_kinds(text: str, current: list[str], chat_url: str, chat_model: str, asked: str = "") -> list[str]:
+    """Which searches a message needs; ``current`` are the ones on screen.
+
+    Plain English words for flying or lodging settle it. The chat model decides the rest, and other languages.
+    """
+    names = "both" if len(current) == 2 else "".join(current)
+    # Landing or flying out can just explain which nights a room is for.
+    plain = re.sub(r"\bfly(?:ing)? (?:out|home|in)\b", "", text, flags=re.IGNORECASE)
+    flying, lodging = (bool(re.search(words, plain, re.IGNORECASE)) for words in (
+        FLYING, LODGING + r"|\b(?:a|per) night\b|\bspa\b|\bhot tub\b"))
+    if text.isascii():
+        if flying and lodging:
+            return ["flights", "hotels"]
+        if flying:
+            return ["flights"]
+        if names == "both" and not lodging:
+            if shift(text) or explicit_days(text) or re.search(r"\b(?:instead|trip|dates?)\b", text, re.IGNORECASE):
+                return ["flights", "hotels"]
+        elif names and not lodging and len(text.split()) < 8:
+            return [names]  # a short change such as "stay for a week"
+        route = re.search(rf"\b(?:from|to) (?!{MONTH}|the |\d)[a-z]|\bback\b", text, re.IGNORECASE)
+        if lodging and (names or not route):
+            return ["hotels"]
+    message = (f"The current search is {names}.\n" if names else "There is no current search.\n") + (
+        f"{asked}\n" if asked else "") + f"Message: {text}"
+    words = re.findall(r"[a-z]+", ask_model(ROUTER, message, chat_url, chat_model, 5).casefold())
+    kind = words[0] if words and words[0] in {"flights", "hotels", "both"} else names or "flights"
+    if kind == "both" and text.isascii() and not lodging:
+        kind = names or "flights"
+    return ["flights", "hotels"] if kind == "both" else [kind]
+
+
+def limit_is_for(price: int, message: str, mine: str, other: str) -> bool:
+    """Whether a price limit in a message about both searches belongs to this one, judged by the clause it is in."""
+    clause = next((part for part in re.split(r"[;!?]|\.\s|,? (?:and|but|plus) ", message)
+                   if str(price) in part.replace(",", "")), "")
+    return bool(re.search(mine, clause, re.IGNORECASE)) or not re.search(other, clause, re.IGNORECASE)
+
+
+def read_message(kind: str, text: str, today: date, chat_url: str, chat_model: str, trip: dict | None = None,
+                 stay: dict | None = None, asked: str = "", both: bool = False) -> dict:
+    """Read a message as a change to the search of that kind, or as a new one.
+
+    Without a search of that kind on screen, the city and days of the other one
+    carry over ("now a hotel there"), unless the message names another city.
+    """
+    fares, nights_words = FLYING + r"|\btickets?\b|\bfares?\b|\bdirect\b", LODGING + r"|\bnight"
+    if both and not trip and not stay:
+        note = "The stay is where the flights go to, not where they start." if kind == "hotels" else ""
+        asked = asked or note
+    if kind == "hotels":
+        carried = stay
+        if stay and both:
+            text = re.sub(r"\bleav(?:e|ing)\b", "check in", text, flags=re.IGNORECASE)  # the trip's first day
+        if not stay and trip and trip["destination"]:
+            carried = {"surface": "hotels", "location": trip["destination"], "check_in": trip["date"], "stars": [],
+                       "check_out": trip["return"], "adults": 0, "amenities": [], "min_rating": None,
+                       "max_price_usd": None, "area": False}
+        result = read_stay(text, today, chat_url, chat_model, carried, asked)
+        city = result["location"].split(",")[0]
+        route = both and city and re.search(
+            rf"\b{re.escape(city)} to ((?:[A-Z][\w'-]+ ?){{1,3}})", re.sub(rf"\b{MONTH}\b.*", "", text, flags=re.I))
+        if route:  # the city the flights leave from
+            result["location"] = route[1].strip()
+        if result["location"].endswith((", United States", ", USA", ", US")):  # Google shows the state
+            result["location"] = result["location"].split(",")[0]
+        if result["location"] and "," not in result["location"]:
+            place = ask_model(REGION, result["location"], chat_url, chat_model, 30).strip()
+            if result["location"].casefold() == "new york":  # the model names the country for this one
+                place = "New York, New York"
+            if place.casefold().startswith(result["location"].casefold() + ",") and len(place) <= 80 and (
+                not place.endswith("United States")  # otherwise the page names the state
+            ):
+                result["location"] = place
+        price = result["max_price_usd"]
+        if both and price and not limit_is_for(price, text, nights_words, fares):
+            result["max_price_usd"] = None
+        nights = 7 if both and re.search(r"round[- ]?trip|\breturn", text, re.IGNORECASE) else 1
+        result = stays.assume(result, text, today, nights)
+        other = FLYING + r"|\btickets?\b|\bseats?\b"
+    else:
+        carried = trip
+        if not trip and stay and stay["location"]:
+            carried = {"trip": "round_trip" if stay["check_out"] else "one_way", "origin": "", "cabin": "economy",
+                       "destination": stay["location"].split(",")[0], "date": stay["check_in"],
+                       "return": stay["check_out"], "constraints": {}}
+        result = read_request(text, today, chat_url, chat_model, carried, asked)
+        if carried and not trip and not same_city(result["destination"], carried["destination"]):
+            result = read_request(text, today, chat_url, chat_model)
+        price = result["constraints"]["max_price_usd"]
+        if both and price and not limit_is_for(price, text, fares, nights_words):
+            result["constraints"]["max_price_usd"] = None
+        result = {"kind": "flights", **assume(result, text, today)}
+        other = "|".join([LODGING, r"\bstars?\b|\bnights?\b", *stays.AMENITY_WORDS.values()])
+    if both:  # the other search takes care of these
+        result["unsupported"] = [item for item in result["unsupported"] if not re.search(other, item, re.IGNORECASE)]
+    return result

@@ -7,7 +7,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from extension.request import read_request
+from extension.request import choose_kinds, read_message, read_request
 
 TODAY = date(2026, 12, 28)  # a Monday
 # request, expected fields (only these are compared), expected number of unsupported wishes
@@ -28,7 +28,7 @@ CASES = [
      {"origin": "Dublin", "destination": "Amsterdam", "trip": "round_trip", "date": "2027-01-08",
       "return": "2027-01-10", "nonstop": True}, 0),
     ("two adults business class Paris to Tokyo 5 April, back 19 April",
-     {"origin": "Paris", "destination": "Tokyo", "date": "2027-04-05", "return": "2027-04-19", "nonstop": False}, 2),
+     {"origin": "Paris", "destination": "Tokyo", "date": "2027-04-05", "return": "2027-04-19", "nonstop": False}, 1),
     ("cheap flights to Rome sometime in March from Berlin",
      {"origin": "Berlin", "destination": "Rome", "date": "", "return": ""}, None),
     ("I want to go to Madrid on February 3", {"origin": "", "destination": "Madrid", "date": "2027-02-03"}, 0),
@@ -96,7 +96,7 @@ CASES += [
       "departure_before_hour": 8, "carry_on_bags": 1}, 0),
     ("premium economy Sydney to Auckland 20 Feb - 27 Feb, not Jetstar",
      {"origin": "Sydney", "destination": "Auckland", "date": "2027-02-20", "return": "2027-02-27",
-      "airline": None}, 2),
+      "airline": None}, 1),
     ("Dallas -> Las Vegas Jan 22-25 Southwest direct $300 max",
      {"origin": "Dallas", "destination": "Las Vegas", "date": "2027-01-22", "return": "2027-01-25",
       "airline": "Southwest", "nonstop": True, "max_price_usd": 300}, 0),
@@ -173,6 +173,126 @@ CHATS = [
 ]
 
 
+# Places to stay. As above, then follow-ups; "kind" checks that the right search was chosen.
+STAYS = [
+    (["hotel in Lisbon March 3 to 6 with a pool"],
+     {"kind": "hotels", "location": "Lisbon, Portugal", "check_in": "2027-03-03", "check_out": "2027-03-06",
+      "amenities": ["Pool"], "surface": "hotels", "adults": 2}),
+    (["me and my wife need a room in Kyoto from April 10 for five nights, under $180 a night"],
+     {"kind": "hotels", "location": "Kyoto, Japan", "check_in": "2027-04-10", "check_out": "2027-04-15", "adults": 2,
+      "max_price_usd": 180}),
+    (["airbnb in Austin next weekend for 4 friends, needs a kitchen and wifi"],
+     {"kind": "hotels", "location": "Austin, Texas", "surface": "vacation_rentals", "check_in": "2027-01-08",
+      "check_out": "2027-01-10", "adults": 4, "amenities": ["Free Wi-Fi", "Kitchen"]}),
+    (["somewhere to sleep in Oslo tomorrow"],
+     {"kind": "hotels", "location": "Oslo, Norway", "check_in": "2026-12-29", "check_out": "2026-12-30", "adults": 2}),
+    (["busco hotel en Roma del 5 al 8 de marzo para dos personas con desayuno"],
+     {"kind": "hotels", "location": "Rome, Italy", "check_in": "2027-03-05", "check_out": "2027-03-08", "adults": 2}),
+    (["well reviewed dog friendly hotel with a gym in Denver Feb 12-15, just me"],
+     {"kind": "hotels", "location": "Denver, Colorado", "check_in": "2027-02-12", "check_out": "2027-02-15",
+      "adults": 1, "min_rating": 4.0, "amenities": ["Fitness center", "Pet-friendly"]}),
+    (["4 star hotel near the Eiffel Tower on Feb 2 for a week"],
+     {"kind": "hotels", "location": "Paris, France", "check_in": "2027-02-02", "check_out": "2027-02-09",
+      "min_rating": None}),
+    (["family of four, 2 adults 2 kids, beach house in San Diego June 1 to June 8"],
+     {"kind": "hotels", "location": "San Diego, California", "surface": "vacation_rentals", "adults": 2,
+      "check_in": "2027-06-01", "check_out": "2027-06-08"}),
+    (["I need a hotel on February 3", "Chicago"],
+     {"kind": "hotels", "location": "Chicago, Illinois", "check_in": "2027-02-03", "check_out": "2027-02-04"}),
+    (["hotel in Rome March 3 to 6", "make it four nights"], {"check_in": "2027-03-03", "check_out": "2027-03-07"}),
+    (["hotel in Rome March 3 to 6", "stay a night longer"], {"check_in": "2027-03-03", "check_out": "2027-03-07"}),
+    (["hotel in Rome March 3 to 6", "one night less, and with a spa"],
+     {"check_in": "2027-03-03", "check_out": "2027-03-05", "amenities": ["Spa"]}),
+    (["hotel in Rome March 3 to 6", "check out a day earlier"], {"check_in": "2027-03-03", "check_out": "2027-03-05"}),
+    (["hotel in Rome March 3 to 6", "a day later please"], {"check_in": "2027-03-04", "check_out": "2027-03-07"}),
+    (["hotel in Rome March 3 to 6 with a pool", "three of us, and breakfast included"],
+     {"adults": 3, "check_in": "2027-03-03", "check_out": "2027-03-06", "amenities": ["Pool", "Free breakfast"]}),
+    (["hotel in Rome March 3 to 6 with a pool", "no pool needed, but rated 4.5 or better"],
+     {"amenities": [], "min_rating": 4.5, "check_out": "2027-03-06"}),
+    (["hotel in Rome March 3 to 6", "what about Florence instead"],
+     {"location": "Florence, Italy", "check_in": "2027-03-03", "check_out": "2027-03-06"}),
+    (["hotel in Rome March 3 to 6 with a pool", "now one in Berlin on May 4 for 2 nights"],
+     {"location": "Berlin, Germany", "check_in": "2027-05-04", "check_out": "2027-05-06", "amenities": []}),
+    (["Dublin to Oslo Feb 2 to Feb 9 nonstop", "now find me a hotel there"],
+     {"kind": "hotels", "location": "Oslo, Norway", "check_in": "2027-02-02", "check_out": "2027-02-09"}),
+    (["Dublin to Oslo Feb 2 to Feb 9", "hotel in Madrid March 1 to 3"],
+     {"kind": "hotels", "location": "Madrid, Spain", "check_in": "2027-03-01", "check_out": "2027-03-03"}),
+    (["hotel in Oslo Feb 2 to Feb 9", "and flights there from Dublin"],
+     {"kind": "flights", "origin": "Dublin", "destination": "Oslo", "date": "2027-02-02", "return": "2027-02-09"}),
+    (["hotel in Oslo Feb 2 to Feb 9", "fly Paris to Rome on May 4"],
+     {"kind": "flights", "origin": "Paris", "destination": "Rome", "date": "2027-05-04", "return": ""}),
+    (["Dublin to Oslo Feb 2", "stay for a week"], {"kind": "flights", "return": "2027-02-09"}),
+    (["Dublin to Oslo Feb 2", "actually Bergen"], {"kind": "flights", "destination": "Bergen"}),
+    (["I want to be in Oslo on January 21"], {"kind": "flights", "destination": "Oslo"}),
+    (["take me to Lisbon"], {"kind": "flights", "destination": "Lisbon"}),
+]
+
+
+SERVER = ("http://127.0.0.1:8091", "qwen3-8b-chat")
+
+
+def converse(messages: list[str]) -> dict:
+    """The searches on screen after these messages, by kind, and which the last one asked for."""
+    shown = {}
+    for text in messages:
+        kinds = choose_kinds(text, list(shown), *SERVER)
+        read = {kind: read_message(kind, text, TODAY, *SERVER, shown.get("flights"), shown.get("hotels"),
+                                   both=len(kinds) == 2) for kind in kinds}
+        shown.update(read)
+    return {"kinds": kinds, **shown}
+
+
+def check_stay(case) -> bool:
+    messages, expected = case
+    expected = dict(expected)
+    kind = expected.pop("kind", "hotels")
+    result = converse(messages)
+    flat = {**result.get(kind, {}), **result.get(kind, {}).get("constraints", {})}
+    wrong = {key: (flat.get(key), value) for key, value in expected.items() if flat.get(key) != value}
+    if result["kinds"] != [kind]:
+        wrong["kinds"] = (result["kinds"], [kind])
+    print("PASS" if not wrong else "FAIL", " / ".join(messages), flat.get("unsupported") or "",
+          "" if not wrong else f"\n     got, expected: {wrong}")
+    return not wrong
+
+
+# Both at once: the expected flight, then the expected stay.
+BOTH = [
+    ("i live in sf and i m going to hawaii for christmas, find 5 star hotels in big island, and find flight for me i "
+     "want first class and round trip from dec 29 to jan 7",
+     {"origin": "San Francisco", "destination": "Kailua-Kona", "date": "2026-12-29", "return": "2027-01-07",
+      "cabin": "first", "unsupported": []},
+     {"location": "Big Island, Hawaii", "area": True, "check_in": "2026-12-29", "check_out": "2027-01-07",
+      "stars": [5], "min_rating": None, "unsupported": []}),
+    ("fly me to Madrid from Boston Feb 3 for a week and find me a hotel",
+     {"origin": "Boston", "destination": "Madrid", "date": "2027-02-03", "return": "2027-02-10", "cabin": "economy"},
+     {"location": "Madrid, Spain", "check_in": "2027-02-03", "check_out": "2027-02-10", "stars": []}),
+    ("two of us need a 4 star hotel with a pool in Lisbon and nonstop flights from Dublin, March 3 to March 8",
+     {"origin": "Dublin", "destination": "Lisbon", "date": "2027-03-03", "return": "2027-03-08", "nonstop": True},
+     {"location": "Lisbon, Portugal", "check_in": "2027-03-03", "check_out": "2027-03-08", "stars": [4],
+      "amenities": ["Pool"], "adults": 2}),
+    ("business class Chicago to Tokyo April 5 back April 15, plus an apartment there under $200 a night",
+     {"origin": "Chicago", "destination": "Tokyo", "date": "2027-04-05", "return": "2027-04-15", "cabin": "business",
+      "max_price_usd": None},
+     {"location": "Tokyo, Japan", "check_in": "2027-04-05", "check_out": "2027-04-15", "max_price_usd": 200,
+      "surface": "vacation_rentals"}),
+    ("honeymoon in Maui from Seattle May 1 to 9, flights and a luxury 5-star resort",
+     {"origin": "Seattle", "destination": "Kahului", "date": "2027-05-01", "return": "2027-05-09"},
+     {"location": "Maui, Hawaii", "area": True, "check_in": "2027-05-01", "check_out": "2027-05-09", "stars": [5]}),
+]
+
+
+def check_both(case) -> bool:
+    text, flight, stay = case
+    result = converse([text])
+    wrong = {} if result["kinds"] == ["flights", "hotels"] else {"kinds": result["kinds"]}
+    for kind, expected in (("flights", flight), ("hotels", stay)):
+        flat = {**result.get(kind, {}), **result.get(kind, {}).get("constraints", {})}
+        wrong |= {key: (flat.get(key), value) for key, value in expected.items() if flat.get(key) != value}
+    print("PASS" if not wrong else "FAIL", text, "" if not wrong else f"\n     got, expected: {wrong}")
+    return not wrong
+
+
 def ask(*args) -> dict:
     return read_request(args[0], TODAY, "http://127.0.0.1:8091", "qwen3-8b-chat", *args[1:])
 
@@ -201,7 +321,8 @@ def check(case) -> bool:
 
 
 if __name__ == "__main__":
-    with ThreadPoolExecutor(4) as pool:
-        results = [*pool.map(check, CASES), *pool.map(check_chat, CHATS)]
+    with ThreadPoolExecutor(8) as pool:
+        results = [*pool.map(check, CASES), *pool.map(check_chat, CHATS), *pool.map(check_stay, STAYS),
+                   *pool.map(check_both, BOTH)]
     print(f"{sum(results)}/{len(results)}")
     sys.exit(not all(results))

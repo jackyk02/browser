@@ -1,4 +1,4 @@
-import {describeFlight, iso, parseRequest, sortFlights} from './parse.js';
+import {describeFlight, iso, parseRequest, sortFlights, sortHotels, trim} from './parse.js';
 import {record} from './voice.js';
 
 const SERVICE = 'http://127.0.0.1:8140';
@@ -11,7 +11,31 @@ const element = (tag, text, className = '') => Object.assign(document.createElem
 const FIRST_HINT = $('request').placeholder;
 const roundTrip = () => document.querySelector('[name=type]:checked').value === 'round_trip';
 
-for (const id of ['date', 'return']) {
+// As Google labels them; the server accepts only these.
+const AMENITIES = ['Free Wi-Fi', 'Pool', 'Indoor pool', 'Outdoor pool', 'Hot tub', 'Spa', 'Fitness center', 'Free breakfast',
+  'Breakfast', 'Free parking', 'Parking', 'Kitchen', 'Pet-friendly', 'Kid-friendly', 'Air-conditioned', 'Restaurant', 'Bar',
+  'Room service', 'Beach access', 'Wheelchair accessible', 'EV charger', 'Patio or deck', 'Outdoor grill'];
+$('amenities').append(...AMENITIES.map(name => {
+  const label = element('label', '', 'check');
+  label.append(Object.assign(document.createElement('input'), {type: 'checkbox', value: name}), ` ${name}`);
+  return label;
+}));
+const SORTS = {
+  flights: {google: "Google's order", price: 'Lowest price', leaves: 'Earliest departure', duration: 'Shortest trip'},
+  hotels: {google: "Google's order", price: 'Lowest price', rating: 'Highest rating'},
+};
+const KINDS = {
+  flights: {form: 'trip', place: 'destination', site: 'Google Flights', read: readForm, fill: fillForm},
+  hotels: {form: 'stay', place: 'location', site: 'Google Hotels', read: readStay, fill: fillStay},
+};
+// What the panel knows about each search, besides what the background worker reports.
+const fresh = () => ({active: false, editing: false, outdated: false, leftOut: [], assumed: []});
+const state = {flights: fresh(), hotels: fresh()};
+const part = (kind, id) => document.querySelector(`[data-kind=${kind}] [data-id=${id}]`);
+const each = action => Object.keys(KINDS).forEach(action);
+const active = () => Object.keys(KINDS).filter(kind => state[kind].active);
+
+for (const id of ['date', 'return', 'check-in', 'check-out']) {
   $(id).min = iso(today);
   $(id).max = iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 330));
 }
@@ -29,18 +53,54 @@ function refresh() {
   $('return-day').textContent = dayName($('return').value);
   $('return').setCustomValidity(both && $('date').value && $('return').value && $('return').value <= $('date').value ?
     'Choose a day after you leave.' : '');
-  $('filter-summary').textContent = filterWords(readForm().constraints).join(', ');
+  $('filter-summary').textContent = filterWords(readForm()).join(', ');
+  const stay = readStay();
+  $('check-in-day').textContent = dayName(stay.check_in);
+  $('check-out-day').textContent = dayName(stay.check_out);
+  $('check-out').setCustomValidity(stay.check_in && stay.check_out && stay.check_out <= stay.check_in ? 'Choose a day after you check in.' : '');
+  $('amenity-summary').textContent = stay.amenities.join(', ');
 }
 
-function filterWords({nonstop, max_price_usd: price, airline, carry_on_bags: bag, departure_before_hour: hour}) {
-  return [nonstop && 'nonstop', price && `up to $${price.toLocaleString('en-US')}`, airline, bag && 'carry-on',
+function readStay() {
+  return {
+    kind: 'hotels', surface: document.querySelector('[name=surface]:checked').value, location: $('location').value.trim(),
+    check_in: $('check-in').value, check_out: $('check-out').value, adults: Number($('adults').value) || 0,
+    min_rating: Number($('rating').value) || null, area: $('location').dataset.area === $('location').value.trim(),
+    stars: $('stars').value ? $('stars').value.split(',').map(Number) : [], max_price_usd: Number($('night-price').value) || null,
+    amenities: [...$('amenities').querySelectorAll(':checked')].map(box => box.value),
+  };
+}
+
+function fillStay(stay) {
+  document.querySelector(`[name=surface][value=${stay.surface || 'hotels'}]`).checked = true;
+  $('location').value = stay.location || '';
+  $('location').dataset.area = stay.area ? stay.location : '-';  // an island or region, until the person changes it
+  const stars = String(stay.stars || '');
+  if (![...$('stars').options].some(option => option.value === stars)) $('stars').add(new Option(`${stars.replaceAll(',', '-, ')}-star`, stars));
+  $('stars').value = stars;
+  $('check-in').value = stay.check_in || '';
+  $('check-out').value = stay.check_out || '';
+  $('adults').value = stay.adults || 2;
+  $('rating').value = stay.min_rating || '';
+  $('night-price').value = stay.max_price_usd || '';
+  for (const box of $('amenities').querySelectorAll('input')) box.checked = (stay.amenities || []).includes(box.value);
+  $('amenity-list').open = Boolean(stay.amenities?.length);
+  refresh();
+}
+
+const stayWords = ({amenities, stars, min_rating: rating, max_price_usd: price}) => [stars?.length && `${stars.join('- or ')}-star`, ...amenities, rating && `rated ${rating.toFixed(1)} or higher`,
+  price && `up to $${price.toLocaleString('en-US')} a night`].filter(Boolean);
+
+function filterWords({cabin, constraints}) {
+  const {nonstop, max_price_usd: price, airline, carry_on_bags: bag, departure_before_hour: hour} = constraints || {};
+  return [cabin && cabin !== 'economy' && `${cabin} class`, nonstop && 'nonstop', price && `up to $${price.toLocaleString('en-US')}`, airline, bag && 'carry-on',
     hour && `leaving by ${clock(hour)}`].filter(Boolean);
 }
 
 function readForm() {
   return {
     origin: $('origin').value.trim(), destination: $('destination').value.trim(), date: $('date').value,
-    return: roundTrip() ? $('return').value : null,
+    return: roundTrip() ? $('return').value : null, trip: roundTrip() ? 'round_trip' : 'one_way', cabin: $('cabin').value,
     constraints: {
       nonstop: $('nonstop').checked, max_price_usd: Number($('price').value) || null, airline: $('airline').value.trim() || null,
       carry_on_bags: $('carry-on').checked ? 1 : null, departure_before_hour: Number($('before').value) || null,
@@ -49,9 +109,10 @@ function readForm() {
 }
 
 function fillForm(trip) {
-  const filters = trip.constraints;
-  document.querySelector(`[name=type][value=${trip.trip}]`).checked = true;
+  const filters = trip.constraints || {};
+  document.querySelector(`[name=type][value=${trip.trip || (trip.return ? 'round_trip' : 'one_way')}]`).checked = true;
   for (const key of ['origin', 'destination', 'date', 'return']) $(key).value = trip[key] || '';
+  $('cabin').value = trip.cabin || 'economy';
   $('nonstop').checked = Boolean(filters.nonstop);
   $('carry-on').checked = Boolean(filters.carry_on_bags);
   $('price').value = filters.max_price_usd || '';
@@ -59,18 +120,24 @@ function fillForm(trip) {
   const hour = filters.departure_before_hour;
   if (hour && ![...$('before').options].some(option => option.value === String(hour))) $('before').add(new Option(clock(hour), hour), 1);
   $('before').value = hour || '';
-  $('filters').open = Object.values(filters).some(Boolean);
+  $('filters').open = Object.values(filters).some(Boolean) || $('cabin').value !== 'economy';
   refresh();
 }
 
 const QUESTIONS = {origin: 'Where are you leaving from?', destination: 'Where are you going?', date: 'What day do you leave?',
-  return: 'What day do you come back?'};
-const missing = () => Object.keys(QUESTIONS).filter(key => key === 'return' ? roundTrip() && !$('return').value : !$(key).value.trim());
+  return: 'What day do you come back?', location: 'Which city do you want to stay in?'};
+const missing = kind => kind === 'hotels' ? ($('location').value.trim() ? [] : ['location']) :
+  ['origin', 'destination', 'date', 'return'].filter(key => key === 'return' ? roundTrip() && !$(key).value : !$(key).value.trim());
 
-$('trip').addEventListener('input', () => { assumed = []; refresh(); hide(); show(); });
+each(kind => $(KINDS[kind].form).addEventListener('input', () => {
+  state[kind].assumed = [];
+  state[kind].outdated = true;  // the last results no longer match the details above them
+  refresh();
+  show();
+}));
 $('swap').addEventListener('click', () => {
   [$('origin').value, $('destination').value] = [$('destination').value, $('origin').value];
-  hide();
+  state.flights.outdated = true;
   show();
 });
 $('request').addEventListener('keydown', event => {
@@ -82,7 +149,7 @@ $('ask').addEventListener('submit', event => {
   say($('request').value.trim());
 });
 
-let busy = false, asked = '', leftOut = [], assumed = [];
+let busy = false, asked = '';
 const status = text => { $('reading').hidden = !text; $('reading').textContent = text; };
 const post = (path, type, body) => fetch(SERVICE + path, {method: 'POST', signal: AbortSignal.timeout(60_000),
   headers: {'Content-Type': type}, body}).then(async response => {
@@ -91,32 +158,44 @@ const post = (path, type, body) => fetch(SERVICE + path, {method: 'POST', signal
   return result;
 });
 
-// One message, typed or spoken: update the trip, then search or ask for what is missing.
+const running = () => Object.values(views).some(view => view.status === 'running');
+
+// One message, typed or spoken. It can ask for flights, a place to stay or both; each part is read
+// and searched on its own, so neither waits for the other.
 async function say(text) {
-  if (!text || busy || view.status === 'running') return;
+  if (!text || busy || running()) return;
   busy = true;
-  port.postMessage({type: 'open'});  // open Google Flights while the request is being read
   show();
   status('Working out your trip');
+  const before = active(), send = extra => post('/request', 'application/json', JSON.stringify({text, today: iso(new Date()), asked,
+    trip: before.includes('flights') ? readForm() : null, stay: before.includes('hotels') ? readStay() : null, ...extra}));
   try {
-    const form = readForm(), started = form.origin || form.destination || form.date;
-    const trip = await post('/request', 'application/json', JSON.stringify({text, today: iso(new Date()), asked,
-      trip: started ? {...form, trip: roundTrip() ? 'round_trip' : 'one_way'} : null}));
-    fillForm(trip);
-    leftOut = [...new Set([...leftOut, ...trip.unsupported])];
+    const {kinds} = await send();
+    for (const kind of kinds) port.postMessage({type: 'open', kind});  // open Google while the details are being read
+    const results = await Promise.allSettled(kinds.map(async kind => {
+      const result = await send({kind, both: kinds.length > 1}).catch(error => {
+        port.postMessage({type: 'wait', kind});
+        throw error;
+      });
+      const known = state[kind];
+      Object.assign(known, {active: true, assumed: result.assumed, leftOut: [...new Set([...known.leftOut, ...result.unsupported])]});
+      KINDS[kind].fill(result);
+      if ($(KINDS[kind].place).value.trim()) start(kind);
+      else {
+        known.outdated = true;
+        port.postMessage({type: 'wait', kind});
+      }
+      show();
+    }));
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed && results.length === 1) throw failed.reason;
     $('request').value = '';
-    status(`You said: ${text}`);
-    assumed = trip.assumed;
-    if ($('destination').value.trim()) start();
-    else {
-      hide();
-      port.postMessage({type: 'wait'});
-    }
+    status(failed ? `You said: ${text}. One part could not be read, so only the other was searched.` : `You said: ${text}`);
   } catch (error) {
     const trip = parseRequest(text);  // simple built-in reading when the server cannot help
-    if (trip.origin || trip.destination) fillForm({...trip, trip: 'one_way', return: '', constraints: {}});
-    editing = true;
-    port.postMessage({type: 'wait'});
+    const kind = before.length === 1 ? before[0] : /\b(hotel|hostel|apartment|rental|airbnb|room)/i.test(text) ? 'hotels' : 'flights';
+    if (kind === 'flights' && (trip.origin || trip.destination)) fillForm({...trip, return: ''});
+    Object.assign(state[kind], {active: true, editing: true, outdated: true});
     status(error.shown ? error.message : 'Your request could not be read. Fill in the details below.');
     checkConnection();
   } finally {
@@ -126,16 +205,14 @@ async function say(text) {
   }
 }
 
-function start() {
-  editing = hidden = false;
+function start(kind) {
+  Object.assign(state[kind], {active: true, editing: false, outdated: false});
   asked = '';
-  $('sort').value = 'google';
-  const task = readForm();
-  view = {status: 'running', task, message: 'Opening Google Flights'};
-  port.postMessage({type: 'start', task});
+  part(kind, 'sort').value = 'google';
+  const task = KINDS[kind].read();
+  views[kind] = {status: 'running', task, message: `Opening ${KINDS[kind].site}`};
+  port.postMessage({type: 'start', kind, task});
 }
-
-function hide() { hidden = true; }  // the last results no longer match the trip above them
 
 let recording = null;
 $('mic').addEventListener('click', async () => {
@@ -171,10 +248,12 @@ $('mic').addEventListener('click', async () => {
 });
 
 $('new').addEventListener('click', () => {
-  fillForm({trip: 'one_way', constraints: {}});
-  leftOut = assumed = [];
-  editing = false;
-  hide();
+  each(kind => {
+    KINDS[kind].fill({});
+    state[kind] = fresh();
+    views[kind] = {status: 'idle'};
+  });
+  port.postMessage({type: 'reset'});
   status('');
   show();
   $('request').focus();
@@ -188,25 +267,28 @@ $('retry').addEventListener('click', checkConnection);
 checkConnection();
 
 // --- The search runs in the background worker, so closing the panel does not lose it.
-let port, view = {status: 'idle'}, editing = false, hidden = false;
+let port, views = {flights: {status: 'idle'}, hotels: {status: 'idle'}};
 function connect() {
   port = chrome.runtime.connect({name: 'panel'});
-  port.onMessage.addListener(next => { view = next; show(); });
+  port.onMessage.addListener(next => { views = next; show(); });
   port.onDisconnect.addListener(() => setTimeout(connect, 200));  // Chrome restarts idle workers
 }
 connect();
-$('trip').addEventListener('submit', event => {
-  event.preventDefault();
-  start();
+each(kind => {
+  const {form} = KINDS[kind];
+  part(kind, 'sort').append(...Object.entries(SORTS[kind]).map(([value, text]) => new Option(text, value)));
+  $(form).addEventListener('submit', event => { event.preventDefault(); start(kind); show(); });
+  part(kind, 'stop').addEventListener('click', () => port.postMessage({type: 'stop', kind}));
+  part(kind, 'show').addEventListener('click', () => port.postMessage({type: 'show', kind}));
+  part(kind, 'sort').addEventListener('change', () => showResults(kind));
+  part(kind, 'edit').addEventListener('click', () => {
+    state[kind].editing = !state[kind].editing;
+    show();
+    if (state[kind].editing) $(form).querySelector('input:not([type=radio])').focus();
+  });
 });
-$('stop').addEventListener('click', () => port.postMessage({type: 'stop'}));
-$('edit').addEventListener('click', () => {
-  editing = !editing;
-  show();
-  if (editing) $('origin').focus();
-});
-$('show').addEventListener('click', () => port.postMessage({type: 'show'}));
-$('sort').addEventListener('change', showFlights);
+part('flights', 'more').addEventListener('click', () =>
+  say(`Find a hotel in ${views.flights.task.destination} for the same dates, just for me`));
 
 const FILTERS = {
   nonstop: ['Nonstop only', 'nonstop_filter_active'], max_price_usd: ['Price limit', 'price_filter_active'],
@@ -214,73 +296,131 @@ const FILTERS = {
   departure_before_hour: ['Departure time', 'departure_time_filter_active'],
 };
 
+const asksFilters = task => task.amenities.length || task.min_rating || task.stars.length && !task.class_not_offered;
+const people = count => count === 1 ? '1 adult' : `${count} adults`;
+
 // Every tick comes from checking the page itself, not from the model saying it is done.
 function progress({task, checks = {}}) {
+  if (task.kind === 'hotels') return [
+    [task.surface === 'hotels' ? 'Hotels' : 'Vacation rentals', checks.surface],
+    [task.location, checks.location],
+    [`${shortDay(task.check_in)} to ${shortDay(task.check_out)}`, checks.check_in && checks.check_out],
+    [people(task.adults), checks.adults],
+    ...(asksFilters(task) ? [[stayWords({...task, stars: task.class_not_offered ? [] : task.stars, max_price_usd: null}).join(', '), checks.filters && checks.adults]] : []),
+    ['Matching places', Object.keys(checks).length && Object.values(checks).every(Boolean)],
+  ];
   return [
     [task.return ? 'Round trip' : 'One way', checks[task.return ? 'round_trip' : 'one_way']],
     [`${task.origin} to ${task.destination}`, checks.origin && checks.destination],
     [task.return ? `${shortDay(task.date)} to ${shortDay(task.return)}` : shortDay(task.date), checks.date && (!task.return || checks.return)],
+    ...(task.cabin && task.cabin !== 'economy' ? [[`${task.cabin[0].toUpperCase()}${task.cabin.slice(1)} class`, checks.cabin]] : []),
     ...Object.entries(FILTERS).filter(([key]) => task.constraints?.[key]).map(([, [name, check]]) => [name, checks[check]]),
     ['Matching flights', checks.results && Object.values(checks).every(Boolean)],
   ];
 }
 
 function show() {
-  const running = view.status === 'running', done = view.status === 'done';
-  const {task} = view;
-  if (task && !hidden && !busy && !$('destination').value) {  // the panel was closed and opened again
-    fillForm({...task, trip: task.return ? 'round_trip' : 'one_way'});
-  }
-  if (view.located && !hidden && !busy) $('origin').value ||= task.origin;
-  const form = readForm(), known = Boolean(form.origin || form.destination || form.date), gaps = known ? missing() : [];
-  document.body.dataset.status = busy ? 'reading' : view.status;
+  each(kind => {
+    const {task} = views[kind];
+    if (task && !state[kind].active && !busy) {  // the panel was closed and opened again
+      state[kind].active = true;
+      KINDS[kind].fill(task);
+    }
+  });
+  if (views.flights.located && !state.flights.outdated && !busy) $('origin').value ||= views.flights.task.origin;
+  const now = running(), known = active(), gaps = known.flatMap(missing);
+  document.body.dataset.status = now ? 'running' : busy ? 'reading' : known.length ? 'ready' : 'idle';
   asked = gaps.map(key => QUESTIONS[key]).join(' ');
-  $('prompt').textContent = running ? 'Searching' : asked || (known ? 'Anything to change?' : 'Where do you want to go?');
-  $('request').placeholder = gaps.length ? 'Type or say the answer' : known ? 'Leave a day later, only Delta, under $400' : FIRST_HINT;
-  $('request').disabled = $('read').disabled = $('mic').disabled = running || busy;
-  $('left-out').hidden = !leftOut.length;
-  $('left-out').textContent = `Not searchable yet, so left out: ${leftOut.join('; ')}.`;
-  const guesses = [view.located && !hidden && `leaving from ${task.origin}, where Google says you are`, ...assumed].filter(Boolean);
-  $('assumed').hidden = !guesses.length || !known || busy;
-  $('assumed').textContent = `You did not say, so this assumes ${guesses.join(' and ')}. Tell me if that is wrong.`;
-  $('summary').hidden = !known;
-  $('summary-route').textContent = `${form.origin || (running ? 'Your city' : 'Somewhere')} to ${form.destination || 'somewhere'}`;
-  $('summary-detail').textContent = [form.date && (form.return ? `${shortDay(form.date)} to ${shortDay(form.return)}` : shortDay(form.date)),
-    roundTrip() ? 'round trip' : 'one way', ...filterWords(form.constraints)].filter(Boolean).join(', ');
-  $('stop').hidden = !running;
-  $('edit').hidden = $('new').hidden = running;
-  $('edit').textContent = editing ? 'Hide details' : 'Edit details';
-  $('edit').setAttribute('aria-expanded', editing);
-  $('trip').hidden = !editing || running;
-  $('outcome').hidden = view.status === 'idle' || hidden || busy;
-  if (view.status === 'idle') return;
-  $('message').textContent = view.message || '';
-  $('message').dataset.status = view.status;
-  $('progress').hidden = done;
-  $('progress').replaceChildren(...progress(view).map(([text, ok]) => {
+  $('prompt').textContent = now ? 'Searching' : asked || (known.length ? 'Anything to change?' : 'Where do you want to go or stay?');
+  $('request').placeholder = gaps.length ? 'Type or say the answer' : !known.length ? FIRST_HINT :
+    known.includes('hotels') ? 'Stay a night longer, with breakfast, under $200' : 'Leave a day later, only Delta, or: a hotel there too';
+  $('request').disabled = $('read').disabled = $('mic').disabled = now || busy;
+  $('new').hidden = !known.length || now || busy;
+  each(showSearch);
+}
+
+const between = (from, to) => from && (to ? `${shortDay(from)} to ${shortDay(to)}` : shortDay(from));
+
+function showSearch(kind) {
+  const {active, editing, outdated, leftOut, assumed} = state[kind], view = views[kind], {task} = view;
+  const now = view.status === 'running', done = view.status === 'done', stale = outdated || view.status === 'idle';
+  document.querySelector(`[data-kind=${kind}]`).hidden = !active;
+  if (!active) return;
+  if (kind === 'flights') {
+    const form = readForm();
+    part(kind, 'title').textContent = `${form.origin || (now ? 'Your city' : 'Somewhere')} to ${form.destination || 'somewhere'}`;
+    part(kind, 'summary').textContent = [between(form.date, form.return), roundTrip() ? 'round trip' : 'one way', ...filterWords(form)].filter(Boolean).join(', ');
+  } else {
+    const stay = readStay();
+    part(kind, 'title').textContent = `${stay.surface === 'hotels' ? 'Hotels' : 'Vacation rentals'} in ${stay.location || 'somewhere'}`;
+    part(kind, 'summary').textContent = [between(stay.check_in, stay.check_out), people(stay.adults), ...stayWords(stay)].filter(Boolean).join(', ');
+  }
+  const guesses = [view.located && !stale && `leaving from ${task.origin}, where Google says you are`, ...assumed].filter(Boolean);
+  part(kind, 'assumed').hidden = !guesses.length;
+  part(kind, 'assumed').textContent = `You did not say, so this assumes ${new Intl.ListFormat('en').format(guesses)}. Tell me if that is wrong.`;
+  part(kind, 'left-out').hidden = !leftOut.length;
+  part(kind, 'left-out').textContent = `Not searchable yet, so left out: ${leftOut.join('; ')}.`;
+  part(kind, 'stop').hidden = !now;
+  part(kind, 'edit').hidden = now;
+  part(kind, 'edit').textContent = editing ? 'Hide details' : 'Edit details';
+  part(kind, 'edit').setAttribute('aria-expanded', editing);
+  part(kind, 'show').hidden = stale || !view.tabId;
+  $(KINDS[kind].form).hidden = !editing || now;
+  part(kind, 'outcome').hidden = stale;
+  if (stale) return;
+  part(kind, 'message').textContent = view.message || '';
+  part(kind, 'message').dataset.status = view.status;
+  part(kind, 'progress').hidden = done;
+  part(kind, 'progress').replaceChildren(...progress(view).map(([text, ok]) => {
     const item = element('li', text, ok ? 'ok' : '');
     item.append(element('span', ok ? ' (checked)' : ' (not yet)', 'hidden'));
     return item;
   }));
-  const detail = done ? `${task.return ? 'These are outbound flights; prices cover the round trip. ' : ''}Checked against ${filterWords(task.constraints || {}).length ? 'your route, dates and filters' : 'your route and dates'}.` : '';
-  $('detail').hidden = !detail;
-  $('detail').textContent = detail;
-  $('results-bar').hidden = !done;
-  showFlights();
-  $('log').hidden = !view.steps?.length;
-  $('steps').replaceChildren(...(view.steps || []).map(text => element('li', text)));
-  $('corrected').hidden = !view.corrected;
-  $('corrected').textContent = `${view.corrected} ${view.corrected === 1 ? 'choice was' : 'choices were'} rejected for not matching your trip.`;
+  part(kind, 'sorting').hidden = !done;
+  part(kind, 'more').hidden = !done || kind === 'hotels' || !task.return || state.hotels.active;
+  part(kind, 'more').textContent = `Find a hotel in ${task.destination} for these dates`;
+  showResults(kind);
+  part(kind, 'log').hidden = !view.steps?.length;
+  part(kind, 'steps').replaceChildren(...(view.steps || []).map(text => element('li', text)));
+  part(kind, 'corrected').hidden = !view.corrected;
+  part(kind, 'corrected').textContent = `${view.corrected} ${view.corrected === 1 ? 'choice was' : 'choices were'} rejected for not matching your trip.`;
 }
 
-function showFlights() {
-  $('flights').replaceChildren(...sortFlights((view.flights || []).map(describeFlight), $('sort').value).map(flight => {
-    const item = element('li', '', 'flight');
-    if (!flight.price || !flight.leaves || !flight.arrives) { item.append(element('span', flight.label)); return item; }
-    item.append(element('b', `${flight.leaves} to ${flight.arrives}`), element('b', flight.price),
-      element('span', [flight.airline, flight.stops].filter(Boolean).join(', ')), element('span', flight.duration || ''));
-    return item;
-  }));
+function showResults(kind) {
+  const view = views[kind], done = view.status === 'done', order = part(kind, 'sort').value;
+  const {rows, detail} = !done ? {rows: [], detail: ''} : kind === 'hotels' ? hotelResults(view, order) : flightResults(view, order);
+  part(kind, 'results').replaceChildren(...rows);
+  part(kind, 'detail').hidden = !detail;
+  part(kind, 'detail').textContent = detail;
+}
+
+function row(...cells) {
+  const item = element('li', '', 'flight');
+  item.append(...cells);
+  return item;
+}
+
+function hotelResults({hotels = [], task}, order) {
+  const {shown, hidden} = trim(hotels, task), limit = task.max_price_usd;
+  const not = [task.class_not_offered && 'hotel class', limit && 'price'].filter(Boolean).join(' or ');
+  return {
+    rows: sortHotels(shown, order).map(({name, price, rating, stars}) => row(element('b', name), element('b', price || 'No price'),
+      element('span', [rating && `Rated ${rating} of 5`, stars].filter(Boolean).join(', ')), element('span', ''))),
+    detail: ['Checked against your place, dates, guests and filters.',
+      !hotels.length && 'The list could not be read here. It is in the Google window.',
+      not && hotels.length && `Google was not asked about ${not}, so ${hidden} of the first ${hotels.length} places are hidden here for not matching.`,
+    ].filter(Boolean).join(' '),
+  };
+}
+
+function flightResults({flights = [], task}, order) {
+  return {
+    rows: sortFlights(flights.map(describeFlight), order).map(flight => !flight.price || !flight.leaves || !flight.arrives ?
+      row(element('span', flight.label)) :
+      row(element('b', `${flight.leaves} to ${flight.arrives}`), element('b', flight.price),
+        element('span', [flight.airline, flight.stops].filter(Boolean).join(', ')), element('span', flight.duration || ''))),
+    detail: `${task.return ? 'These are outbound flights; prices cover the round trip. ' : ''}Checked against ${filterWords(task).length ? 'your route, dates and filters' : 'your route and dates'}.`,
+  };
 }
 refresh();
 show();

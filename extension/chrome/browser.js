@@ -55,41 +55,67 @@ export function settleContext(action, page) {
   return {...context, calendar: {kind, date, before_dates: before}};
 }
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const load = async name => (await fetch(chrome.runtime.getURL(`generated/${name}`))).text();
 const scripts = Promise.all(['snapshot.js', 'settle.js', 'target.js'].map(load));
 const filterScripts = Promise.all(['filter-observe.js', 'filter-clear-airlines.js', 'filter-airline.js', 'filter-act.js'].map(load));
 
 export class Page {
+  static site = 'Google Flights';
+
   constructor(tabId) {
     this.tabId = tabId;
     this.settle = null;
     this.constraints = {};
   }
 
-  static async open(url, lastTab) {
+  static async open(url, lastTab, offset = 0) {
     // A separate window, so the person's own tabs are never controlled.
     const tab = lastTab && await chrome.tabs.get(lastTab).catch(() => null);
-    const page = new Page(tab ? tab.id :
-      (await chrome.windows.create({url: 'about:blank', width: 1140, height: 900})).tabs[0].id);
+    const made = tab ? null : await chrome.windows.create({url: 'about:blank', width: 1140, height: 900});
+    // Two searches side by side: keep the second window from covering the first, where the screen allows it.
+    if (made && offset) await chrome.windows.update(made.id, {left: (made.left || 0) + offset, top: (made.top || 0) + offset}).catch(() => {});
+    const page = new this(tab ? tab.id : made.tabs[0].id);
     await chrome.debugger.attach({tabId: page.tabId}, '1.3');
     try {
       // The page size the model was trained and tested at.
       await page.send('Emulation.setDeviceMetricsOverride',
         {width: 1120, height: 780, deviceScaleFactor: 1, mobile: false});
       await page.send('Emulation.setFocusEmulationEnabled', {enabled: true});
-      await page.evaluate('window.__leaving = true').catch(() => {});
-      const result = await page.send('Page.navigate', {url});
-      if (result.errorText) throw new Error('Google Flights could not be opened. Check your connection.');
-      for (let i = 0; i < 300; i++) {
-        if (await page.evaluate('location.href !== "about:blank" && !window.__leaving && document.readyState').catch(() => null) === 'complete') break;
-        await sleep(50);
-      }
+      await page.navigate(url);
       return page;
     } catch (error) {
       await page.release();
       throw error;
     }
+  }
+
+  async navigate(url) {
+    await this.evaluate('window.__leaving = true').catch(() => {});
+    const result = await this.send('Page.navigate', {url});
+    if (result.errorText) throw new Error(`${this.constructor.site} could not be opened. Check your connection.`);
+    for (let i = 0; i < 300; i++) {
+      if (await this.evaluate('location.href !== "about:blank" && !window.__leaving && document.readyState').catch(() => null) === 'complete') break;
+      await sleep(50);
+    }
+  }
+
+  async prepare(task) {
+    this.constraints = task.constraints || {};
+    return this.observe();
+  }
+
+  async snapshot() { return (await scripts)[0]; }
+
+  async press({x, y}) {
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await this.send('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+  }
+
+  async selectAll() {
+    const key = {key: 'a', code: 'KeyA', modifiers: 2};
+    await this.send('Input.dispatchKeyEvent', {type: 'keyDown', ...key, commands: ['selectAll']});
+    await this.send('Input.dispatchKeyEvent', {type: 'keyUp', ...key});
   }
 
   send(method, params = {}) {
@@ -103,7 +129,7 @@ export class Page {
   }
 
   async observe() {
-    const [snapshot, settle] = await scripts;
+    const [, settle] = await scripts, snapshot = await this.snapshot();
     if (this.settle) {
       const context = this.settle;
       this.settle = null;
@@ -149,8 +175,7 @@ export class Page {
 
   async fresh(page, action) {
     if (!['click', 'select'].includes(action.kind)) {
-      const [snapshot] = await scripts;
-      return same(await this.evaluate(`(() => { const state=${snapshot}; return state?.marker ?? null; })()`), page.marker);
+      return same(await this.evaluate(`(() => { const state=${await this.snapshot()}; return state?.marker ?? null; })()`), page.marker);
     }
     if (!Number.isInteger(action.node)) return false;
     const expected = page.guards[action.node];
@@ -182,14 +207,9 @@ export class Page {
       const [, , locate] = await scripts;
       const target = await this.evaluate(`${locate}(${JSON.stringify(action)})`);
       if (!target || target.calendarDebug) throw new StalePage('The control moved or is covered');
-      if (action.kind !== 'select') {
-        for (const type of ['mousePressed', 'mouseReleased'])
-          await this.send('Input.dispatchMouseEvent', {type, x: target.x, y: target.y, button: 'left', clickCount: 1});
-      }
+      if (action.kind !== 'select') await this.press(target);
       if (action.kind === 'fill') {
-        const key = {key: 'a', code: 'KeyA', modifiers: 2};
-        await this.send('Input.dispatchKeyEvent', {type: 'keyDown', ...key, commands: ['selectAll']});
-        await this.send('Input.dispatchKeyEvent', {type: 'keyUp', ...key});
+        await this.selectAll();
         await this.send('Input.insertText', {text});
       }
     }

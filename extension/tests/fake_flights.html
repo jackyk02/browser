@@ -8,7 +8,7 @@
 const q=new URLSearchParams(location.search), $=s=>document.querySelector(s), main=$('#main'), pop=$('#pop');
 const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const s=JSON.parse(q.get('s')||'null')||{oneway:false,from:window.TEST_MODE==='located'?'Dublin':'',to:'',date:null,ret:null}, results=location.pathname.endsWith('/search');
+const s=JSON.parse(q.get('s')||'null')||{oneway:false,cabin:'Economy',from:window.TEST_MODE==='located'?'Dublin':'',to:'',date:null,ret:null}, results=location.pathname.endsWith('/search');
 const mode=window.TEST_MODE, countries={Toulouse:'France',Lisbon:'Portugal',Lyon:'France',Valencia:'Spain',Dublin:'Ireland',Oslo:'Norway','New York':'New York'};
 const el=(tag,label,attrs={},text=label)=>{const e=document.createElement(tag);if(label!=null)e.setAttribute('aria-label',label);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e};
 const day=d=>`${D[d.getDay()]}, ${M[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`, make=t=>{const[a,b,c]=t.split('-').map(Number);return new Date(a,b-1,c)};
@@ -42,6 +42,9 @@ function calendar(){
     done.onclick=()=>{s.date=picked;s.ret=back;save();close()};pop.append(done)};paint()}
 function ticket(){const menu=el('div',null,{},'');for(const n of['Round trip','One way','Multi-city']){const o=el('div',n,{role:'option','aria-selected':String(n===(s.oneway?'One way':'Round trip'))});o.onclick=()=>{s.oneway=n==='One way';save();draw()};menu.append(o)}$('#ticket').setAttribute('aria-expanded','true');$('#ticket').after(menu)}
 const F={stop:false,price:null,airline:null,bag:0,before:24}, ALL=[['6:00 AM',6,'7:05 AM',269,'Example Air',0],['8:30 AM',8.5,'1:10 PM',154,'Delta',1],['10:15 AM',10.25,'11:20 AM',312,'Delta',0],['6:20 PM',18.3,'7:25 PM',684,'British Airways',0],['8:00 PM',20,'9:05 PM',205,'United',0]];
+// For the hard prompts: something that fits their airlines, prices and times.
+if(window.TEST_MODE==='rich')ALL.push(['7:15 AM',7.25,'9:20 AM',189,'Ryanair',0],['7:40 AM',7.7,'9:45 AM',240,'British Airways',0],
+  ['9:10 AM',9.2,'11:15 AM',95,'Ryanair',0],['11:30 AM',11.5,'1:35 PM',210,'Swiss',0]);
 let list;
 function flights(){
   const d=make(s.date),long=`${D[d.getDay()]}, ${M[d.getMonth()]} ${d.getDate()}`;
@@ -59,7 +62,7 @@ function dialog(name){
   pop.append(top,x);
   if(name==='Stops')['Any number of stops','Nonstop only','1 stop or fewer','2 stops or fewer'].forEach((t,i)=>pop.append(row('radio',t,i===(F.stop?1:0),()=>{F.stop=i===1;update()})));
   if(name==='Airlines'){const all=el('button','Select all airlines',{role:'switch','aria-checked':String(!F.airline)},'All');pop.append(all);
-    const names=['British Airways','Delta','Example Air','United'],rows=names.map(n=>row('checkbox',n,!F.airline||F.airline===n,()=>{F.airline=n;update()}));pop.append(...rows);
+    const names=['British Airways','Delta','Example Air',...(mode==='rich'?['Ryanair','Swiss']:[]),'United'],rows=names.map(n=>row('checkbox',n,!F.airline||F.airline===n,()=>{F.airline=n;update()}));pop.append(...rows);
     all.onclick=()=>{all.setAttribute('aria-checked','false');rows.forEach(l=>l.querySelector('input').checked=false)}}
   if(name==='Price'){const i=el('input','Maximum price',{type:'range',min:150,max:700,step:10},null);i.value=F.price||700;i.onchange=()=>{F.price=+i.value;update()};pop.append(i)}
   if(name==='Times'){const i=el('input','Latest departure',{type:'range',min:1,max:24,step:1},null);i.value=F.before;i.onchange=()=>{F.before=+i.value;update()};pop.append(el('div',null,{},'Departure'),i)}
@@ -67,7 +70,8 @@ function dialog(name){
 function draw(){
   main.replaceChildren(el('button','Main menu'),el('a','Explore',{href:'/x'}),el('a','Sign in',{href:'/signin'}),document.createElement('br'));
   const type=s.oneway?'One way':'Round trip',t=el('div','Change ticket type. '+type,{role:'combobox','aria-expanded':'false',id:'ticket'},type);t.style.display='inline-block';t.onclick=ticket;
-  const c=el('div','Change seating class. Economy',{role:'combobox','aria-expanded':'false'},'Economy');c.style.display='inline-block';
+  const c=el('div','Change seating class. '+s.cabin,{role:'combobox','aria-expanded':'false'},s.cabin);c.style.display='inline-block';
+  c.onclick=()=>{if(c.nextSibling.id==='cabins')return;const menu=el('div',null,{id:'cabins'},'');for(const n of['Economy','Premium economy','Business',...(mode==='nofirst'?[]:['First'])]){const o=el('div',n,{role:'option','aria-selected':String(n===s.cabin)});o.onclick=()=>{s.cabin=n;save();draw()};menu.append(o)}c.setAttribute('aria-expanded','true');c.after(menu)};
   main.append(t,el('button',results||!(s.from&&s.to)?'1 passenger, change number of passengers.':'1 passenger',{},'1'),c,document.createElement('br'),field('from'));
   if(s.from&&s.to)main.append(el('button','Swap origin and destination.',{},'<>'));main.append(field('to'));
   const dep=el('input','Departure',{},null);dep.value=s.date?short(s.date):'';dep.onclick=()=>{if(pop.hidden)calendar()};main.append(dep);
