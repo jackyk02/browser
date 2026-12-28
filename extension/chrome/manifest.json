@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Flight Search Helper (test build)",
+  "version": "0.4.0",
+  "description": "Type or say a trip and watch it fill in Google Flights. Never selects or books a flight.",
+  "minimum_chrome_version": "123",
+  "permissions": ["debugger", "sidePanel"],
+  "host_permissions": ["http://127.0.0.1:8140/*", "https://www.google.com/travel/flights*"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {"default_title": "Flight Search Helper"},
+  "side_panel": {"default_path": "panel.html"},
+  "icons": {"16": "icon16.png", "48": "icon48.png", "128": "icon128.png"}
+}

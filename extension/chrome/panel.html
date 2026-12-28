@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Flight Search Helper</title>
+<link rel="stylesheet" href="panel.css">
+<main>
+  <p id="offline" class="alert" role="alert" hidden>Not connected to your model server. Open the SSH connection, then <button id="retry" type="button" class="text">check again</button>.</p>
+
+  <form id="ask">
+    <h1><label for="request" id="prompt">Where do you want to go?</label></h1>
+    <div class="ask">
+      <textarea id="request" rows="2" maxlength="1000" placeholder="Say it your way: I need to be in London on Jan 14 for a week, from New York, nonstop"></textarea>
+      <div class="ask-buttons">
+        <button id="mic" type="button" aria-pressed="false" aria-label="Speak your trip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span id="mic-text">Speak</span></button>
+        <button id="read" type="submit">Go</button>
+      </div>
+    </div>
+    <p id="reading" class="note" role="status" hidden></p>
+    <p id="left-out" class="alert" role="status" hidden></p>
+  </form>
+
+  <section id="summary" hidden>
+    <h2 id="summary-route"></h2>
+    <p id="summary-detail" class="note"></p>
+    <p id="assumed" class="alert" hidden></p>
+    <div class="row">
+      <button id="stop" type="button" class="secondary" hidden>Stop search</button>
+      <button id="edit" type="button" class="secondary" aria-expanded="false" aria-controls="trip">Edit details</button>
+      <button id="new" type="button" class="secondary">New trip</button>
+    </div>
+  </section>
+
+  <form id="trip" hidden>
+    <fieldset id="fields">
+      <legend class="hidden">Trip</legend>
+      <div class="switch" role="radiogroup" aria-label="Trip type">
+        <label><input type="radio" name="type" value="round_trip"><span>Round trip</span></label>
+        <label><input type="radio" name="type" value="one_way" checked><span>One way</span></label>
+      </div>
+      <div class="route">
+        <div class="field"><label for="origin">From</label><input id="origin" required maxlength="80" autocomplete="off"></div>
+        <button id="swap" type="button" aria-label="Swap from and to"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11m-3-3 3 3-3 3M16 13H5m3-3-3 3 3 3"/></svg></button>
+        <div class="field"><label for="destination">To</label><input id="destination" required maxlength="80" autocomplete="off"></div>
+      </div>
+      <div class="dates">
+        <div class="field"><label for="date">Leave</label><input id="date" type="date" required><small id="date-day"></small></div>
+        <div class="field" id="return-field"><label for="return">Return</label><input id="return" type="date"><small id="return-day"></small></div>
+      </div>
+      <details id="filters">
+        <summary>Filters <span id="filter-summary"></span></summary>
+        <div class="filters">
+          <label class="check"><input id="nonstop" type="checkbox"> Nonstop only</label>
+          <label class="check"><input id="carry-on" type="checkbox"> Carry-on bag included</label>
+          <div class="field"><label for="price">Highest price (USD)</label><input id="price" type="number" min="1" max="99999" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="before">Leave no later than</label><select id="before"><option value="">Any time</option></select></div>
+          <div class="field wide"><label for="airline">Airline</label><input id="airline" maxlength="60" autocomplete="off" placeholder="Any airline"></div>
+        </div>
+      </details>
+    </fieldset>
+    <button id="search" type="submit" class="primary">Search flights</button>
+  </form>
+
+  <section id="outcome" hidden>
+    <h2 id="message" role="status"></h2>
+    <p id="detail" class="note" hidden></p>
+    <ul id="progress" hidden></ul>
+    <div id="results-bar" hidden>
+      <label for="sort">Sort by</label>
+      <select id="sort"><option value="google">Google's order</option><option value="price">Lowest price</option><option value="leaves">Earliest departure</option><option value="duration">Shortest trip</option></select>
+      <button id="show" type="button" class="text">Show Google window</button>
+    </div>
+    <ul id="flights"></ul>
+    <details id="log" hidden><summary>Steps taken</summary><ol id="steps"></ol><p id="corrected" hidden></p></details>
+  </section>
+
+  <footer>One adult, economy. This never selects or books a flight. What you type or say, and the text of the Google Flights page, go to your own model server.</footer>
+</main>
+<script type="module" src="panel.js"></script>
+</html>
