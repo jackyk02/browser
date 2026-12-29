@@ -49,8 +49,27 @@ def install_constraint_browser(task: dict):
     requested_price = task.get("constraints", {}).get("max_price_usd")
     requested_departure_before = task.get("constraints", {}).get("departure_before_hour")
 
+    seen_price_menu = False
+
     def constraint_observe(self, screenshot=True):
+        nonlocal seen_price_menu
         page = original_observe(self, screenshot=screenshot)
+        # The first results render can reset a slider. Observe only, once per search.
+        if (
+            requested_price is not None
+            and not seen_price_menu
+            and "/flights/search" in page.get("url", "")
+            and any("price," in a.get("label", "").lower() for a in page.get("actions", []))
+        ):
+            seen_price_menu = True
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                if "something went wrong" in page.get("text", "").lower() or any(
+                    "select flight" in a.get("label", "").lower() for a in page.get("actions", [])
+                ):
+                    break
+                time.sleep(0.08)
+                page = original_observe(self, screenshot=screenshot)
         synthetic = self.evaluate(
             r"""((requestedPrice, requestedDepartureBefore) => {
               const cache=window.__jevFast;
@@ -238,6 +257,7 @@ def install_constraint_browser(task: dict):
               const value=String(selected);
               if (Number(value)<Number(element.min)||Number(value)>Number(element.max)) return false;
               const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
+              element.focus({preventScroll:true});
               setter.call(element,value);
               element.dispatchEvent(new Event('input',{bubbles:true}));
               element.dispatchEvent(new Event('change',{bubbles:true}));

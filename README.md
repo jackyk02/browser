@@ -1,30 +1,32 @@
-# Fine-tuning CLM for browser decisions
+# CLM Travel
 
-This repository studies a narrow question: **can a contrastive language model
-learn to choose browser actions quickly enough to drive real, multi-step web
-tasks?**
-
-The main environments are Google Flights, Google Hotels, and Google Vacation
-Rentals. A shared browser harness converts the live page into a compact state
-and a finite menu of executable actions. CLM scores that menu; the harness
-executes the selected action and observes the next page.
-
-The project includes the complete research loop: verified trajectory
-collection, success-only dataset export, CLM fine-tuning over a frozen
-Qwen3-8B encoder, live browser evaluation, independent verification, caching,
-and comparisons with Jev, Baseten Elephant-1, Qwen, OpenAI Decisions, and Gemini.
+**One checkpoint chooses browser actions across Google Flights, Hotels and
+Vacation Rentals.** At each step, the browser lists the actions available on
+the page. A contrastive language model (CLM) ranks those choices, the browser
+executes one, and the process repeats until we can verify the results.
 
 ## Headline results
 
-Fine-tuned CLM passed all 18 Flights searches and all 12 lodging searches
-in the regression suite. See the [combined results](docs/research/BLOG_DRAFT.md#all-30-travel-tasks)
-for all ten models.
+CLM Travel V4 completed **30/30 searches** on our development regression
+suite, up from 9/30 with released CLM. V4 averaged **27.7 ms per decision**
+and **9.47 s per verified search**. The earlier pair of specialist models
+also completed 30/30, averaging 23.2 ms per decision and 12.02 s per search.
+
+We used the first scorable attempt for each task. Of 48 V4 attempts, 16 hit
+a Google results error and two hit a traffic check. We retried only those
+interruptions. Earlier runs informed training and browser fixes, so these
+scores measure repeat performance on familiar tasks.
+
+[All 11 systems](docs/research/BLOG_DRAFT.md#all-30-travel-tasks) ·
+[Scoring and timing](docs/research/RESULTS.md#clm-travel-v4) ·
+[All 30 prompts and 48 attempts](docs/research/evidence/travel-v4-regression.json)
 
 ### Google Flights
 
 | Model | Success rate | Mean decision latency | Mean attempt time |
 | --- | ---: | ---: | ---: |
-| **Fine-tuned CLM r206** | **100% (18/18)** | **29.9 ms** | **8.47 s** |
+| **CLM Travel V4** | **100% (18/18)** | **29.1 ms** | **8.26 s** |
+| Flights specialist r206 | 100% (18/18) | 29.9 ms | 8.47 s |
 | Released CLM | 0% (0/18) | 47.4 ms | 1.78 s |
 | Jev | 94.4% (17/18) | 249.6 ms | 11.75 s |
 | Baseten Elephant-1 | 94.4% (17/18) | 491.7 ms | 15.12 s |
@@ -39,7 +41,8 @@ for all ten models.
 
 | Model | Success rate | Mean decision latency | Mean attempt time |
 | --- | ---: | ---: | ---: |
-| **Fine-tuned CLM r196** | **100% (12/12)** | **7.6 ms** | **17.34 s** |
+| **CLM Travel V4** | **100% (12/12)** | **24.5 ms** | **11.28 s** |
+| Lodging specialist r196 | 100% (12/12) | 7.6 ms | 17.34 s |
 | Released CLM | 75% (9/12) | 6.6 ms | 23.48 s |
 | Jev | 33.3% (4/12) | 264.6 ms | 29.66 s |
 | Baseten Elephant-1 | 66.7% (8/12) | 416.9 ms | 17.54 s |
@@ -50,12 +53,10 @@ for all ten models.
 | Gemini Decision 1 | 91.7% (11/12) | 195.5 ms | 13.94 s |
 | Gemini Decision 2 | 41.7% (5/12) | 160.8 ms | 9.22 s |
 
-The fine-tuned CLM scores come from reruns after we fixed three issues in browser
-execution and verification. The weights stayed the same. The tables combine
-separate runs. Both Gemini models received the same calendar hint.
-
-Mean decision latency counts each model request once. Mean attempt time
-includes the browser work and verification, including failed attempts.
+Decision latency measures the time to choose one browser action. Some choices
+require two model calls. Search time includes the browser and final checks.
+The tables compare separate runs with differences in prompts, browser code
+and service setup. Both Gemini models received the same calendar hint.
 
 ![Verified task success and mean decision latency for Flights and lodging](docs/research/media/flights-lodging-pareto.png)
 
@@ -64,28 +65,21 @@ The dashed line marks the best success rate available at each latency budget.
 
 ![Combined results for all 30 travel tasks](docs/research/media/travel-pareto-combined.png)
 
-### Why the Flights average is 8.47 seconds
+### Where the time goes
 
-The aggregate combines three very different workloads. Simple near-date
-one-way searches are the 3–4 second path visible in the demos; long calendar
-traversals and result filters require more sequential browser mutations.
+A nearby date can be visible as soon as the calendar opens. Later dates and
+result filters require more browser updates between decisions. Each dot below
+represents a complete search, including the final verification.
 
-| Flights slice | Success rate | Learned agent loop | Verified end to end |
+| V4 search type | Verified | Mean decision | Mean end to end |
 | --- | ---: | ---: | ---: |
-| Near-date one way | **100% (6/6)** | **3.80 s mean** (3.53–3.99) | 5.62 s mean (5.32–6.04) |
-| Long-horizon one way | **100% (6/6)** | 8.38 s mean (7.36–11.36) | 10.32 s mean (9.22–12.98) |
-| Nonstop/price filters | **100% (6/6)** | 7.55 s mean (5.95–8.69) | 9.47 s mean (7.61–10.74) |
+| Near-date one way | 6/6 | 30.8 ms | 4.04 s |
+| Long-horizon one way | 6/6 | 22.5 ms | 10.64 s |
+| Nonstop or price filters | 6/6 | 34.8 ms | 10.09 s |
+| Hotels | 6/6 | 24.6 ms | 10.61 s |
+| Vacation rentals | 6/6 | 24.4 ms | 11.95 s |
 
-“Learned agent loop” is the model-and-browser interaction seen in a demo.
-“Verified end to end” additionally includes browser setup, result settling,
-and independent final verification. Averaging all 18 verified totals produces
-8.47 seconds; it does not mean a normal near-date search takes 8.47 seconds.
-
-![Distribution of r206 task times](docs/research/media/r206-flight-time-distribution.svg)
-
-Read the [matched comparison](docs/research/reports/matched-browser-baselines.md)
-and the [post-diagnosis regression](docs/research/reports/perfect-regression-20261105.md)
-for the exact protocols and evidence.
+![V4 time to verified results across 30 searches](docs/research/media/v4-time-distribution.svg)
 
 ## How the system works
 
@@ -127,46 +121,40 @@ observed page—even when the URL did not change.
 
 ## What is learned, and what is controlled
 
-The policies are fine-tuned CLM scoring heads over a frozen Qwen3-8B encoder.
-The selected checkpoints store a general policy plus small conditional adapters
-for recognizable action spaces such as calendars, autocomplete menus, or
-result filters. An adapter is a learned scoring update inside the same served
-checkpoint, not a second language model or another network request.
+V4 uses a frozen Qwen3-8B encoder to turn each browser state and candidate
+action into vectors. A single pair of learned projections scores actions
+across all three sites. The browser changes the menu to match the screen.
+The same weights handle the search form, autocomplete, calendar and filters.
 
-CLM chooses the operation, field, autocomplete option, ticket type, calendar
-movement, exact date, filter, Search, WAIT, and DONE actions. One explicit
-evaluation control remains: after CLM chooses `TYPE_TEXT` and the correct
-field, an exact-text helper supplies the city or location from the task. CLM
-still chooses the matching autocomplete result. No deterministic calendar is
-used in the current evaluations.
+The harness supplies the literal city or location after the model chooses
+a field to type in. For lodging, it labels which visible dates match the
+request. CLM chooses among the offered actions. A separate verifier checks
+the resulting page for the requested settings and matching results.
+The search stops before booking.
 
-Success is determined independently from the final page. Choosing `DONE` is
-never enough by itself.
+## Checkpoints
 
-## Current checkpoints
-
-| Alias | Use |
+| Checkpoint | Role |
 | --- | --- |
-| **`clm-flights-unified-r206`** | Current one-way, round-trip, and implemented Flights-constraint policy |
-| **`clm-flights-lodging-filters-r196`** | Current Hotels and Vacation Rentals policy, including Pool, Free Wi-Fi, and 4+ rating |
-| `clm-flights-unified-r212` | Experimental long-horizon calendar candidate |
+| **`clm-travel-shared-v4`** | Default for Google travel searches. One set of weights for Flights, Hotels and Vacation Rentals. |
+| `clm-flights-unified-r206` | Earlier Flights specialist. Its separate round-trip test passed 5/5. |
+| `clm-flights-lodging-filters-r196` | Earlier lodging specialist for Hotels and Vacation Rentals. |
+| `clm-flights-unified-r212` | Experimental long-horizon calendar variant. |
 
-`r206` passed its promotion gates at 18/18 matched one-way, 5/5 strict
-round-trip, and 8/8 frozen constraint tasks. `r196` is the selected lodging
-checkpoint. Earlier checkpoints are kept as frozen ablations and are listed in
-the [checkpoint registry](docs/research/CHECKPOINTS.md).
-
-Model weights are distributed separately; hashes and expected aliases are
-recorded in the registry and `research_models/MANIFEST.json`.
+The 30-task V4 suite covers 18 **one-way** flights and 12 stays.
+Round-trip results belong to separate experiments.
+See the [checkpoint registry](docs/research/CHECKPOINTS.md) for the model history.
 
 ## What the experiments taught us
 
 1. **Zero-shot behavior was domain-dependent.** Released CLM blocked
    immediately on all 18 matched Flights tasks, but completed 9/12 lodging
    tasks before fine-tuning.
-2. **Verified successful trajectories were enough to teach the browser flow.**
-   Training data came from successful Jev and Qwen teacher runs, and evaluation
-   task IDs were rejected by the exporters.
+2. **From demonstrations to a shared policy.** Verified Jev and Qwen runs
+   helped train the specialists. We then trained one policy to imitate their
+   choices and added examples of partially filled forms and date menus.
+   The first shared model scored 26/30. V4 reached 30/30 after both training
+   and browser changes.
 3. **Offline accuracy did not reliably predict completion.** Small errors
    compound across autocomplete, calendars, filters, Search, and loading
    states. The customer-support transfer experiment improved held-out row-exact
@@ -180,10 +168,10 @@ recorded in the registry and `research_models/MANIFEST.json`.
    labels, and stable airport, date, and common-action embeddings are reused.
    Repeated decisions can return in a few milliseconds, but every browser
    mutation still creates a new state that may require encoding.
-6. **System bugs can look like model failures.** Result settling, a React
-   range-control commit, and a singular `1 result` verifier case accounted for
-   the final three regression misses. The historical one-pass scores remain in
-   the reports rather than being silently rewritten.
+6. **The browser can hide the right choice.** A price slider could reset
+   after a page update, and switching to Vacation Rentals could leave the
+   old Hotels input in view. The runner now reads the current slider value
+   and refreshes the form after switching tabs.
 
 The [research results](docs/research/RESULTS.md) contain the full checkpoint
 lineage, ablations, and failure analyses.
@@ -191,7 +179,7 @@ lineage, ablations, and failure analyses.
 ## Repository map
 
 ```text
-clm-browser-agent-research/
+browser/
 ├── jev_ultrafast/             # Small DOM -> indexed actions -> execution loop
 ├── experiments/
 │   ├── browser_eval/          # Google Flights collection, training and evaluation
@@ -225,20 +213,14 @@ service with the model aliases above. The official
 the server and fine-tuning script; this repository supplies the browser
 integration, datasets, adapters, and evaluation code.
 
-Example Flights run:
+The example below uses the default V4 policy.
 
 ```bash
 uv run python -m experiments.browser_eval.manual_flight \
   --model clm \
   --clm-url http://127.0.0.1:8131 \
-  --unified-flight-model clm-flights-unified-r206 \
-  --exact-task-text-helper \
-  --goal-conditioned-trip-type \
-  --autocomplete-match-status \
-  --autocomplete-match-mode \
-  --results-evidence-gate \
-  --origin Zurich --destination London --date 2026-11-14 \
-  --output artifacts/manual/r206-zurich-london
+  --origin Zurich --destination London --date 2027-06-14 \
+  --output artifacts/manual/v4-zurich-london
 ```
 
 See the [reproduction guide](docs/research/REPRODUCE.md) for round trips,
@@ -248,10 +230,9 @@ ports, the runtime patch, and health checks.
 
 ## Research boundaries
 
-- The 18/18 and 12/12 results are post-diagnosis regressions, not untouched
-  final estimates.
-- The matched first-pass tables are stronger comparative evidence and are kept
-  separate from later fixes.
+- The [historical matched comparison](docs/research/reports/matched-browser-baselines.md)
+  uses a common browser setup. The broader tables above include later runs.
+- Calendar training covered dates in 2026–2030, including those in this suite.
 - Cache-warm, co-located CLM latency is not a pure model-compute comparison
   against a hosted API.
 - Google UI behavior changes over time; every result report records its task
@@ -262,7 +243,6 @@ ports, the runtime patch, and health checks.
 
 ## Project write-ups
 
-- [Shareable project summary](docs/research/PROJECT_SUMMARY.md)
 - [Blog-post draft](docs/research/BLOG_DRAFT.md)
 - [Research guide](docs/research/README.md)
 - [Results](docs/research/RESULTS.md)

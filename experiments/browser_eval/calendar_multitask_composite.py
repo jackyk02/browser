@@ -38,7 +38,7 @@ def make_calendar_multitask_composite_chooser(
     tagged_unified_policy: bool = False,
     abstract_calendar_stage_state: bool = False,
 ):
-    """Route dense calendars to one learned checkpoint and everything else to r73."""
+    """Ask about calendar actions when the picker is open, otherwise use the base chooser."""
 
     def choose(state, goal, history):
         started = time.perf_counter()

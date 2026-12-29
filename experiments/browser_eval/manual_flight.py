@@ -8,7 +8,16 @@ import re
 from pathlib import Path
 
 from .protocol import DEFAULT_PROMPTS
-from .runner import load_env, load_tasks, model_config, run_task
+from .runner import (
+    TRAVEL_MODEL,
+    TRAVEL_URL,
+    configure_flight_policy,
+    flight_text_helper,
+    load_env,
+    load_tasks,
+    model_config,
+    run_task,
+)
 
 
 def _task_id(origin: str, destination: str, departure: str) -> str:
@@ -24,8 +33,12 @@ def main() -> None:
     parser.add_argument("--origin", required=True)
     parser.add_argument("--destination", required=True)
     parser.add_argument("--date", required=True, help="Departure date as YYYY-MM-DD")
-    parser.add_argument("--clm-url", default="http://127.0.0.1:8080")
-    parser.add_argument("--clm-model", default="clm-latest")
+    parser.add_argument("--clm-url", help=f"CLM service (V4 default: {TRAVEL_URL})")
+    parser.add_argument("--clm-model", help=f"CLM checkpoint (default: {TRAVEL_MODEL})")
+    parser.add_argument(
+        "--results-evidence-gate", action="store_true",
+        help="Keep DONE invalid on a submitted Flights page until result cards are visible",
+    )
     parser.add_argument(
         "--unified-flight-model",
         help=(
@@ -158,9 +171,8 @@ def main() -> None:
     parser.add_argument(
         "--wait-backoff-ms",
         type=int,
-        default=0,
         help=(
-            "Optional base delay after WAIT actions; consecutive waits use exponential backoff "
+            "Base delay after WAIT actions (V4 default: 200 ms). Consecutive waits use exponential backoff "
             "capped at two seconds"
         ),
     )
@@ -168,21 +180,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    if args.unified_flight_model:
-        if args.model != "clm":
-            parser.error("--unified-flight-model requires --model clm")
-        if (
-            args.clm_calendar_model
-            or args.clm_calendar_stage_model
-            or args.clm_calendar_action_model
-            or args.clm_calendar_multitask_model
-        ):
-            parser.error(
-                "--unified-flight-model cannot be combined with a separate calendar model"
-            )
-        args.clm_model = args.unified_flight_model
-        args.stable_flight_state = True
-        args.clm_calendar_multitask_model = args.unified_flight_model
+    configure_flight_policy(parser, args)
 
     task = {
         "id": _task_id(args.origin, args.destination, args.date),
@@ -228,6 +226,7 @@ def main() -> None:
             trip_type_context_all_form=args.trip_type_context_all_form,
             autocomplete_match_status=args.autocomplete_match_status,
             autocomplete_match_mode=args.autocomplete_match_mode,
+            results_evidence_gate=args.results_evidence_gate,
         )
     elif args.clm_joint_action:
         if args.model != "clm":
@@ -378,16 +377,7 @@ def main() -> None:
             config,
             DEFAULT_PROMPTS,
         )
-    field_text_override = None
-    if args.exact_task_text_helper and args.exact_airport_code_text_helper:
-        parser.error("Choose only one exact text helper")
-    if args.exact_task_text_helper or args.exact_airport_code_text_helper:
-        from .collect_recovery import make_task_field_text
-
-        field_text_override = make_task_field_text(
-            task,
-            airport_codes=args.exact_airport_code_text_helper,
-        )
+    text_helper = flight_text_helper(parser, args)
     args.output.mkdir(parents=True, exist_ok=True)
     result = run_task(
         task,
@@ -399,7 +389,7 @@ def main() -> None:
         args.max_actions,
         chooser_override,
         keep_open=args.keep_open,
-        field_text_override=field_text_override,
+        field_text_override=text_helper(task) if text_helper else None,
         wait_backoff_ms=args.wait_backoff_ms,
     )
     print(json.dumps({

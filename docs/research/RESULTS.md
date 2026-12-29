@@ -1,19 +1,62 @@
 # Results at a glance
 
-For the current five-policy, matched-harness comparison covering released CLM,
-fine-tuned CLM, Jev, self-hosted Qwen3-8B, and OpenAI Decisions on both Flights
-and lodging, see the
-[matched browser-policy baselines](reports/matched-browser-baselines.md).
+## CLM Travel V4
 
-The latest full regression is **18/18 strict on the balanced Flights suite**
-and **12/12 strict on the Hotels/Vacation Rentals suite**, with the selected
-r206 and r196 checkpoints unchanged. The repaired issues were generic results
-settling, native price-slider commit timing, and a singular-result verifier
-regex. Because the earlier misses were inspected first, these are regression
-scores rather than untouched-holdout estimates. See the
-[November 5 regression report](reports/perfect-regression-20261105.md).
+One shared scoring model completed all 30 searches in the travel regression.
+The earlier specialists matched its success rate and made faster decisions
+overall. V4 finished the searches sooner on average.
 
-## Frozen post-training audit
+| System | Flights | Hotels and rentals | Mean decision | Mean end to end |
+| --- | ---: | ---: | ---: | ---: |
+| **CLM Travel V4** | **18/18** | **12/12** | **27.7 ms** | **9.47 s** |
+| Specialists r206 and r196 | 18/18 | 12/12 | 23.2 ms | 12.02 s |
+| Released CLM | 0/18 | 9/12 | 9.7 ms | 10.46 s |
+
+[Full comparison](BLOG_DRAFT.md#all-30-travel-tasks) ·
+[Task prompts and all attempts](evidence/travel-v4-regression.json) ·
+[Qwen4 scored rows](evidence/qwen4-travel-scored.csv)
+
+### What counted
+
+- **Coverage.** Six near-date, six later and six filtered one-way flights,
+  plus six hotel and six vacation rental searches. Each required a matching
+  results page. No booking or round trip was part of this regression.
+- **Attempts.** On the first pass, 23 searches succeeded and seven were
+  interrupted. We retried interruptions until we had one scorable attempt
+  per task. Across 48 attempts, Google returned 16 results errors and two
+  traffic checks, all on Flights. No scored failure was retried.
+- **Price limits.** When the requested cap was missing, the verifier allowed
+  a stricter cap up to $100 lower and checked visible fares. Marseille to
+  Athens offered $600 and $800 around the requested $700. V4 selected $600.
+  Requiring slider equality would give 29/30.
+- **Timing.** Each scored search contributes once to mean search time.
+  We divide total decision time by the number of decisions, including waits
+  and cached responses. Some calendar decisions involve two calls. The
+  request count includes 160 menus with only one option.
+
+| V4 suite | Scored tasks | Browser decisions | Model calls | Mean decision | Mean search |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flights | 18 | 391 | 409 | 29.1 ms | 8.26 s |
+| Hotels and vacation rentals | 12 | 165 | 190 | 24.5 ms | 11.28 s |
+| **Combined** | **30** | **556** | **599** | **27.7 ms** | **9.47 s** |
+
+### What changed
+
+The first shared model completed 26/30. We trained V4 with additional
+partially filled forms and calendar choices. The browser now reads the price
+slider after the page settles and refreshes the input after switching to
+Vacation Rentals. For stays, the menu identifies exact date matches.
+These numbers measure the combined system. The suite guided development,
+and the dates fall within the 2026–2030 calendar training range.
+
+The [earlier matched comparison](reports/matched-browser-baselines.md)
+and [specialist regression](reports/perfect-regression-20261105.md)
+preserve the original protocols. The larger comparison draws on separate
+runs with different prompts, timing conditions and browser revisions.
+
+## Earlier experiments
+
+### Frozen post-training audit
 
 After checkpoint selection, 18 new route/location/date tasks were fixed and
 run once without retries or model/harness changes. The selected policies passed
@@ -42,10 +85,10 @@ lodging generalization set. See the
 
 ## Google Flights
 
-### Current result
+### Flights specialist r206
 
-Use `clm-flights-unified-r206` for current one-way, round-trip, and implemented
-constraint evaluations. It is one checkpoint behind one endpoint. r134 and
+The earlier Flights specialist `clm-flights-unified-r206` covered one-way,
+round-trip and filtered searches. It is one checkpoint behind one endpoint. r134 and
 r166 remain frozen one-way and mixed-ticket references, while r205 remains the
 constraint-source reference. The
 browser harness selects the request format from the observed UI state; CLM
@@ -375,12 +418,11 @@ ablations.
 
 ## Google Hotels and Vacation Rentals
 
-The selected Flights-retaining lodging checkpoint is now
-`clm-flights-lodging-r194`. It completed both Hotels-only probe sets
+The earlier lodging checkpoint `clm-flights-lodging-r194` retained the Flights policy. It completed both Hotels-only probe sets
 (**14/14** locations total), completed **10/10** training-absent Vacation
 Rentals probe locations under a visible-tab verifier, retained **6/6** on the
 mixed Hotels/Vacation Rentals development set, and passed a valid r166-style
-Flights smoke test. The sealed lodging evaluation set remains unopened.
+Flights smoke test. The sealed lodging set was still unopened at this stage.
 
 | Surface | Strict completion | Mean end to end |
 | --- | ---: | ---: |
@@ -631,8 +673,8 @@ Detailed evidence:
 - [Historical fully shared r128 ablation](reports/google-flights-unified-r128.md)
 - [Round-trip and price-sorting extension](reports/google-flights-roundtrip-sorting.md)
 - [Mixed one-way/round-trip r160](reports/google-flights-triptype-r160.md)
-- [Current mixed-ticket autocomplete repair r166](reports/google-flights-autocomplete-r166.md)
-- [Selected unified Flights checkpoint r206](reports/google-flights-unified-r206.md)
+- [Mixed-ticket autocomplete repair r166](reports/google-flights-autocomplete-r166.md)
+- [Flights specialist r206](reports/google-flights-unified-r206.md)
 - [r206 sealed 18-task evaluation](reports/google-flights-r206-sealed-evaluation.md)
 - [r212 long-horizon calendar generalization](reports/google-flights-r212-calendar-generalization.md)
 - [Flights result-evidence gate](reports/google-flights-results-evidence-gate.md)

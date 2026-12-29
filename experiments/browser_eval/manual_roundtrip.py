@@ -15,6 +15,9 @@ from urllib.parse import parse_qs, urlparse
 from .protocol import DEFAULT_PROMPTS
 from .runner import (
     FLIGHTS_URL,
+    TRAVEL_ALIASES,
+    TRAVEL_MODEL,
+    TRAVEL_URL,
     _core_hashes,
     _field_action,
     _install_isolated_browser_context,
@@ -186,6 +189,7 @@ def run(
         DEFAULT_PROMPTS,
         goal_conditioned_trip_type=goal_conditioned_trip_type,
         trip_type_context_all_form=trip_type_context_all_form,
+        autocomplete_match_status=config.name in TRAVEL_ALIASES,
         autocomplete_match_mode=autocomplete_match_mode,
     )
     if unified:
@@ -299,9 +303,9 @@ def main() -> None:
     parser.add_argument("--destination", required=True)
     parser.add_argument("--departure", required=True)
     parser.add_argument("--return-date", required=True)
-    parser.add_argument("--clm-url", default="http://127.0.0.1:8091")
-    parser.add_argument("--clm-model", default="clm-browser-stable-incremental-r73")
-    parser.add_argument("--calendar-model", default="clm-calendar-structured-v1")
+    parser.add_argument("--clm-url", help=f"CLM service (V4 default: {TRAVEL_URL})")
+    parser.add_argument("--clm-model", help=f"CLM checkpoint (default: {TRAVEL_MODEL})")
+    parser.add_argument("--calendar-model", help="Override the calendar model for a split-policy comparison")
     parser.add_argument(
         "--unified-flight-model",
         help=(
@@ -339,9 +343,15 @@ def main() -> None:
     args = parser.parse_args()
     if date.fromisoformat(args.return_date) <= date.fromisoformat(args.departure):
         parser.error("return date must be after departure")
-    if args.unified_flight_model:
-        args.clm_model = args.unified_flight_model
-        args.calendar_model = args.unified_flight_model
+    if args.unified_flight_model and args.calendar_model:
+        parser.error("--unified-flight-model cannot be combined with a separate calendar model")
+    args.clm_model = args.unified_flight_model or args.clm_model or (
+        "clm-browser-stable-incremental-r73" if args.calendar_model else TRAVEL_MODEL
+    )
+    travel = args.clm_model in TRAVEL_ALIASES
+    unified = bool(args.unified_flight_model) or (travel and not args.calendar_model)
+    args.calendar_model = args.clm_model if unified else args.calendar_model or "clm-calendar-structured-v1"
+    args.clm_url = args.clm_url or (TRAVEL_URL if travel else "http://127.0.0.1:8091")
     load_env(args.env_file)
     task = {
         "id": "manual-roundtrip",
@@ -359,11 +369,11 @@ def main() -> None:
         args.output,
         args.max_seconds,
         args.max_actions,
-        unified=bool(args.unified_flight_model),
+        unified=unified,
         initial_ticket_type="One way" if args.start_one_way else None,
-        goal_conditioned_trip_type=args.goal_conditioned_trip_type,
+        goal_conditioned_trip_type=travel or args.goal_conditioned_trip_type,
         trip_type_context_all_form=args.trip_type_context_all_form,
-        autocomplete_match_mode=args.autocomplete_match_mode,
+        autocomplete_match_mode=travel or args.autocomplete_match_mode,
     )
     print(json.dumps({
         "success": result["success"],

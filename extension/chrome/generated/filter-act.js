@@ -11,6 +11,7 @@
               const value=String(selected);
               if (Number(value)<Number(element.min)||Number(value)>Number(element.max)) return false;
               const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
+              element.focus({preventScroll:true});
               setter.call(element,value);
               element.dispatchEvent(new Event('input',{bubbles:true}));
               element.dispatchEvent(new Event('change',{bubbles:true}));

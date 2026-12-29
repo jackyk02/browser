@@ -3,6 +3,18 @@
   "weights_in_source_archive": false,
   "checkpoints": [
     {
+      "alias": "clm-travel-shared-v4",
+      "role": "Shared Google Flights, Hotels and Vacation Rentals policy",
+      "local_backup": null,
+      "bytes": 75555737,
+      "sha256": "2908262839341cf67a3d9fd0c1b09e0d4176bfb98c93bb56c3d7bfee522e669c",
+      "external_run": "shared-travel-v4-1223",
+      "dataset": "Distilled specialist decisions, flight form variations and calendar menus for 2026–2030",
+      "training_summaries": [
+        "docs/research/evidence/travel-v4-regression.json"
+      ]
+    },
+    {
       "alias": "clm-flights-unified-r212",
       "role": "Experimental r206 checkpoint with a route-independent long-horizon learned calendar mode",
       "local_backup": null,
@@ -25,7 +37,7 @@
     },
     {
       "alias": "clm-flights-unified-r206",
-      "role": "Selected unified Google Flights checkpoint for one-way, round-trip, and implemented result constraints",
+      "role": "Historical Google Flights specialist for one-way, round-trip and filtered searches",
       "local_backup": null,
       "bytes": 308485643,
       "sha256": "711069dec6a16d915e610b9f32257c7a34bc97b1964f1f3542824be5cf1e7be7",
@@ -117,7 +129,7 @@
     },
     {
       "alias": "clm-flights-lodging-filters-r196",
-      "role": "Selected current lodging policy: r194 plus guest-rating, amenity, and property-type adapter",
+      "role": "Historical lodging specialist for guest ratings and amenities",
       "local_backup": null,
       "bytes": 84600139,
       "sha256": "45be7f3ec5ba90d4b5192c3d87b7208f5cd12bb3ae798e95131c38f56320787d",

@@ -1,0 +1,655 @@
+{
+  "model": "clm-travel-shared-v4",
+  "checkpoint_sha256": "2908262839341cf67a3d9fd0c1b09e0d4176bfb98c93bb56c3d7bfee522e669c",
+  "cases_sha256": "4471afc2dc6f6b9c3f7ec4c1be1d03d3aa842a27e2602e1457c93058518d6b3b",
+  "scoring": "First non-interrupted attempt per search. Google results errors and traffic checks were retried. Scored failures would count.",
+  "time_budget_seconds": 45,
+  "action_budgets": {
+    "flights_action_budget": 35,
+    "lodging_action_budget": 45
+  },
+  "tasks": [
+    {
+      "task_id": "latency-dubrovnik-budapest-2026-11-19",
+      "group": "near_date_plain_one_way",
+      "prompt": "Find one-way flights from Dubrovnik to Budapest on January 14, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "results_error",
+          "decisions": 18,
+          "decision_latency_sum_ms": 887,
+          "attempt_ms": 3783,
+          "model_calls": 19,
+          "single_option_calls": 1,
+          "trace_sha256": "d73a28f8159d868939ef80945b49cfeabc3935ff3278dc14c0ab7131dc68a862"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 17,
+          "decision_latency_sum_ms": 27,
+          "attempt_ms": 2941,
+          "model_calls": 18,
+          "single_option_calls": 1,
+          "trace_sha256": "9ab9fb99b764f3d734296757a64d73d4b45a43a939d1475e725f3e16d43722a2"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 16,
+          "decision_latency_sum_ms": 29,
+          "attempt_ms": 2854,
+          "model_calls": 17,
+          "single_option_calls": 1,
+          "trace_sha256": "7f9bb8582a7772e3c01b72712a01afde1eaddfb3d5ba71ddd59c5bda5ea4011d"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 13,
+          "decision_latency_sum_ms": 163,
+          "attempt_ms": 3290,
+          "model_calls": 14,
+          "single_option_calls": 1,
+          "trace_sha256": "30ef822179ea4809b20b251d049eee250287dc4c75d58d1a214f2a9cdddd1cb4"
+        }
+      ]
+    },
+    {
+      "task_id": "flights-bergen-barcelona-2027-06-02",
+      "group": "long_horizon_plain_one_way",
+      "prompt": "Find one-way flights from Bergen to Barcelona on June 2, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "results_error",
+          "decisions": 29,
+          "decision_latency_sum_ms": 985,
+          "attempt_ms": 10796,
+          "model_calls": 30,
+          "single_option_calls": 1,
+          "trace_sha256": "a94ccfea41d7a1e4f7281cf5f8f84bb802a28b2fb8a45949bde4c9c8c3ffd95e"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 29,
+          "decision_latency_sum_ms": 86,
+          "attempt_ms": 9978,
+          "model_calls": 30,
+          "single_option_calls": 1,
+          "trace_sha256": "1f52f7b3499a3e317eb73fffc1b75bb45e7edd0b612c740a7b8b90375bbd3013"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 19,
+          "decision_latency_sum_ms": 235,
+          "attempt_ms": 6029,
+          "model_calls": 20,
+          "single_option_calls": 1,
+          "trace_sha256": "fe2966b938bda3439565c378d547c3e68c44be599e325867f0d71b349f5f6540"
+        }
+      ]
+    },
+    {
+      "task_id": "constraint-eval-toulouse-lisbon-nonstop",
+      "group": "filtered_one_way",
+      "prompt": "Find one-way flights from Toulouse to Lisbon on March 9, 2027, for one adult in economy. Also show only nonstop flights. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 20,
+          "decision_latency_sum_ms": 792,
+          "attempt_ms": 5536,
+          "model_calls": 21,
+          "single_option_calls": 3,
+          "trace_sha256": "cb3f9e02662c5ad5287eb8ceb356e3ba738ec082043fb48bc4dcd410475a58a6"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-hotels-mendoza-plain",
+      "group": "hotels",
+      "prompt": "Find hotels in Mendoza, Argentina. Check in on February 2, 2027 and check out on February 6, 2027 for 2 adults. Stop when matching hotels are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 9,
+          "decision_latency_sum_ms": 288,
+          "attempt_ms": 11173,
+          "model_calls": 11,
+          "single_option_calls": 6,
+          "trace_sha256": "f0b8641e0fcf6b1137904efee6d1d554e21fac8f26c8090d3885fb4332a5caf2"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-rentals-montevideo-plain",
+      "group": "vacation_rentals",
+      "prompt": "Find vacation rentals in Montevideo, Uruguay. Check in on February 16, 2027 and check out on February 20, 2027 for 1 adult. Stop when matching vacation rentals are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 11,
+          "decision_latency_sum_ms": 273,
+          "attempt_ms": 9030,
+          "model_calls": 14,
+          "single_option_calls": 10,
+          "trace_sha256": "89b20a27b7edbc29cc2d8121f0171d21ae80db99894449607539c553433ea653"
+        }
+      ]
+    },
+    {
+      "task_id": "latency-valencia-lyon-2026-11-26",
+      "group": "near_date_plain_one_way",
+      "prompt": "Find one-way flights from Valencia to Lyon on January 21, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 15,
+          "decision_latency_sum_ms": 727,
+          "attempt_ms": 4025,
+          "model_calls": 16,
+          "single_option_calls": 1,
+          "trace_sha256": "8bbd766326262276d28c8c679668d09217e41c355bfaf895371e2dfe6ba7be68"
+        }
+      ]
+    },
+    {
+      "task_id": "flights-marseille-warsaw-2027-06-09",
+      "group": "long_horizon_plain_one_way",
+      "prompt": "Find one-way flights from Marseille to Warsaw on June 9, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "traffic",
+          "decisions": 26,
+          "decision_latency_sum_ms": 231,
+          "attempt_ms": 46184,
+          "model_calls": 26,
+          "single_option_calls": 0,
+          "trace_sha256": "a7b0e418870380ebfda488c3a4df48a24135cef969df3fae037c81f664d613b7"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 32,
+          "decision_latency_sum_ms": 906,
+          "attempt_ms": 25456,
+          "model_calls": 33,
+          "single_option_calls": 10,
+          "trace_sha256": "a9bc647e80d0a89b5bcb75a4f4cb7aa7bee56dc6efe6e4dd552ff20907d4d489"
+        }
+      ]
+    },
+    {
+      "task_id": "constraint-eval-bilbao-milan-price",
+      "group": "filtered_one_way",
+      "prompt": "Find one-way flights from Bilbao to Milan on March 16, 2027, for one adult in economy. Also set the maximum price to $400. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 20,
+          "decision_latency_sum_ms": 724,
+          "attempt_ms": 5854,
+          "model_calls": 21,
+          "single_option_calls": 2,
+          "trace_sha256": "fc4b8b19c4d7185f63795e4c1ce0764f33b5c97a353f70a825c0b35c9f045525"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-hotels-windhoek-pool",
+      "group": "hotels",
+      "prompt": "Find hotels in Windhoek, Namibia. Check in on March 2, 2027 and check out on March 6, 2027 for 1 adult. Apply filters for the Pool amenity. Stop when matching hotels are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 12,
+          "decision_latency_sum_ms": 296,
+          "attempt_ms": 8594,
+          "model_calls": 14,
+          "single_option_calls": 9,
+          "trace_sha256": "a567a56a890d0247852b643da683221329a3c30b2d0a7eb9569f16c8c86042ad"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-rentals-cebu-pool",
+      "group": "vacation_rentals",
+      "prompt": "Find vacation rentals in Cebu, Philippines. Check in on March 16, 2027 and check out on March 20, 2027 for 2 adults. Apply filters for the Pool amenity. Stop when matching vacation rentals are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 13,
+          "decision_latency_sum_ms": 303,
+          "attempt_ms": 11930,
+          "model_calls": 15,
+          "single_option_calls": 10,
+          "trace_sha256": "27df6e92786d744dd29c961a3c41a5c2bb6ee40c963413df1c140173dd8eafce"
+        }
+      ]
+    },
+    {
+      "task_id": "latency-reykjavik-copenhagen-2026-12-03",
+      "group": "near_date_plain_one_way",
+      "prompt": "Find one-way flights from Reykjavik to Copenhagen on January 28, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 15,
+          "decision_latency_sum_ms": 714,
+          "attempt_ms": 3894,
+          "model_calls": 16,
+          "single_option_calls": 1,
+          "trace_sha256": "c4a790b902c69a4d47c1adee9cda109d1da18453f3c5c7f4ce6d9424fa56e808"
+        }
+      ]
+    },
+    {
+      "task_id": "flights-bologna-oslo-2027-06-16",
+      "group": "long_horizon_plain_one_way",
+      "prompt": "Find one-way flights from Bologna to Oslo on June 16, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "traffic",
+          "decisions": 26,
+          "decision_latency_sum_ms": 219,
+          "attempt_ms": 46125,
+          "model_calls": 26,
+          "single_option_calls": 0,
+          "trace_sha256": "c5f00704ea7db1c57f3e6665cf761910bfe244dc1ccae0e6c205c9b16044f944"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 32,
+          "decision_latency_sum_ms": 948,
+          "attempt_ms": 9817,
+          "model_calls": 33,
+          "single_option_calls": 1,
+          "trace_sha256": "24d7e91f4ad64c7bbc2b58f5a53d48c7df54a912759a60e261e22683ae5397e5"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 29,
+          "decision_latency_sum_ms": 227,
+          "attempt_ms": 7898,
+          "model_calls": 30,
+          "single_option_calls": 1,
+          "trace_sha256": "fc19e72c630b20ea87bf865c3dc292b48129e9b079e8775637d530147551a697"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 23,
+          "decision_latency_sum_ms": 207,
+          "attempt_ms": 8070,
+          "model_calls": 24,
+          "single_option_calls": 2,
+          "trace_sha256": "f9734b5f8ff17706b7777fa11a4a9e8ea010481ee6ade0c0fc7cc1b496fd06a7"
+        }
+      ]
+    },
+    {
+      "task_id": "constraint-eval-marseille-athens-both",
+      "group": "filtered_one_way",
+      "prompt": "Find one-way flights from Marseille to Athens on April 13, 2027, for one adult in economy. Also show only nonstop flights and set the maximum price to $700. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 27,
+          "decision_latency_sum_ms": 1055,
+          "attempt_ms": 16008,
+          "model_calls": 28,
+          "single_option_calls": 7,
+          "trace_sha256": "a6fafdce2ec62e41d1142f5666912f4f7dc0da96bca0da9231cf46d4575af582"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-hotels-kochi-wifi",
+      "group": "hotels",
+      "prompt": "Find hotels in Kochi, India. Check in on April 6, 2027 and check out on April 10, 2027 for 3 adults. Apply filters for the Free Wi-Fi amenity. Stop when matching hotels are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 16,
+          "decision_latency_sum_ms": 376,
+          "attempt_ms": 10126,
+          "model_calls": 18,
+          "single_option_calls": 12,
+          "trace_sha256": "853d23d0a8f8a5f4034b8e82559367b49943b7d245b51f83405c2c4536bf57bc"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-rentals-puebla-rating",
+      "group": "vacation_rentals",
+      "prompt": "Find vacation rentals in Puebla, Mexico. Check in on April 20, 2027 and check out on April 24, 2027 for 3 adults. Apply filters for a guest rating of 4+ or higher. Stop when matching vacation rentals are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 15,
+          "decision_latency_sum_ms": 474,
+          "attempt_ms": 11086,
+          "model_calls": 17,
+          "single_option_calls": 10,
+          "trace_sha256": "9d19453337d4522fa02067f2d853b0f8a1d638534d05fe6fd0bd905f8cfeb593"
+        }
+      ]
+    },
+    {
+      "task_id": "latency-gdansk-prague-2026-12-10",
+      "group": "near_date_plain_one_way",
+      "prompt": "Find one-way flights from Gdansk to Prague on February 4, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "results_error",
+          "decisions": 22,
+          "decision_latency_sum_ms": 810,
+          "attempt_ms": 5139,
+          "model_calls": 23,
+          "single_option_calls": 1,
+          "trace_sha256": "e35228638f945731df267da6c6d3e3a7ba7ada5b509f89f35ca4003866545370"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 21,
+          "decision_latency_sum_ms": 33,
+          "attempt_ms": 4222,
+          "model_calls": 22,
+          "single_option_calls": 1,
+          "trace_sha256": "690c2c3331fbfefe7cf728ea5c54ccbf92702c96d4b01837c553f004e17b66dc"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 20,
+          "decision_latency_sum_ms": 34,
+          "attempt_ms": 4313,
+          "model_calls": 21,
+          "single_option_calls": 1,
+          "trace_sha256": "aeb49c1f9389c15f7d2bdea4eadfed4bb7a7208af6be030addb9151ae3080941"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 14,
+          "decision_latency_sum_ms": 163,
+          "attempt_ms": 3718,
+          "model_calls": 15,
+          "single_option_calls": 1,
+          "trace_sha256": "bc665fdcf24e31391b829e5c1f5a712fb7ccbd8b9d2faa73cdf063c8e539928f"
+        }
+      ]
+    },
+    {
+      "task_id": "flights-zagreb-amsterdam-2027-06-23",
+      "group": "long_horizon_plain_one_way",
+      "prompt": "Find one-way flights from Zagreb to Amsterdam on June 23, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 27,
+          "decision_latency_sum_ms": 925,
+          "attempt_ms": 8595,
+          "model_calls": 28,
+          "single_option_calls": 1,
+          "trace_sha256": "a208bf79e9b73a62cacb5e2c297ba2b56e56920be075e22c41be1b0f09f32d13"
+        }
+      ]
+    },
+    {
+      "task_id": "constraint-eval-naples-zurich-nonstop",
+      "group": "filtered_one_way",
+      "prompt": "Find one-way flights from Naples to Zurich on April 20, 2027, for one adult in economy. Also show only nonstop flights. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 21,
+          "decision_latency_sum_ms": 635,
+          "attempt_ms": 6130,
+          "model_calls": 22,
+          "single_option_calls": 1,
+          "trace_sha256": "4cfe3420e31cc978b669e7ba69337de26d27d7beb20dfa1f5ef22eb16e147009"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-hotels-christchurch-rating",
+      "group": "hotels",
+      "prompt": "Find hotels in Christchurch, New Zealand. Check in on May 4, 2027 and check out on May 8, 2027 for 2 adults. Apply filters for a guest rating of 4+ or higher. Stop when matching hotels are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 11,
+          "decision_latency_sum_ms": 284,
+          "attempt_ms": 10615,
+          "model_calls": 13,
+          "single_option_calls": 7,
+          "trace_sha256": "a874ed19bb535d949fe01c61f4e8e3b1b799b151dc8fe1206273528e519921b4"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-rentals-rabat-wifi",
+      "group": "vacation_rentals",
+      "prompt": "Find vacation rentals in Rabat, Morocco. Check in on May 18, 2027 and check out on May 22, 2027 for 1 adult. Apply filters for the Free Wi-Fi amenity. Stop when matching vacation rentals are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 16,
+          "decision_latency_sum_ms": 373,
+          "attempt_ms": 11533,
+          "model_calls": 18,
+          "single_option_calls": 11,
+          "trace_sha256": "7416ffb9d4e636b67c83a91191553b12a1e1d525b4ebbd39e9324ee76b9ba15c"
+        }
+      ]
+    },
+    {
+      "task_id": "latency-verona-brussels-2026-12-17",
+      "group": "near_date_plain_one_way",
+      "prompt": "Find one-way flights from Verona to Brussels on February 11, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "results_error",
+          "decisions": 17,
+          "decision_latency_sum_ms": 836,
+          "attempt_ms": 4195,
+          "model_calls": 18,
+          "single_option_calls": 1,
+          "trace_sha256": "137078041ddb41be629622bf17ff9fd20d2541191a98509684e6613d7d18e7c8"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 17,
+          "decision_latency_sum_ms": 75,
+          "attempt_ms": 3506,
+          "model_calls": 18,
+          "single_option_calls": 1,
+          "trace_sha256": "01a5b96871f9e173c1e64750511e55e290c110361807b555a5aa7fc9d71e9b0c"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 17,
+          "decision_latency_sum_ms": 33,
+          "attempt_ms": 3524,
+          "model_calls": 18,
+          "single_option_calls": 1,
+          "trace_sha256": "784ed6cde8f165133e9b577d52ea440e87cbd43d47041b71a60d5288c0f48bb8"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 17,
+          "decision_latency_sum_ms": 28,
+          "attempt_ms": 3448,
+          "model_calls": 18,
+          "single_option_calls": 1,
+          "trace_sha256": "00311e88d4261d1058bdd9d0bade1def2935e90da3d1cfe7380712e1c9246fcc"
+        },
+        {
+          "outcome": "results_error",
+          "decisions": 17,
+          "decision_latency_sum_ms": 31,
+          "attempt_ms": 3417,
+          "model_calls": 18,
+          "single_option_calls": 1,
+          "trace_sha256": "600b2a96442b4f91780cb036a9c9276b73d3f6b2d4de2802e44f4f6833882c3f"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 16,
+          "decision_latency_sum_ms": 218,
+          "attempt_ms": 4249,
+          "model_calls": 17,
+          "single_option_calls": 1,
+          "trace_sha256": "aa52f8f2986727234fe43da9377ac56075ea7735b91d1bdac7e1fcd5738ec702"
+        }
+      ]
+    },
+    {
+      "task_id": "flights-tallinn-paris-2027-06-30",
+      "group": "long_horizon_plain_one_way",
+      "prompt": "Find one-way flights from Tallinn to Paris on June 30, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 25,
+          "decision_latency_sum_ms": 844,
+          "attempt_ms": 7791,
+          "model_calls": 26,
+          "single_option_calls": 1,
+          "trace_sha256": "b949884bc382a26a747a25c07fd2127c0e775508201cdf633883ff3fc059c5b6"
+        }
+      ]
+    },
+    {
+      "task_id": "constraint-eval-venice-berlin-price",
+      "group": "filtered_one_way",
+      "prompt": "Find one-way flights from Venice to Berlin on May 11, 2027, for one adult in economy. Also set the maximum price to $500. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 31,
+          "decision_latency_sum_ms": 948,
+          "attempt_ms": 14629,
+          "model_calls": 32,
+          "single_option_calls": 7,
+          "trace_sha256": "fe0546ef374d99e451748542fb0b874d3d7f4c88ea47f27af907d497d1a02932"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-hotels-bratislava-plain",
+      "group": "hotels",
+      "prompt": "Find hotels in Bratislava, Slovakia. Check in on June 1, 2027 and check out on June 5, 2027 for 1 adult. Stop when matching hotels are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 14,
+          "decision_latency_sum_ms": 320,
+          "attempt_ms": 10609,
+          "model_calls": 16,
+          "single_option_calls": 8,
+          "trace_sha256": "c1175f8a462767937e9b3b1832ff605e841c7f96926a03afb43d0a29ef411048"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-rentals-da-nang-plain",
+      "group": "vacation_rentals",
+      "prompt": "Find vacation rentals in Da Nang, Vietnam. Check in on June 15, 2027 and check out on June 19, 2027 for 2 adults. Stop when matching vacation rentals are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 12,
+          "decision_latency_sum_ms": 294,
+          "attempt_ms": 14142,
+          "model_calls": 14,
+          "single_option_calls": 7,
+          "trace_sha256": "f2c75189f6db0ff8d3f238843b4c7534ea40df7269d6d18ba0bf0a78d7d4a710"
+        }
+      ]
+    },
+    {
+      "task_id": "latency-split-vienna-2026-12-24",
+      "group": "near_date_plain_one_way",
+      "prompt": "Find one-way flights from Split to Vienna on February 18, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 19,
+          "decision_latency_sum_ms": 849,
+          "attempt_ms": 5094,
+          "model_calls": 20,
+          "single_option_calls": 1,
+          "trace_sha256": "e6d9d5581b09039c10e6a4ff9901a7d95eab8e5835f982274d447d5c49d3b754"
+        }
+      ]
+    },
+    {
+      "task_id": "flights-sofia-copenhagen-2027-07-07",
+      "group": "long_horizon_plain_one_way",
+      "prompt": "Find one-way flights from Sofia to Copenhagen on July 7, 2027, for one adult in economy. Stop when matching flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "results_error",
+          "decisions": 31,
+          "decision_latency_sum_ms": 916,
+          "attempt_ms": 8416,
+          "model_calls": 32,
+          "single_option_calls": 1,
+          "trace_sha256": "3eb41756426fce69bcd010991fdb0f29afa8ef32bcf133f6445ddd73b3045103"
+        },
+        {
+          "outcome": "pass",
+          "decisions": 25,
+          "decision_latency_sum_ms": 283,
+          "attempt_ms": 7894,
+          "model_calls": 26,
+          "single_option_calls": 1,
+          "trace_sha256": "5ef872f9a4d46ffe88c196d87c0b7d1416a5c88eb1eba52ff624d48bf903f84c"
+        }
+      ]
+    },
+    {
+      "task_id": "constraint-eval-dublin-oslo-both",
+      "group": "filtered_one_way",
+      "prompt": "Find one-way flights from Dublin to Oslo on May 18, 2027, for one adult in economy. Also show only nonstop flights and set the maximum price to $600. Stop when matching filtered flight options are visible. Do not select or book a flight.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 29,
+          "decision_latency_sum_ms": 993,
+          "attempt_ms": 12363,
+          "model_calls": 30,
+          "single_option_calls": 5,
+          "trace_sha256": "3039ff0ac95dd26bb3394c4519f93edac184c0478fc553e1495f7c72b7189f25"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-hotels-nairobi-pool",
+      "group": "hotels",
+      "prompt": "Find hotels in Nairobi, Kenya. Check in on July 6, 2027 and check out on July 10, 2027 for 3 adults. Apply filters for the Pool amenity. Stop when matching hotels are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 16,
+          "decision_latency_sum_ms": 355,
+          "attempt_ms": 12540,
+          "model_calls": 18,
+          "single_option_calls": 10,
+          "trace_sha256": "a8b1e6d1af3f72a8e3cb90f60813ee1dcaf902baa3d8b8b1fcbf973757a76766"
+        }
+      ]
+    },
+    {
+      "task_id": "v3-eval-rentals-dushanbe-pool",
+      "group": "vacation_rentals",
+      "prompt": "Find vacation rentals in Dushanbe, Tajikistan. Check in on July 20, 2027 and check out on July 24, 2027 for 3 adults. Apply filters for the Pool amenity. Stop when matching vacation rentals are visible. Do not open or book a property.",
+      "attempts": [
+        {
+          "outcome": "pass",
+          "decisions": 20,
+          "decision_latency_sum_ms": 408,
+          "attempt_ms": 13983,
+          "model_calls": 22,
+          "single_option_calls": 13,
+          "trace_sha256": "8d353d3b3abfd5d88abd5e8e74bf57db82ad149adf1f43bd9c02874dd83c043d"
+        }
+      ]
+    }
+  ]
+}

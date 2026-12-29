@@ -1,13 +1,16 @@
 # Fine-tuned model heads
 
-The CLM heads require the external CLM runtime plus the frozen `Qwen/Qwen3-8B`
-encoder. They are kept out of the normal Git/source archive so source review
-stays lightweight. The selected broad Flights artifact is
-`clm-flights-unified-r206` (308,485,643 bytes): one checkpoint containing the
-ordinary base plus its conditional calendar, autocomplete, and constraint
-modes. Experimental `clm-flights-unified-r212` (378,503,627 bytes) retains
-those non-calendar modes and replaces only the calendar mode for long-horizon
-one-way searches.
+**CLM Travel V4** is the shared Google travel checkpoint. It uses the
+frozen Qwen3-8B encoder and one pair of learned projections to rank actions
+on Flights, Hotels and Vacation Rentals. The benchmark alias is
+`clm-travel-shared-v4`. See the [registry](../docs/research/CHECKPOINTS.md)
+for checkpoint identities and [results](../docs/research/RESULTS.md#clm-travel-v4)
+for the 30-task regression.
+
+The earlier r206 Flights and r196 lodging specialists remain available as
+historical comparisons. The r212 calendar variant is experimental.
+
+## Historical backups
 
 Byte-for-byte verified local backups currently live in the ignored directory:
 
