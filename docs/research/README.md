@@ -1,14 +1,8 @@
 # CLM browser-agent research package
 
-For a concise public-facing overview, start with the repository
-[`README.md`](../../README.md). Copy-ready descriptions for Azalea and Discord
-are in [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md), and the longer narrative is
-in [`BLOG_DRAFT.md`](BLOG_DRAFT.md). This document remains the technical index
-and chronological research guide.
-
-This directory is the entry point for the research work built on top of the
-Jev Ultrafast browser harness. It separates the current reproducible pipeline
-from the chronological experiment history.
+Start with the [project overview](../../README.md), [results](RESULTS.md)
+or [checkpoint registry](CHECKPOINTS.md). The [article draft](BLOG_DRAFT.md)
+describes how the project developed.
 
 ## Research question
 
@@ -18,18 +12,22 @@ decision latency? The main testbed is Google Flights. Google Hotels, Google
 Vacation Rentals, Booking.com, Expedia, a local customer-support workflow, and
 Mind2Web are transfer tests.
 
-## Current answer
+## Current model
 
-- Current post-diagnosis regression status is **18/18 strict** for the balanced
-  Flights suite with r206 and **12/12 strict** for the Hotels/Vacation Rentals
-  suite with r196. The checkpoints are unchanged; generic result settling,
-  price-slider commit timing, and singular-result verification were repaired.
-  These are regression scores after failure inspection, not fresh sealed
-  estimates. See the
-  [November 5 report](reports/perfect-regression-20261105.md).
+**CLM Travel V4** (`clm-travel-shared-v4`) uses one pair of learned projections
+across Google Flights, Hotels and Vacation Rentals. It completed 18/18
+one-way flights and 12/12 stays in the development regression, averaging
+27.7 ms per decision and 9.47 seconds per verified search.
+See [scoring and browser changes](RESULTS.md#clm-travel-v4) for details.
+
+## Specialist results and earlier experiments
+
+The [earlier specialist regression](reports/perfect-regression-20261105.md)
+reached 18/18 with r206 and 12/12 with r196 after browser and verification
+fixes. The notes below describe the checkpoints at each stage.
 
 - Released/raw CLM did not complete the initial Google Flights pilot.
-- `clm-flights-unified-r206` is the selected unified Flights checkpoint. It is
+- `clm-flights-unified-r206` was the Flights specialist. It is
   one checkpoint and one endpoint for one-way, round-trip, and the implemented
   result constraints. It passed **18/18** matched one-way runs, **5/5** strict
   round trips, and **8/8** tasks in the frozen post-training constraint audit.
@@ -205,48 +203,25 @@ Mind2Web are transfer tests.
 
 These are small research pilots, not claims of broad browser-agent reliability.
 
-## Recommended entry points
+## Choosing a checkpoint
 
-- Use **r134 for one-way flight searches**. It is the final checkpoint from the
-  dedicated one-way development line and has the simpler base-plus-calendar
-  design.
-- Use **r206 for current one-way, round-trip, or constrained Flights work**.
-  Keep r134, r166, r203, and r205 as frozen comparison points.
-- Use **r212 for the long-horizon one-way calendar experiment**. It improves
-  late-date generalization while retaining r206's non-calendar weights, but it
-  does not replace r206 broadly until mixed-ticket and constraint regressions
-  are complete.
-- Use **r166 for historical round-trip or mixed-ticket comparisons**.
-  It adds learned ticket-type conditioning and autocomplete repair while
-  retaining one-way capability.
-- Use **r196 for current Google Hotels and Vacation Rentals development**, both
-  plain searches and tasks with supported guest-rating or amenity filters. It
-  passes the complete post-diagnosis regression 12/12 strictly; the frozen
-  pre-correction pass remains recorded as 11/12. Use r194 as the simpler frozen
-  no-filter ablation.
-- Use **r205 as the frozen source/reference for one-way Flights tasks that add nonstop-only,
-  maximum-price, exact-airline, one carry-on, or latest-departure constraints**.
-  It also passed 5/5 round trips in a unified-coverage gate, but reached 15/18
-  on the matched ordinary one-way suite versus r166's 18/18. Use r203 as the
-  simpler nonstop/price reference; ordinary one-way and round-trip
-  historical recommendations remain r134 and r166 respectively. r206 supersedes
-  this split deployment after passing all three gates. See the
-  [r205 gate](reports/r205-unified-flights-gate.md).
-- Treat these as complementary endpoints. In the contemporary one-way rerun,
-  r134 was slightly faster per decision, while r166 completed more runs on the
-  changed Google UI. The matched figures remain in `RESULTS.md`.
-- Read [`RESULTS.md`](RESULTS.md) for matched numbers, then the
-  [r166](reports/google-flights-autocomplete-r166.md) or
-  [r134](reports/google-flights-unified-r134.md) report for protocol details.
+| Use | Checkpoint |
+| --- | --- |
+| Default across all three Google travel workflows | CLM Travel V4 |
+| Historical Flights baseline, including separate round-trip tests | r206 |
+| Historical Hotels and Vacation Rentals baseline | r196 |
+| Earlier one-way and mixed-ticket comparisons | r134 and r166 |
+| Long-horizon calendar experiment | r212 |
+| Extended flight filters experiment | r205 |
 
-Here, a *checkpoint* is the saved set of fine-tuned CLM scoring weights. A
-conditional *adapter* is a small learned update stored inside that checkpoint
-and activated for a recognizable UI state such as a calendar or autocomplete
-menu. It is not another language model or another network request.
+A checkpoint stores the trained scoring weights. Some earlier checkpoints
+included small, conditional updates for specific menus. V4 shares its
+projections across menus and workflows.
 
 ## What is learned and what is controlled
 
-The policies are fine-tuned CLM projection heads over a frozen Qwen3-8B encoder.
+V4 and the earlier specialists use a frozen Qwen3-8B encoder. The following
+variants show how the specialist designs evolved.
 The one-way checkpoint, `clm-browser-unified-r134`, and the mixed-ticket
 checkpoint, `clm-browser-triptype-r166`, each use a retained general
 path for ordinary actions and a conditional rank-128 calendar adapter for
@@ -272,7 +247,7 @@ The current cross-site configuration uses `r125` for the general policy and
 ## Repository map
 
 ```text
-clm-browser-agent-research/
+browser/
 ├── jev_ultrafast/                 # Small browser loop, model protocol, DOM snapshot, executor
 ├── experiments/
 │   ├── browser_eval/              # Google Flights data, training adapters, replay and live eval
@@ -314,10 +289,8 @@ and all code needed to regenerate them are also included. See
 [`REPRODUCE.md`](REPRODUCE.md) for the expected external model service and
 [`ARTIFACTS.md`](ARTIFACTS.md) for the local evidence and sharing policy.
 
-The fine-tuned `.pt` files are distributed separately. A recipient can inspect
-and test the repository without them, but needs the r134/r166 weights plus the
-Qwen3-8B embedding service for live reproduction. Expected filenames, byte
-sizes, and SHA-256 hashes are recorded in `research_models/MANIFEST.json`.
+The checkpoint registry records byte sizes and SHA-256 hashes in
+`research_models/MANIFEST.json`. The repository contains no model weights.
 
 ## Key code paths
 
@@ -343,8 +316,8 @@ sizes, and SHA-256 hashes are recorded in `research_models/MANIFEST.json`.
 ## Running the models
 
 The fine-tuned heads are served by the official CLM runtime, with Qwen3-8B as
-the embedding encoder. See [`SERVING.md`](SERVING.md) for the active endpoint
-map, SSH-tunnel setup, exact `clm-serve` commands, and co-located GPU examples.
+the embedding encoder. See [`SERVING.md`](SERVING.md) for historical endpoint
+configurations, SSH-tunnel setup, exact `clm-serve` commands, and co-located GPU examples.
 See [`REPRODUCE.md`](REPRODUCE.md) for the browser evaluation commands.
 
 ## Current harness delta

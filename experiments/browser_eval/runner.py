@@ -20,6 +20,9 @@ from .protocol import DEFAULT_PROMPTS, ModelConfig, candidate_actions, make_choo
 
 ROOT = Path(__file__).resolve().parents[2]
 TASKS_PATH = Path(__file__).with_name("tasks.json")
+TRAVEL_MODEL = "clm-travel-shared-v4"
+TRAVEL_URL = "http://127.0.0.1:8131"
+TRAVEL_ALIASES = (TRAVEL_MODEL, "clm-travel")
 # Pin language, market, and currency so browser states do not change with the
 # machine's IP geolocation (for example, a remote GPU host resolving to CZ).
 FLIGHTS_URL = "https://www.google.com/travel/flights?hl=en&gl=us&curr=USD"
@@ -394,6 +397,62 @@ def model_config(
     return ModelConfig(name=clm_model, endpoint=clm_url.rstrip("/") + "/v1/systemone")
 
 
+def mean_decision_latency_ms(results: list[dict]) -> float | None:
+    """Give every measured browser decision the same weight across tasks."""
+    timed = [r["metrics"] for r in results if r["metrics"]["mean_decision_latency_ms"] is not None]
+    count = sum(row["decision_count"] for row in timed)
+    if not count:
+        return None
+    return sum(row["mean_decision_latency_ms"] * row["decision_count"] for row in timed) / count
+
+
+def configure_flight_policy(parser, args):
+    """Match the shared travel run's menus while preserving explicit baseline configurations."""
+    separate_calendar = (
+        args.clm_calendar_model
+        or args.clm_calendar_stage_model
+        or args.clm_calendar_multitask_model
+        or getattr(args, "clm_calendar_action_model", None)
+    )
+    if args.unified_flight_model:
+        if args.model != "clm":
+            parser.error("--unified-flight-model requires --model clm")
+        if separate_calendar:
+            parser.error("--unified-flight-model cannot be combined with a separate calendar model")
+        args.clm_model = args.unified_flight_model
+    elif args.clm_model is None:
+        legacy = separate_calendar or args.clm_joint_action or args.exact_calendar
+        args.clm_model = "clm-latest" if legacy else TRAVEL_MODEL
+
+    travel = args.model == "clm" and args.clm_model in TRAVEL_ALIASES
+    if travel:
+        args.goal_conditioned_trip_type = True
+        args.autocomplete_match_status = True
+        args.autocomplete_match_mode = True
+        args.results_evidence_gate = True
+    if args.unified_flight_model or (travel and not separate_calendar):
+        args.stable_flight_state = True
+        args.clm_calendar_multitask_model = args.clm_model
+    if args.clm_url is None:
+        args.clm_url = TRAVEL_URL if travel else "http://127.0.0.1:8080"
+    if args.wait_backoff_ms is None:
+        args.wait_backoff_ms = 200 if travel else 0
+
+
+def flight_text_helper(parser, args):
+    if args.exact_task_text_helper and args.exact_airport_code_text_helper:
+        parser.error("choose only one exact text helper")
+    if args.exact_task_text_helper or args.exact_airport_code_text_helper:
+        from .collect_recovery import make_task_field_text
+
+        return partial(make_task_field_text, airport_codes=args.exact_airport_code_text_helper)
+    if args.model == "clm" and args.clm_model in TRAVEL_ALIASES:
+        from .manual_roundtrip import city_text_helper
+
+        return city_text_helper
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -411,8 +470,9 @@ def main():
     parser.add_argument("--allow-final-eval", action="store_true")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument("--prompt-file", type=Path)
-    parser.add_argument("--clm-url", default="http://127.0.0.1:8080")
-    parser.add_argument("--clm-model", default="clm-latest")
+    parser.add_argument("--clm-url", help=f"CLM service (V4 default: {TRAVEL_URL})")
+    parser.add_argument("--clm-model", help=f"CLM checkpoint (default: {TRAVEL_MODEL})")
+    parser.add_argument("--wait-backoff-ms", type=int, help="Base delay after WAIT (V4 default: 200 ms)")
     parser.add_argument(
         "--unified-flight-model",
         help=(
@@ -526,20 +586,7 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.unified_flight_model:
-        if args.model != "clm":
-            parser.error("--unified-flight-model requires --model clm")
-        if (
-            args.clm_calendar_model
-            or args.clm_calendar_stage_model
-            or args.clm_calendar_multitask_model
-        ):
-            parser.error(
-                "--unified-flight-model cannot be combined with a separate calendar model"
-            )
-        args.clm_model = args.unified_flight_model
-        args.stable_flight_state = True
-        args.clm_calendar_multitask_model = args.unified_flight_model
+    configure_flight_policy(parser, args)
     if args.split == "eval" and not args.allow_eval:
         parser.error("eval is frozen; pass --allow-eval only after prompt/model selection")
     if args.split == "final_eval" and not args.allow_final_eval:
@@ -691,16 +738,7 @@ def main():
             config,
             prompts,
         )
-    field_text_override = None
-    if args.exact_task_text_helper and args.exact_airport_code_text_helper:
-        parser.error("choose only one exact text helper")
-    if args.exact_task_text_helper or args.exact_airport_code_text_helper:
-        from .collect_recovery import make_task_field_text
-
-        field_text_override = partial(
-            make_task_field_text,
-            airport_codes=args.exact_airport_code_text_helper,
-        )
+    field_text_override = flight_text_helper(parser, args)
     args.output.mkdir(parents=True, exist_ok=True)
     results = []
     for task in tasks:
@@ -718,18 +756,16 @@ def main():
                 field_text_override=(
                     field_text_override(task) if field_text_override is not None else None
                 ),
+                wait_backoff_ms=args.wait_backoff_ms,
             ))
-    decision_latencies = [
-        result["metrics"]["mean_decision_latency_ms"]
-        for result in results if result["metrics"]["mean_decision_latency_ms"] is not None
-    ]
     summary = {
         "model": args.model,
+        "checkpoint": config.name,
         "split": args.split,
         "trials": len(results),
         "successes": sum(result["success"] for result in results),
         "task_success_rate": sum(result["success"] for result in results) / len(results),
-        "mean_decision_latency_ms": statistics.fmean(decision_latencies) if decision_latencies else None,
+        "mean_decision_latency_ms": mean_decision_latency_ms(results),
         "mean_end_to_end_ms": statistics.fmean(result["metrics"]["end_to_end_ms"] for result in results),
     }
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2))

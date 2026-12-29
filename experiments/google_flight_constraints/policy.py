@@ -20,6 +20,17 @@ def make_constraint_chooser(config, prompts, task: dict, base_choose):
         body.setdefault("state", {}).setdefault("page", {})["results_error"] = (
             "oops, something went wrong" in raw_page_text.casefold()
         )
+        # Normalization drops SELECT:n:k elements. All price options share
+        # the same slider, so preserve its live value only when they agree.
+        current = {
+            str(a["current_value"])
+            for a in state.get("actions", [])
+            if a.get("constraint_price_value") is not None and a.get("current_value") is not None
+        }
+        if len(current) == 1:
+            body["state"]["elements"].insert(
+                0, {"role": "slider", "label": "Maximum price", "value": current.pop()}
+            )
         routed = make_constraint_request(body, task)
         if routed is None:
             return base_choose(state, goal, history)

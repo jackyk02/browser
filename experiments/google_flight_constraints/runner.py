@@ -20,9 +20,12 @@ from experiments.browser_eval.manual_roundtrip import city_text_helper
 from experiments.browser_eval.protocol import DEFAULT_PROMPTS, ModelConfig, make_chooser
 from experiments.browser_eval.runner import (
     FLIGHTS_URL,
+    TRAVEL_MODEL,
+    TRAVEL_URL,
     _core_hashes,
     _install_isolated_browser_context,
     load_env,
+    mean_decision_latency_ms,
     model_config,
     verify_flights,
 )
@@ -495,8 +498,8 @@ def main() -> None:
     parser.add_argument("--allow-eval", action="store_true")
     parser.add_argument("--task-id", action="append")
     parser.add_argument("--tasks-path", type=Path, default=TASKS_PATH)
-    parser.add_argument("--clm-url", default="http://127.0.0.1:8125")
-    parser.add_argument("--clm-model", default="clm-flights-lodging-filters-r196")
+    parser.add_argument("--clm-url", default=TRAVEL_URL)
+    parser.add_argument("--clm-model", default=TRAVEL_MODEL)
     parser.add_argument("--openai-url", default="https://api.openai.com/v1/decisions")
     parser.add_argument("--openai-model", default="gpt-6-luna")
     parser.add_argument("--qwen-url", default="http://127.0.0.1:8000/v1")
@@ -591,6 +594,8 @@ def main() -> None:
         "trials": len(results),
         "successes": successful,
         "task_success_rate": successful / len(results),
+        "mean_decision_latency_ms": mean_decision_latency_ms(results),
+        "mean_end_to_end_ms": statistics.fmean(r["metrics"]["end_to_end_ms"] for r in results),
         "results": [
             {
                 "task_id": result["task"]["id"],

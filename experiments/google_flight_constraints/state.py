@@ -260,6 +260,7 @@ def constraint_status(body: dict, task: dict) -> dict:
             ),
             None,
         )
+    # A previous price action can outlive a slider reset. Only trust the live UI.
     current_price = _price(price_button.get("label"))
     if current_price is None and slider:
         try:
@@ -274,17 +275,6 @@ def constraint_status(body: dict, task: dict) -> dict:
         or "times," in text
         for text in texts.values()
     )
-    if current_price is None:
-        recent = state.get("recent_actions", [])
-        current_price = next(
-            (
-                parsed
-                for item in reversed(recent)
-                if (parsed := _price(item.get("action"))) is not None
-                and "maximum price" in _fold(item.get("action"))
-            ),
-            None,
-        )
     return {
         "requested_nonstop": bool(requested.get("nonstop")),
         "nonstop_active": nonstop_active,

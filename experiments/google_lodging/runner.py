@@ -26,9 +26,12 @@ from experiments.browser_eval.protocol import (
     make_chooser,
 )
 from experiments.browser_eval.runner import (
+    TRAVEL_MODEL,
+    TRAVEL_URL,
     _core_hashes,
     _install_isolated_browser_context,
     load_env,
+    mean_decision_latency_ms,
     model_config,
 )
 
@@ -1288,12 +1291,25 @@ def prepare_surface(agent, task: dict) -> dict:
         while True:
             action = next(item for item in page["actions"] if str(item.get("label", "")).strip() == "Vacation rentals")
             try:
+                marker = _location_refresh_marker(agent.browser)
                 agent.browser.act(action, page)
                 break
             except StalePage:
                 if time.monotonic() >= deadline:
                     raise
                 page = _observe_usable(agent)
+        # The old surface also has a search box. Wait for the surface
+        # transition, then take a new snapshot instead of reusing that box.
+        _wait_for_location_refresh(agent.browser, marker, timeout=2.0)
+        deadline = time.monotonic() + 2.0
+        while True:
+            try:
+                agent.state["page"] = agent.browser.observe(screenshot=False)
+                break
+            except StalePage:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
         page = _observe_usable(agent)
         controls["surface"] = "Vacation rentals"
     agent.state["page"] = page
@@ -1855,9 +1871,9 @@ def run_task(
             "filter_dialog_observation": filter_dialog_observation,
             "text_helper": "exact task location after model-selected location field",
             "dates": (
-                "native Jev operation/target choices over observed calendar actions"
-                if is_jev
-                else "learned lodging-stage choice plus retained learned r166 exact-date choice"
+                "Model selects observed calendar actions"
+                if is_jev or chooser_override is not None
+                else "CLM selects calendar actions from visible options labeled for requested date matches"
             ),
             "guests": "model controlled; no deterministic guest controller",
             "browser": "fresh isolated context per trial",
@@ -1927,8 +1943,8 @@ def main() -> None:
     parser.add_argument("--surface", choices=("hotels", "vacation_rentals"), action="append")
     parser.add_argument("--task-id", action="append")
     parser.add_argument("--allow-eval", action="store_true")
-    parser.add_argument("--clm-url", default="http://127.0.0.1:8119")
-    parser.add_argument("--clm-model", default="clm-flights-lodging-r189")
+    parser.add_argument("--clm-url", default=TRAVEL_URL)
+    parser.add_argument("--clm-model", default=TRAVEL_MODEL)
     parser.add_argument("--qwen-url", default="https://openrouter.ai/api/v1")
     parser.add_argument(
         "--qwen-model",
@@ -2027,6 +2043,8 @@ def main() -> None:
         "trials": len(results),
         "successes": successful,
         "task_success_rate": successful / len(results),
+        "mean_decision_latency_ms": mean_decision_latency_ms(results),
+        "mean_end_to_end_ms": statistics.fmean(r["metrics"]["end_to_end_ms"] for r in results),
         "failure_counts": {
             category: sum(category in result["failure_categories"] for result in results)
             for category in sorted({category for result in results for category in result["failure_categories"]})

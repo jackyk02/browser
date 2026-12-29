@@ -1,9 +1,7 @@
-"""Use learned CLM modes for Google lodging calendar decisions.
+"""Present lodging calendar choices to the configured CLM checkpoint.
 
-One lodging-specific mode decides whether to select the next date, confirm, or
-wait.  The existing r166 exact-date mode then chooses among the live date
-candidates.  Both decisions are learned CLM calls; no calendar action is
-hard-coded.
+Date selection uses a stage question followed by a choice among visible
+dates. V4 answers both questions with the same scoring weights.
 """
 
 from __future__ import annotations
@@ -199,7 +197,7 @@ def _exact_date_request(request: dict, model: str, requested_date: str) -> dict 
 
 
 def make_lodging_calendar_chooser(base_config, model: str, prompts: dict, *, base_choose):
-    """Use a lodging-stage mode plus r166's retained exact-date mode."""
+    """Send the stage, navigation and date menus to the same model."""
     endpoint = ModelConfig(model, base_config.endpoint, base_config.api_key)
 
     def choose(state, goal, history):
@@ -215,10 +213,7 @@ def make_lodging_calendar_chooser(base_config, model: str, prompts: dict, *, bas
         if routed is None:
             return base_choose(state, goal, history)
         stage_request, targets = routed
-        # When Google's current two-month window does not yet contain the
-        # requested lodging date, reuse r166's retained learned navigation
-        # mode. Once the date is observable, the lodging-specific stage and
-        # exact-date modes below resume control.
+        # Ask about navigation while the requested date is outside the visible window.
         if set(stage_request["questions"][STAGE_QUESTION_ID]["criteria"]) == {"wait"} and stage_request["state"][
             "calendar_stage"
         ] in {"check_in", "check_out"}:
